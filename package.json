@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "pairing-code": "node scripts/create-pairing-code.mjs"
+    "pairing-code": "node scripts/create-pairing-code.mjs",
+    "seed": "node scripts/seed-dev-data.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

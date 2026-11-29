@@ -1,0 +1,74 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/db";
+import { asc, eq } from "drizzle-orm";
+import { ingredients, recipes, steps } from "@/db/schema";
+import { parseScalable } from "@/lib/utils";
+import { parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
+
+// The script writes with plain SQL; use the same in-memory database the app modules use.
+const sqlite = db.$client;
+
+beforeEach(async () => {
+    await db.delete(recipes);
+});
+
+describe("parseOptions", () => {
+    it("keeps existing recipes by default", () => {
+        expect(parseOptions([])).toEqual({ reset: false });
+    });
+
+    it("resets with --reset", () => {
+        expect(parseOptions(["--reset"])).toEqual({ reset: true });
+    });
+
+    it("rejects unknown arguments, so a typo does not run a different action", () => {
+        expect(() => parseOptions(["--rest"])).toThrow("--rest");
+    });
+});
+
+describe("seedDevData", () => {
+    it("inserts every sample recipe with its ingredients and steps in order", async () => {
+        seedDevData(sqlite);
+
+        const stored = await db.select().from(recipes);
+        expect(stored.map((recipe) => recipe.name)).toEqual(SAMPLE_RECIPES.map((recipe) => recipe.name));
+
+        const ramen = stored.find((recipe) => recipe.name === "Tonkotsu ramen")!;
+        const ramenIngredients = await db.select().from(ingredients).where(eq(ingredients.recipeId, ramen.id));
+        const ramenSteps = await db
+            .select()
+            .from(steps)
+            .where(eq(steps.recipeId, ramen.id))
+            .orderBy(asc(steps.stepOrder));
+        expect(ramenIngredients).toHaveLength(SAMPLE_RECIPES[0].ingredients.length);
+        expect(ramenSteps.map((step) => step.content)).toEqual(SAMPLE_RECIPES[0].steps);
+    });
+
+    it("refuses to add duplicates when recipes already exist", () => {
+        seedDevData(sqlite);
+
+        expect(() => seedDevData(sqlite)).toThrow("--reset");
+    });
+
+    it("replaces existing recipes with --reset", async () => {
+        seedDevData(sqlite);
+
+        const { deletedCount } = seedDevData(sqlite, { reset: true });
+
+        expect(deletedCount).toBe(SAMPLE_RECIPES.length);
+        expect(await db.select().from(recipes)).toHaveLength(SAMPLE_RECIPES.length);
+    });
+
+    it("writes only amounts the app can scale", () => {
+        const texts = SAMPLE_RECIPES.flatMap((recipe) => [
+            ...recipe.steps,
+            ...recipe.ingredients.map((ingredient) => ingredient.note ?? ""),
+        ]);
+
+        const unparsed = texts.flatMap((text) =>
+            parseScalable(text).filter((segment) => segment.type === "text" && /[{}]/.test(segment.value)),
+        );
+
+        expect(unparsed).toEqual([]);
+    });
+});
