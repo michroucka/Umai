@@ -80,6 +80,8 @@
   --color-yuzu: #e8b931;
   --color-yuzu-soft: rgb(232 185 49 / 0.14);
   --color-danger: #e5776b;
+  --color-plate: #dcd6c8;
+  --color-plate-rim: #c4bcaa;
 
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -293,4 +295,22 @@
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+}
+
+@utility recipe-plate {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.08), transparent 40%),
+    radial-gradient(circle at 41% 43%, var(--food-c) 0 5px, transparent 6px),
+    radial-gradient(circle at 57% 58%, var(--food-c) 0 4px, transparent 5px),
+    radial-gradient(circle at 60% 40%, var(--food-c) 0 3px, transparent 4px),
+    radial-gradient(
+      circle closest-side at 50% 52%,
+      var(--food-a) 0 40%,
+      var(--food-b) 64%,
+      var(--color-plate) 66% 76%,
+      var(--color-plate-rim) 80%,
+      rgb(0 0 0 / 0.5) 84%,
+      transparent 96%
+    ),
+    radial-gradient(130% 100% at 20% 0%, #3c3d35, #1b1d1a 70%);
 }

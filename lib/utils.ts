@@ -15,6 +15,17 @@ export function parseHoursMinutes(prepTime: number) {
     return { hours: Math.floor(prepTime / 60), minutes: prepTime % 60 };
 }
 
+type PluralForms = { one: string; few: string; other: string };
+
+const czechPluralRules = new Intl.PluralRules("cs-CZ");
+
+// Czech has a fourth category, "many", but only for decimals ("2,5 porce"). Counts here are whole numbers,
+// so it falls back to "other".
+export function pluralize(count: number, forms: PluralForms): string {
+    const category = czechPluralRules.select(count);
+    return category === "one" || category === "few" ? forms[category] : forms.other;
+}
+
 export function formatAmount(amount: number): string {
     if (amount >= 10) return Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 }).format(amount);
     if (amount >= 1) return Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 }).format(amount);

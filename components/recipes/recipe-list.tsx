@@ -57,8 +57,8 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
                     className="grid gap-4 max-sm:mb-24"
                     style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}
                 >
-                    {filteredRecipes.map((recipe) => (
-                        <RecipeCard key={recipe.id} recipe={recipe} />
+                    {filteredRecipes.map((recipe, index) => (
+                        <RecipeCard key={recipe.id} recipe={recipe} index={index} />
                     ))}
                 </div>
             )}
