@@ -1,46 +1,43 @@
-import { IconChefHat } from "@tabler/icons-react";
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Recipe } from "@/lib/types";
-import { redirect } from "next/navigation";
-import { parseHoursMinutes } from "@/lib/utils";
+import { parseHoursMinutes, pluralize } from "@/lib/utils";
+import Link from "next/link";
+import { CSSProperties } from "react";
+import { RecipePhoto } from "@/components/recipes/recipe-photo";
 
-export function RecipeCard({ recipe }: { recipe: Recipe }) {
+const portionsPluralForms = { one: "porce", few: "porce", other: "porcí" };
+
+export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number }) {
     const prepTime = recipe.prepTime ? parseHoursMinutes(recipe.prepTime) : null;
 
     return (
-        <div
-            className="relative group select-none cursor-pointer hover:-translate-y-0.5 transition duration-250"
-            onClick={() => redirect(`/recipes/${recipe.id}`)}
+        <Link
+            href={`/recipes/${recipe.id}`}
+            transitionTypes={["nav-forward"]}
+            className="group block animate-rise [animation-delay:calc(var(--i)*45ms)]"
+            style={{ "--i": index } as CSSProperties}
         >
-            <Card className="w-full h-full pt-0 shadow-md hover:shadow-xl transition duration-250">
-                {recipe.image != null ? (
-                    <img
-                        src={recipe.image}
-                        alt="Recipe image"
-                        className="aspect-video w-full object-cover"
-                        draggable={false}
-                        onContextMenu={(e) => e.preventDefault()}
-                        style={{ WebkitTouchCallout: "none" }}
-                    />
-                ) : (
-                    <div className="relative z-20 w-full aspect-video bg-muted/40 flex items-center justify-center">
-                        <IconChefHat className="size-20 text-muted" />
-                    </div>
-                )}
-                <CardHeader>
-                    <CardTitle className="font-semibold">{recipe.name}</CardTitle>
-                    {recipe.description && <CardDescription className="">{recipe.description}</CardDescription>}
-                    <CardAction>
-                        {prepTime && (
-                            <Badge>
-                                {prepTime.hours > 0 && `${prepTime.hours} h`}{" "}
-                                {prepTime.minutes > 0 && `${prepTime.minutes} min`}
-                            </Badge>
-                        )}
-                    </CardAction>
-                </CardHeader>
-            </Card>
-        </div>
+            <RecipePhoto src={recipe.image} id={recipe.id} />
+            <div>
+                <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
+                <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
+                    {prepTime && (
+                        <>
+                            <span>
+                                {[
+                                    prepTime.hours > 0 && `${prepTime.hours} h`,
+                                    prepTime.minutes > 0 && `${prepTime.minutes} min`,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                            </span>
+                            <span aria-hidden>·</span>
+                        </>
+                    )}
+                    <span>
+                        {recipe.portions} {pluralize(recipe.portions, portionsPluralForms)}
+                    </span>
+                </div>
+            </div>
+        </Link>
     );
 }

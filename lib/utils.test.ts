@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, parseHoursMinutes, parsePrepTime, parseScalable } from "@/lib/utils";
+import { formatAmount, parseHoursMinutes, parsePrepTime, parseScalable, pluralize } from "@/lib/utils";
 
 describe("parsePrepTime", () => {
     it("converts hours and minutes to total minutes", () => {
@@ -23,6 +23,32 @@ describe("parseHoursMinutes", () => {
     it("is the inverse of parsePrepTime", () => {
         const { hours, minutes } = parseHoursMinutes(135);
         expect(parsePrepTime(hours, minutes)).toBe(135);
+    });
+});
+
+describe("pluralize", () => {
+    const portions = { one: "porce", few: "porce", other: "porcí" };
+    const recipes = { one: "recept", few: "recepty", other: "receptů" };
+
+    it("uses the singular for one", () => {
+        expect(pluralize(1, recipes)).toBe("recept");
+    });
+
+    it("uses the few form for two to four", () => {
+        expect(pluralize(2, recipes)).toBe("recepty");
+        expect(pluralize(4, recipes)).toBe("recepty");
+        expect(pluralize(3, portions)).toBe("porce");
+    });
+
+    it("uses the other form for zero and five or more", () => {
+        expect(pluralize(0, recipes)).toBe("receptů");
+        expect(pluralize(5, recipes)).toBe("receptů");
+        expect(pluralize(6, portions)).toBe("porcí");
+    });
+
+    it("looks at the whole number, not the last digit", () => {
+        expect(pluralize(21, recipes)).toBe("receptů");
+        expect(pluralize(22, recipes)).toBe("receptů");
     });
 });
 
