@@ -6,12 +6,15 @@ import { RecipeCard } from "@/components/recipes/recipe-card";
 import { Recipe } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { removeDiacritics } from "@/lib/utils";
 
 export function RecipeList({ recipes }: { recipes: Recipe[] }) {
     const [nameFilter, setNameFilter] = useState<string>("");
 
-    const searchQuery = nameFilter.trim().toLowerCase();
-    const filteredRecipes = recipes.filter((recipe) => recipe.name.toLowerCase().includes(searchQuery));
+    const searchQuery = removeDiacritics(nameFilter.trim().toLowerCase());
+    const filteredRecipes = recipes.filter((recipe) =>
+        removeDiacritics(recipe.name.toLowerCase()).includes(searchQuery),
+    );
 
     return (
         <>

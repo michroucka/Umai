@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, parseHoursMinutes, parsePrepTime, parseScalable, pluralize } from "@/lib/utils";
+import {
+    formatAmount,
+    parseHoursMinutes,
+    parsePrepTime,
+    parseScalable,
+    pluralize,
+    removeDiacritics,
+} from "@/lib/utils";
 
 describe("parsePrepTime", () => {
     it("converts hours and minutes to total minutes", () => {
@@ -140,5 +147,27 @@ describe("parseScalable", () => {
             { type: "text", value: "{trochu}" },
             { type: "text", value: " soli" },
         ]);
+    });
+});
+
+describe("removeDiacritics", () => {
+    it("strips Czech diacritics", () => {
+        expect(removeDiacritics("polévka")).toBe("polevka");
+        expect(removeDiacritics("Příliš žluťoučký kůň úpěl ďábelské ódy")).toBe(
+            "Prilis zlutoucky kun upel dabelske ody",
+        );
+    });
+
+    it("keeps letter case", () => {
+        expect(removeDiacritics("ŠÍPKOVÁ Omáčka")).toBe("SIPKOVA Omacka");
+    });
+
+    it("leaves text without diacritics unchanged", () => {
+        expect(removeDiacritics("Pad thai 2x")).toBe("Pad thai 2x");
+        expect(removeDiacritics("")).toBe("");
+    });
+
+    it("handles letters that are already decomposed", () => {
+        expect(removeDiacritics("polévka")).toBe("polevka");
     });
 });
