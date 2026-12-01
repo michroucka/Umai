@@ -50,7 +50,7 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
                     {searchQuery ? null : (
                         <Button asChild className="mt-4">
                             <Link href="/recipes/new">
-                                <IconPlus />
+                                <IconPlus data-icon="inline-start" />
                                 Vytvořit recept
                             </Link>
                         </Button>
