@@ -1,6 +1,6 @@
 "use client";
 
-import { IconSearch } from "@tabler/icons-react";
+import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { Recipe } from "@/lib/types";
@@ -49,7 +49,10 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
                     <p>{searchQuery ? "Zkus jiný název." : "Zkus nějaký vytvořit."}</p>
                     {searchQuery ? null : (
                         <Button asChild className="mt-4">
-                            <Link href="/recipes/new">Vytvořit recept</Link>
+                            <Link href="/recipes/new">
+                                <IconPlus />
+                                Vytvořit recept
+                            </Link>
                         </Button>
                     )}
                 </div>
