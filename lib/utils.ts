@@ -54,3 +54,7 @@ export function parseScalable(text: string): Segment[] {
         })
         .filter((segment) => segment.type !== "text" || segment.value !== "");
 }
+
+export function removeDiacritics(text: string) {
+    return text.normalize("NFD").replace(/\p{Mark}/gu, "");
+}

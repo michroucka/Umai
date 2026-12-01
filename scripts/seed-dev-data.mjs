@@ -2,6 +2,7 @@
 //
 //   npm run seed
 //   npm run seed -- --reset    (deletes all recipes first, devices and pairing stay)
+//   npm run seed -- --clear    (only deletes all recipes, e.g. to try the empty state)
 //
 // Plain JavaScript like create-pairing-code.mjs, so it runs with plain node. It is not copied into the
 // production image. Amounts in steps and notes use the scalable "{200 ml}" syntax from lib/utils.ts.
@@ -9,7 +10,7 @@
 import { pathToFileURL } from "node:url";
 import Database from "better-sqlite3";
 
-const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset]";
+const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 
 /**
  * @typedef {{ name: string, amount: number | null, unit: string, note?: string }} SampleIngredient
@@ -258,16 +259,32 @@ export const SAMPLE_RECIPES = [
     },
 ];
 
+const KNOWN_ARGS = ["--reset", "--clear"];
+
 /**
  * @param {string[]} args command line arguments without the node binary and the script path
- * @returns {{ reset: boolean }}
+ * @returns {{ reset: boolean, clear: boolean }}
  */
 export function parseOptions(args) {
-    const unknown = args.filter((arg) => arg !== "--reset");
+    const unknown = args.filter((arg) => !KNOWN_ARGS.includes(arg));
     if (unknown.length > 0) {
         throw new Error(`Neznámý argument: ${unknown.join(" ")}\n${USAGE}`);
     }
-    return { reset: args.includes("--reset") };
+    const options = { reset: args.includes("--reset"), clear: args.includes("--clear") };
+    if (options.reset && options.clear) {
+        throw new Error(`--reset a --clear nejdou použít zároveň.\n${USAGE}`);
+    }
+    return options;
+}
+
+/**
+ * Deletes every recipe; ingredients and steps go with them (ON DELETE CASCADE). Devices stay.
+ *
+ * @param {import("better-sqlite3").Database} sqlite
+ * @returns {number} how many recipes were deleted
+ */
+export function clearRecipes(sqlite) {
+    return sqlite.prepare("DELETE FROM recipes").run().changes;
 }
 
 /**
@@ -293,8 +310,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     const insertStep = sqlite.prepare("INSERT INTO steps (recipe_id, step_order, content) VALUES (?, ?, ?)");
 
     const seed = sqlite.transaction(() => {
-        // ingredients and steps go with their recipe (ON DELETE CASCADE)
-        const deletedCount = reset ? sqlite.prepare("DELETE FROM recipes").run().changes : 0;
+        const deletedCount = reset ? clearRecipes(sqlite) : 0;
 
         for (const recipe of SAMPLE_RECIPES) {
             const date = new Date(now.getTime() - recipe.daysAgo * 24 * 60 * 60 * 1000).toISOString();
@@ -324,11 +340,15 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
 }
 
 function main() {
-    const { reset } = parseOptions(process.argv.slice(2));
+    const { reset, clear } = parseOptions(process.argv.slice(2));
     const sqlite = new Database(process.env.DATABASE_PATH ?? "umai.db", { fileMustExist: true });
     sqlite.pragma("foreign_keys = ON");
 
     try {
+        if (clear) {
+            console.log(`Smazáno receptů: ${clearRecipes(sqlite)}`);
+            return;
+        }
         const { recipeCount, deletedCount } = seedDevData(sqlite, { reset });
         if (deletedCount > 0) {
             console.log(`Smazáno receptů: ${deletedCount}`);

@@ -1,65 +1,60 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { IconHeartBroken, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import Link from "next/link";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { Recipe } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { removeDiacritics } from "@/lib/utils";
 
 export function RecipeList({ recipes }: { recipes: Recipe[] }) {
     const [nameFilter, setNameFilter] = useState<string>("");
 
-    const filteredRecipes = recipes.filter((recipe) => recipe.name.toLowerCase().includes(nameFilter.toLowerCase()));
+    const searchQuery = removeDiacritics(nameFilter.trim().toLowerCase());
+    const filteredRecipes = recipes.filter((recipe) =>
+        removeDiacritics(recipe.name.toLowerCase()).includes(searchQuery),
+    );
 
     return (
         <>
-            <div className="fixed bottom-12 sm:bottom-6 right-4 sm:hidden z-50">
-                <Button size="icon-xl" className="rounded-full" asChild>
-                    <Link href="/recipes/new">
-                        <IconPlus className="size-7" />
-                    </Link>
-                </Button>
-            </div>
-            <div className="flex justify-between mb-6">
-                <InputGroup className="w-full sm:max-w-100">
-                    <InputGroupInput placeholder="Hledat..." onChange={(e) => setNameFilter(e.target.value)} />
-                    <InputGroupAddon>
-                        <IconSearch />
-                    </InputGroupAddon>
-                    <InputGroupAddon align="inline-end">
-                        {filteredRecipes.length}{" "}
-                        {filteredRecipes.length > 1
-                            ? filteredRecipes.length > 4
-                                ? "receptů"
-                                : "recepty"
-                            : filteredRecipes.length < 1
-                              ? "receptů"
-                              : "recept"}
-                    </InputGroupAddon>
-                </InputGroup>
-                <div className="hidden sm:flex">
-                    <Button asChild>
-                        <Link href="/recipes/new">
-                            <IconPlus /> Přidat
-                        </Link>
-                    </Button>
+            <label className="flex items-center gap-2.5 bg-slate rounded-2xl px-3.5 min-h-13 border border-transparent transition-colors duration-200 focus-within:border-nori-light">
+                <IconSearch size={22} aria-hidden />
+                <input
+                    className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
+                    type="search"
+                    placeholder="Hledat recept…"
+                    aria-label="Hledat"
+                    value={nameFilter}
+                    onChange={(e) => setNameFilter(e.target.value)}
+                />
+            </label>
+            {recipes.length > 0 && (
+                <div className="flex items-baseline justify-between mt-7 mb-3">
+                    <h2 className="font-serif text-[1.5625rem]">{searchQuery ? "Výsledky" : "Všechny recepty"}</h2>
+                    <p className="text-rice-dim">{filteredRecipes.length}</p>
                 </div>
-            </div>
-            {filteredRecipes.length === 0 ? (
-                <div className="flex p-8 gap-2 justify-center text-2xl font-medium items-center text-muted pt-32">
-                    <h3>Žádné recepty</h3>
-                    <IconHeartBroken className="size-7" />
-                </div>
-            ) : (
-                <div
-                    className="grid gap-4 max-sm:mb-24"
-                    style={{ gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))" }}
-                >
+            )}
+            {filteredRecipes.length ? (
+                <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] md:gap-x-5 md:gap-y-7">
                     {filteredRecipes.map((recipe, index) => (
                         <RecipeCard key={recipe.id} recipe={recipe} index={index} />
                     ))}
+                </div>
+            ) : (
+                <div className="text-center py-14 px-3 text-rice-dim">
+                    <h3 className="font-serif text-[1.5625rem] text-rice mb-1.5">
+                        {searchQuery ? "Nic takového" : "Zatím žádné recepty"}
+                    </h3>
+                    <p>{searchQuery ? "Zkus jiný název." : "Zkus nějaký vytvořit."}</p>
+                    {searchQuery ? null : (
+                        <Button asChild className="mt-4">
+                            <Link href="/recipes/new">
+                                <IconPlus data-icon="inline-start" />
+                                Vytvořit recept
+                            </Link>
+                        </Button>
+                    )}
                 </div>
             )}
         </>
