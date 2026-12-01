@@ -102,7 +102,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 
 - [x] Design tokens from the mockup in `app/globals.css` (`ink-deep`, `slate-hi`, `line`, `rice-dim`, `yuzu-soft`, `danger`, `ease-smooth`, `ease-spring`, `rounded-card`, `shadow-photo`, `animate-rise`, `animate-pop`, reduced motion)
 - [x] Shell (branch `redesign-shell`): navigation that is a floating tab bar Recepty / Nákup / Přidat on phones, a rail on tablets and a sidebar with Nastavení on desktop (Nákup is a placeholder page until the shopping list); settings from the home header on phones; admin-only link to devices; screen transitions
-- [ ] Home: greeting, search, "Co dneska?" and filter chips (one column on phones, search and "Co dneska?" side by side on desktop), recipe grid with cards as links (2 columns on phones, auto-fill on wider screens), empty state
+- [ ] Home: greeting, search, recipe grid with cards as links (2 columns on phones, auto-fill on wider screens), empty state. "Co dneska?" and filter chips come later on their own branches (see features below); on desktop search and "Co dneska?" sit side by side
 - [ ] Detail: phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete
 - [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer, "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
 - [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form
@@ -117,7 +117,7 @@ Found by the tests in section 5, left for the redesign:
 - [ ] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [ ] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
-- [ ] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
+- [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
 Features to add:
 
