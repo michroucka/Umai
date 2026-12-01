@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { ingredients, recipes, steps } from "@/db/schema";
 import { parseScalable } from "@/lib/utils";
-import { parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
+import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
 
 // The script writes with plain SQL; use the same in-memory database the app modules use.
 const sqlite = db.$client;
@@ -14,11 +14,19 @@ beforeEach(async () => {
 
 describe("parseOptions", () => {
     it("keeps existing recipes by default", () => {
-        expect(parseOptions([])).toEqual({ reset: false });
+        expect(parseOptions([])).toEqual({ reset: false, clear: false });
     });
 
     it("resets with --reset", () => {
-        expect(parseOptions(["--reset"])).toEqual({ reset: true });
+        expect(parseOptions(["--reset"])).toEqual({ reset: true, clear: false });
+    });
+
+    it("only clears with --clear", () => {
+        expect(parseOptions(["--clear"])).toEqual({ reset: false, clear: true });
+    });
+
+    it("rejects --reset together with --clear", () => {
+        expect(() => parseOptions(["--reset", "--clear"])).toThrow("zároveň");
     });
 
     it("rejects unknown arguments, so a typo does not run a different action", () => {
@@ -70,5 +78,20 @@ describe("seedDevData", () => {
         );
 
         expect(unparsed).toEqual([]);
+    });
+});
+
+describe("clearRecipes", () => {
+    it("deletes every recipe with its ingredients and steps", async () => {
+        seedDevData(sqlite);
+
+        expect(clearRecipes(sqlite)).toBe(SAMPLE_RECIPES.length);
+        expect(await db.select().from(recipes)).toEqual([]);
+        expect(await db.select().from(ingredients)).toEqual([]);
+        expect(await db.select().from(steps)).toEqual([]);
+    });
+
+    it("does nothing on an empty database", () => {
+        expect(clearRecipes(sqlite)).toBe(0);
     });
 });
