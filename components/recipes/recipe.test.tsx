@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Recipe } from "@/components/recipes/recipe";
 import type { RecipeWithDetails } from "@/lib/types";
@@ -29,14 +29,16 @@ function renderRecipe(recipe = pancakes) {
     render(<Recipe recipe={recipe} />);
 }
 
-function portionsField() {
-    return screen.getByRole<HTMLInputElement>("spinbutton");
+// The shown count sits in an <output> (role "status"), followed by the plural word, e.g. "5porcí".
+function shownPortions() {
+    return screen.getByRole("status").textContent ?? "";
 }
 
-// The minus and plus buttons are icon-only and have no accessible name, so they are found next to the field.
 function portionButtons() {
-    const [fewer, more] = within(portionsField().parentElement!).getAllByRole<HTMLButtonElement>("button");
-    return { fewer, more };
+    return {
+        fewer: screen.getByRole<HTMLButtonElement>("button", { name: "Ubrat porci" }),
+        more: screen.getByRole<HTMLButtonElement>("button", { name: "Přidat porci" }),
+    };
 }
 
 function ingredientLine(name: string) {
@@ -47,17 +49,11 @@ function ingredientNote(text: string) {
     return screen.getByText((_, element) => element?.tagName === "P" && element.textContent === text);
 }
 
-async function setPortions(value: string) {
-    const user = userEvent.setup();
-    await user.click(portionsField());
-    await user.keyboard(value);
-}
-
 describe("Recipe portions", () => {
     it("starts with the recipe's portions and its stored amounts", () => {
         renderRecipe();
 
-        expect(portionsField().value).toBe("4");
+        expect(shownPortions()).toBe("4porce");
         expect(ingredientLine("Mouka")).toBe("Mouka • 500 g");
         expect(ingredientLine("Mléko")).toBe("Mléko • 0,5 l");
         expect(ingredientLine("Sůl")).toBe("Sůl • dle chuti");
@@ -68,7 +64,7 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().more);
 
-        expect(portionsField().value).toBe("5");
+        expect(shownPortions()).toBe("5porcí");
         expect(ingredientLine("Mouka")).toBe("Mouka • 625 g");
         expect(ingredientLine("Mléko")).toBe("Mléko • 0,63 l");
         expect(ingredientNote("nebo 125 ml smetany")).toBeTruthy();
@@ -82,38 +78,32 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().fewer);
 
-        expect(portionsField().value).toBe("3");
+        expect(shownPortions()).toBe("3porce");
         expect(ingredientLine("Mouka")).toBe("Mouka • 375 g");
     });
 
-    it("scales the amounts to portions typed into the field", async () => {
-        renderRecipe();
+    it("uses the singular word for one portion", async () => {
+        renderRecipe({ ...pancakes, portions: 2 });
 
-        await setPortions("8");
+        await userEvent.setup().click(portionButtons().fewer);
 
-        expect(portionsField().value).toBe("8");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 1 000 g");
-        expect(ingredientLine("Mléko")).toBe("Mléko • 1 l");
-        expect(ingredientLine("Sůl")).toBe("Sůl • dle chuti");
+        expect(shownPortions()).toBe("1porce");
+        expect(ingredientLine("Mouka")).toBe("Mouka • 250 g");
     });
 
     it("does not go below one portion", async () => {
         renderRecipe({ ...pancakes, portions: 1 });
 
         expect(portionButtons().fewer.disabled).toBe(true);
-
-        await setPortions("0");
-
-        expect(portionsField().value).toBe("1");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 500 g");
+        expect(portionButtons().more.disabled).toBe(false);
     });
 
     it("does not go above 99 portions", async () => {
-        renderRecipe();
+        renderRecipe({ ...pancakes, portions: 98 });
 
-        await setPortions("150");
+        await userEvent.setup().click(portionButtons().more);
 
-        expect(portionsField().value).toBe("99");
+        expect(shownPortions()).toBe("99porcí");
         expect(portionButtons().more.disabled).toBe(true);
     });
 });

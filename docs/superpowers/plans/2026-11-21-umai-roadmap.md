@@ -107,7 +107,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Split `components/recipes/recipe.tsx`: `Recipe` keeps the shared state (portions, cook mode on/off) and switches between the detail view and the current fullscreen view
   - [x] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
   - [x] Title and meta (time, number of ingredients)
-  - [ ] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
+  - [x] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
   - [ ] Ingredients list in the new look
   - [ ] Steps list with serif yuzu numbers
   - [ ] Sticky "Vařit" bar
@@ -122,9 +122,9 @@ Dialogs and toasts by width: bottom sheet and bottom toast on phones; centered d
 
 Found by the tests in section 5, left for the redesign:
 
-- [ ] Portion minus/plus buttons in `components/recipes/recipe.tsx` are icon-only and have no accessible name
-- [ ] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
-- [ ] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
+- [x] Portion minus/plus buttons in `components/recipes/recipe.tsx` are icon-only and have no accessible name
+- [x] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
+- [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)

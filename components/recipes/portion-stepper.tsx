@@ -1,34 +1,36 @@
 import { Button } from "@/components/ui/button";
 import { IconMinus, IconPlus } from "@tabler/icons-react";
-import { Input } from "@/components/ui/input";
+import { MAX_PORTIONS, MIN_PORTIONS, PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
+import { pluralize } from "@/lib/utils";
 
-export function PortionStepper({
-    value,
-    min,
-    max,
-    onChange,
-}: {
-    value: number;
-    min: number;
-    max: number;
-    onChange: (value: number) => void;
-}) {
+export function PortionStepper({ value, onChange }: { value: number; onChange: (value: number) => void }) {
     return (
-        <div className="flex items-center">
-            <Button variant="ghost" size="icon-sm" onClick={() => onChange(value - 1)} disabled={value <= min}>
-                <IconMinus className="size-4" />
+        <div className="bg-ink rounded-full p-1 flex items-center gap-1">
+            <Button
+                variant="ghost"
+                size="icon"
+                className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"
+                onClick={() => onChange(value - 1)}
+                disabled={value <= MIN_PORTIONS}
+                aria-label="Ubrat porci"
+            >
+                <IconMinus className="size-5.5" />
             </Button>
-            <Input
-                type="number"
-                value={value}
-                min={min}
-                max={max}
-                onChange={(e) => onChange(Number(e.target.value))}
-                onFocus={(e) => e.target.select()}
-                className="max-w-10 text-center [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            />
-            <Button variant="ghost" size="icon-sm" onClick={() => onChange(value + 1)} disabled={value >= max}>
-                <IconPlus className="size-4" />
+            <output className="text-center">
+                <span className="block min-w-16 font-bold text-xl tabular-nums">{value}</span>
+                <span className="block text-[.7rem] font-medium text-rice-dim -mt-0.5">
+                    {pluralize(value, PORTIONS_PLURAL_FORMS)}
+                </span>
+            </output>
+            <Button
+                variant="ghost"
+                size="icon"
+                className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"
+                onClick={() => onChange(value + 1)}
+                disabled={value >= MAX_PORTIONS}
+                aria-label="Přidat porci"
+            >
+                <IconPlus className="size-5.5" />
             </Button>
         </div>
     );

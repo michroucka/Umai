@@ -19,25 +19,21 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { Separator } from "@/components/ui/separator";
-import { PortionStepper } from "@/components/recipes/portion-stepper";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
+import { RecipePortions } from "@/components/recipes/recipe-portions";
 
 export function RecipeDetail({
     recipe,
     portions,
     portionsFactor,
     onPortionsChange,
-    maxPortions,
-    minPortions,
     onCook,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
     portionsFactor: number;
     onPortionsChange: (portions: number) => void;
-    maxPortions: number;
-    minPortions: number;
     onCook: () => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
@@ -77,15 +73,7 @@ export function RecipeDetail({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:flex-1 xl:min-h-0">
                 <div className="flex flex-col gap-4 sm:gap-2 xl:pr-4 xl:border-r xl:min-h-0">
                     <RecipeHeading recipe={recipe} />
-                    <div>
-                        <p>Porce</p>
-                        <PortionStepper
-                            value={portions}
-                            min={minPortions}
-                            max={maxPortions}
-                            onChange={onPortionsChange}
-                        />
-                    </div>
+                    <RecipePortions portions={portions} onChange={onPortionsChange} />
                     <div className="flex flex-col gap-2 xl:flex-1 xl:min-h-0">
                         <h4 className="mb-1 xl:shrink-0">Ingredience</h4>
                         <div className="flex flex-col gap-2 xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">

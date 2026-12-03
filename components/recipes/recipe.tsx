@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { RecipeFullscreen } from "@/components/recipes/recipe-fullscreen";
 import { RecipeDetail } from "@/components/recipes/recipe-detail";
-
-const MIN_PORTIONS = 1;
-const MAX_PORTIONS = 99;
+import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 
 function clampPortions(value: number): number {
     return Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, value));
@@ -76,8 +74,6 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
                     portions={portions}
                     portionsFactor={portionsFactor}
                     onPortionsChange={changePortions}
-                    minPortions={MIN_PORTIONS}
-                    maxPortions={MAX_PORTIONS}
                     onCook={() => setFullScreenMode(true)}
                 />
             )}

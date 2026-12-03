@@ -38,7 +38,9 @@ test("pair, create a recipe, open it, change portions and delete it", async ({ p
     await expect(page.getByRole("heading", { name: "Palačinky" })).toBeVisible();
     await expect(page.getByText("Mouka • 500 g")).toBeVisible();
 
-    await page.getByRole("spinbutton").fill("6");
+    await page.getByRole("button", { name: "Přidat porci" }).click();
+    await page.getByRole("button", { name: "Přidat porci" }).click();
+    await expect(page.getByRole("status")).toHaveText("6porcí");
     await expect(page.getByText("Mouka • 750 g")).toBeVisible();
     await expect(page.getByText("Mléko • 375 ml")).toBeVisible();
     await expect(page.getByText("Smíchej 750 g mouky s mlékem.")).toBeVisible();

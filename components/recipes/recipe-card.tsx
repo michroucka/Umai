@@ -3,8 +3,7 @@ import { formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 import { CSSProperties } from "react";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
-
-const portionsPluralForms = { one: "porce", few: "porce", other: "porcí" };
+import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 
 export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number }) {
     return (
@@ -27,7 +26,7 @@ export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number })
                         </>
                     )}
                     <span>
-                        {recipe.portions} {pluralize(recipe.portions, portionsPluralForms)}
+                        {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
                     </span>
                 </div>
             </div>
