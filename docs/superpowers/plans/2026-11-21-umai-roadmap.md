@@ -105,7 +105,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 - [x] Home: greeting, search, recipe grid with cards as links (2 columns on phones, auto-fill on wider screens), empty state. "Co dneska?" and filter chips come later on their own branches (see features below); on desktop search and "Co dneska?" sit side by side
 - [ ] Detail (branch `redesign-detail`): phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete. Decided: favorites, tags, unit switch, journal, "Přidat do nákupu" and ingredient check-off stay out (features below); "Vařit" opens the existing `fullScreenMode` until cook mode; edit and delete live in a "…" menu in the photo bar; portions are a -/+ stepper only, no text field (whole numbers, fixes the two portions-field bugs below)
   - [x] Split `components/recipes/recipe.tsx`: `Recipe` keeps the shared state (portions, cook mode on/off) and switches between the detail view and the current fullscreen view
-  - [ ] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
+  - [x] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
   - [ ] Title and meta (time, number of ingredients)
   - [ ] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
   - [ ] Ingredients list in the new look
@@ -125,7 +125,7 @@ Found by the tests in section 5, left for the redesign:
 - [ ] Portion minus/plus buttons in `components/recipes/recipe.tsx` are icon-only and have no accessible name
 - [ ] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
 - [ ] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
-- [ ] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
+- [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 

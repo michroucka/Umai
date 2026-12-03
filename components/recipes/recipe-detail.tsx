@@ -14,13 +14,14 @@ import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import Link from "next/link";
-import { IconEdit, IconMaximize, IconTrash, IconX } from "@tabler/icons-react";
+import { IconMaximize, IconTrash } from "@tabler/icons-react";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
+import { RecipeHero } from "@/components/recipes/recipe-hero";
 
 export function RecipeDetail({
     recipe,
@@ -72,31 +73,11 @@ export function RecipeDetail({
                 </DialogContent>
             </Dialog>
 
-            <div className="flex justify-between mb-4 xl:shrink-0">
-                <Button variant="outline" asChild>
-                    <Link href="/">
-                        <IconX /> Zavřít
-                    </Link>
-                </Button>
-                <div className="flex gap-2">
-                    <Button variant="secondary" asChild>
-                        <Link href={`/recipes/${recipe.id}/edit`}>
-                            <IconEdit /> Upravit
-                        </Link>
-                    </Button>
-                    <Button variant="destructive" size="icon" onClick={() => setDeleteOpen(true)}>
-                        <IconTrash />
-                    </Button>
-                </div>
-            </div>
+            <RecipeHero image={recipe.image} id={recipe.id} onDelete={() => setDeleteOpen(true)} />
+
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:flex-1 xl:min-h-0">
                 <div className="flex flex-col gap-4 sm:gap-2 xl:pr-4 xl:border-r xl:min-h-0">
                     <div className="flex flex-col sm:flex-row gap-2 xl:shrink-0">
-                        {recipe.image && (
-                            <div className="relative w-full sm:w-64 sm:min-w-64 mb-0 sm:mb-4 aspect-video rounded-md bg-muted/40 flex items-center justify-center overflow-hidden">
-                                <img src={recipe.image} alt="" className="aspect-video w-full object-cover" />
-                            </div>
-                        )}
                         <div className="flex flex-col gap-2">
                             <div className="flex flex-col gap-0.5">
                                 <h3>{recipe.name}</h3>

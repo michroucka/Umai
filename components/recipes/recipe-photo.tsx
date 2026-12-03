@@ -14,24 +14,20 @@ const recipePalettes = [
 export function RecipePhoto({ src, id }: { src: string | null; id: number }) {
     const recipePalette = recipePalettes[id % recipePalettes.length];
 
-    return (
-        <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover:-translate-y-0.75 lg:will-change-transform">
-            {src ? (
-                // eslint-disable-next-line @next/next/no-img-element -- uploads sit behind requireDevice() and URLs can point to any host, so the /_next/image optimizer cannot fetch them
-                <img src={src} alt="" className="size-full object-cover" />
-            ) : (
-                <div
-                    className="recipe-plate size-full"
-                    style={
-                        {
-                            "--food-a": recipePalette[0],
-                            "--food-b": recipePalette[1],
-                            "--food-c": recipePalette[2],
-                        } as CSSProperties
-                    }
-                    aria-hidden
-                />
-            )}
-        </div>
+    return src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- uploads sit behind requireDevice() and URLs can point to any host, so the /_next/image optimizer cannot fetch them
+        <img src={src} alt="" className="size-full object-cover" />
+    ) : (
+        <div
+            className="recipe-plate size-full"
+            style={
+                {
+                    "--food-a": recipePalette[0],
+                    "--food-b": recipePalette[1],
+                    "--food-c": recipePalette[2],
+                } as CSSProperties
+            }
+            aria-hidden
+        />
     );
 }

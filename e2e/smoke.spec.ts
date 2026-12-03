@@ -43,8 +43,8 @@ test("pair, create a recipe, open it, change portions and delete it", async ({ p
     await expect(page.getByText("Mléko • 375 ml")).toBeVisible();
     await expect(page.getByText("Smíchej 750 g mouky s mlékem.")).toBeVisible();
 
-    // The delete button is icon-only and has no accessible name; it sits right after "Upravit".
-    await page.getByRole("link", { name: "Upravit" }).locator("xpath=following-sibling::button").click();
+    await page.getByRole("button", { name: "Další možnosti" }).click();
+    await page.getByRole("menuitem", { name: "Smazat" }).click();
     await page.getByRole("dialog", { name: "Smazat recept" }).getByRole("link", { name: "Smazat" }).click();
 
     await expect(page).toHaveURL("/");

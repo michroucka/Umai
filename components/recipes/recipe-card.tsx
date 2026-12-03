@@ -16,7 +16,9 @@ export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number })
             className="group block animate-rise [animation-delay:calc(var(--i)*45ms)]"
             style={{ "--i": index } as CSSProperties}
         >
-            <RecipePhoto src={recipe.image} id={recipe.id} />
+            <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover:-translate-y-0.75 lg:will-change-transform">
+                <RecipePhoto src={recipe.image} id={recipe.id} />
+            </div>
             <div>
                 <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
                 <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
