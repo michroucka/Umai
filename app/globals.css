@@ -239,6 +239,17 @@
   animation: screen-in-left 0.44s var(--ease-smooth) both;
 }
 
+/* On desktop the page next to the sidebar is wide, so sliding it would push it under the sidebar.
+   It stays in place and only dims while the deeper page slides over it. */
+@media (width >= --theme(--breakpoint-lg)) {
+  ::view-transition-old(.nav-forward) {
+    animation-name: screen-dim-out;
+  }
+  ::view-transition-new(.nav-back) {
+    animation-name: screen-dim-in;
+  }
+}
+
 ::view-transition-old(.nav-fade) {
   animation: screen-fade-out 0.18s ease both;
 }
@@ -260,6 +271,16 @@
 @keyframes screen-in-left {
   from {
     transform: translateX(-28%);
+    opacity: 0.4;
+  }
+}
+@keyframes screen-dim-out {
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes screen-dim-in {
+  from {
     opacity: 0.4;
   }
 }
