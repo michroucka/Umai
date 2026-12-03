@@ -1,5 +1,5 @@
 import { Recipe } from "@/lib/types";
-import { parseHoursMinutes, pluralize } from "@/lib/utils";
+import { formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 import { CSSProperties } from "react";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
@@ -7,8 +7,6 @@ import { RecipePhoto } from "@/components/recipes/recipe-photo";
 const portionsPluralForms = { one: "porce", few: "porce", other: "porcí" };
 
 export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number }) {
-    const prepTime = recipe.prepTime ? parseHoursMinutes(recipe.prepTime) : null;
-
     return (
         <Link
             href={`/recipes/${recipe.id}`}
@@ -22,16 +20,9 @@ export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number })
             <div>
                 <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
                 <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
-                    {prepTime && (
+                    {!!recipe.prepTime && (
                         <>
-                            <span>
-                                {[
-                                    prepTime.hours > 0 && `${prepTime.hours} h`,
-                                    prepTime.minutes > 0 && `${prepTime.minutes} min`,
-                                ]
-                                    .filter(Boolean)
-                                    .join(" ")}
-                            </span>
+                            <span>{formatPrepTime(recipe.prepTime)}</span>
                             <span aria-hidden>·</span>
                         </>
                     )}

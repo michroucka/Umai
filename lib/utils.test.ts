@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     formatAmount,
+    formatPrepTime,
     parseHoursMinutes,
     parsePrepTime,
     parseScalable,
@@ -169,5 +170,19 @@ describe("removeDiacritics", () => {
 
     it("handles letters that are already decomposed", () => {
         expect(removeDiacritics("polévka")).toBe("polevka");
+    });
+});
+
+describe("formatPrepTime", () => {
+    it("shows only minutes under an hour", () => {
+        expect(formatPrepTime(45)).toBe("45 min");
+    });
+
+    it("shows only hours on a whole hour", () => {
+        expect(formatPrepTime(120)).toBe("2 h");
+    });
+
+    it("shows hours and minutes without a stray space", () => {
+        expect(formatPrepTime(90)).toBe("1 h 30 min");
     });
 });

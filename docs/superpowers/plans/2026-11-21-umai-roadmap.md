@@ -106,7 +106,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 - [ ] Detail (branch `redesign-detail`): phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete. Decided: favorites, tags, unit switch, journal, "Přidat do nákupu" and ingredient check-off stay out (features below); "Vařit" opens the existing `fullScreenMode` until cook mode; edit and delete live in a "…" menu in the photo bar; portions are a -/+ stepper only, no text field (whole numbers, fixes the two portions-field bugs below)
   - [x] Split `components/recipes/recipe.tsx`: `Recipe` keeps the shared state (portions, cook mode on/off) and switches between the detail view and the current fullscreen view
   - [x] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
-  - [ ] Title and meta (time, number of ingredients)
+  - [x] Title and meta (time, number of ingredients)
   - [ ] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
   - [ ] Ingredients list in the new look
   - [ ] Steps list with serif yuzu numbers
@@ -145,6 +145,7 @@ Features to add:
 - [ ] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`
 - [ ] JSON backup
+- [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
 
 ## 8. E2E tests
 

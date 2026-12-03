@@ -1,4 +1,4 @@
-import { formatAmount, parseHoursMinutes } from "@/lib/utils";
+import { formatAmount } from "@/lib/utils";
 import { useState } from "react";
 import { RecipeWithDetails } from "@/lib/types";
 import {
@@ -18,10 +18,10 @@ import { IconMaximize, IconTrash } from "@tabler/icons-react";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScalableText } from "@/components/recipes/scalable-text";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
+import { RecipeHeading } from "@/components/recipes/recipe-heading";
 
 export function RecipeDetail({
     recipe,
@@ -41,7 +41,6 @@ export function RecipeDetail({
     onCook: () => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
-    const prepTime = recipe.prepTime ? parseHoursMinutes(recipe.prepTime) : null;
 
     return (
         <motion.div className="xl:flex xl:h-full xl:min-h-0 xl:flex-col">
@@ -77,33 +76,15 @@ export function RecipeDetail({
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:flex-1 xl:min-h-0">
                 <div className="flex flex-col gap-4 sm:gap-2 xl:pr-4 xl:border-r xl:min-h-0">
-                    <div className="flex flex-col sm:flex-row gap-2 xl:shrink-0">
-                        <div className="flex flex-col gap-2">
-                            <div className="flex flex-col gap-0.5">
-                                <h3>{recipe.name}</h3>
-                                {recipe.description && <p className="m-0 leading-5 text-sm">{recipe.description}</p>}
-                            </div>
-                            <div className="flex max-sm:justify-between sm:gap-8 text-center">
-                                <div>
-                                    <p>Porce</p>
-                                    <PortionStepper
-                                        value={portions}
-                                        min={minPortions}
-                                        max={maxPortions}
-                                        onChange={onPortionsChange}
-                                    />
-                                </div>
-                                {prepTime && (
-                                    <div>
-                                        <p>Čas přípravy</p>
-                                        <Badge size="lg">
-                                            {prepTime.hours > 0 && `${prepTime.hours} h`}{" "}
-                                            {prepTime.minutes > 0 && `${prepTime.minutes} min`}
-                                        </Badge>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                    <RecipeHeading recipe={recipe} />
+                    <div>
+                        <p>Porce</p>
+                        <PortionStepper
+                            value={portions}
+                            min={minPortions}
+                            max={maxPortions}
+                            onChange={onPortionsChange}
+                        />
                     </div>
                     <div className="flex flex-col gap-2 xl:flex-1 xl:min-h-0">
                         <h4 className="mb-1 xl:shrink-0">Ingredience</h4>
