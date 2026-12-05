@@ -47,8 +47,9 @@
   --radius: 0.8rem;
   --tab-bar-height: 4.25rem;
   --tab-bar-offset: 0.875rem;
-  /* space the floating tab bar takes from the bottom edge; content pads by this so nothing hides under it */
-  --tab-bar-bottom: calc(var(--tab-bar-offset) + env(safe-area-inset-bottom));
+  /* space the floating tab bar takes from the bottom edge; content pads by this so nothing hides under it.
+     Like native iOS floating tab bars it sits inside the home indicator area instead of above it. */
+  --tab-bar-bottom: max(var(--tab-bar-offset), calc(env(safe-area-inset-bottom) - 0.75rem));
   --tab-bar-clearance: calc(var(--tab-bar-height) + var(--tab-bar-bottom));
   /* height of the opaque strip under the status bar (StatusBarStrip in app/layout.tsx); 0 in desktop browsers */
   --status-bar-strip: env(safe-area-inset-top);
