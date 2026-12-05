@@ -115,6 +115,9 @@ export function CookMode({
         <MotionConfig reducedMotion="user">
             <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
                 <DialogPrimitive.Portal forceMount>
+                    {/* Invisible, but Radix locks the page scroll through the overlay, so the detail underneath
+                        cannot scroll away while cooking. */}
+                    <DialogPrimitive.Overlay forceMount className="fixed inset-0 z-50" />
                     <DialogPrimitive.Content forceMount asChild aria-describedby={undefined}>
                         <motion.div
                             className={cn(
@@ -163,7 +166,7 @@ export function CookMode({
                                 {isDone ? "Hotovo" : `Krok ${stepIndex + 1} z ${stepCount}`}
                             </p>
 
-                            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5.5 pt-6.5 pb-3 [scrollbar-width:none] lg:[grid-area:step] lg:px-16 lg:pt-12 lg:pb-6">
+                            <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-5.5 pt-6.5 pb-3 [scrollbar-width:none] lg:[grid-area:step] lg:px-16 lg:pt-12 lg:pb-6">
                                 <AnimatePresence mode="wait" custom={slideDirection} initial={false}>
                                     <motion.div
                                         key={stepIndex}
@@ -178,7 +181,7 @@ export function CookMode({
                                         dragSnapToOrigin
                                         dragElastic={0.35}
                                         onDragEnd={changeStepOnSwipe}
-                                        className="touch-pan-y"
+                                        className="grow touch-pan-y"
                                     >
                                         {isDone ? (
                                             <CookDone />
