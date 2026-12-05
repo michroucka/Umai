@@ -135,6 +135,7 @@ Found by the tests in section 5, left for the redesign:
 - [x] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
 - [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
+- [ ] iOS/iPadOS 26+ blurs the top ~40pt of the installed web app ("scroll edge effect"), over whatever sits under the status bar. Fixed in pedicure-web PR #43 (commits `1299366`, `4c3385c`, `7830445`): WebKit skips the blur when an opaque, full-width sticky element touches the top edge, so the layout gets a `sticky top-0` strip in the background colour with `pt-[env(safe-area-inset-top)]`, the document scrolls (not an inner `main`), and sticky headers sit below the strip. pedicure-web also switched `viewportFit` to `"auto"`; Umai uses `"cover"` in `app/layout.tsx`, so check both on a device. Own branch from `main` after cook mode
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
