@@ -112,7 +112,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
   - [x] Ingredients list in the new look
   - [x] Steps list with serif yuzu numbers
-  - [ ] Sticky "Vařit" bar
+  - [x] Sticky "Vařit" bar
   - [ ] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
   - [ ] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
   - [ ] Tests and the E2E smoke test still pass (portions stepper instead of the field)
