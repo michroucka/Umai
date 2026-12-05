@@ -47,9 +47,12 @@
   --radius: 0.8rem;
   --tab-bar-height: 4.25rem;
   --tab-bar-offset: 0.875rem;
-  /* space the floating tab bar takes from the bottom edge; content pads by this so nothing hides under it */
-  --tab-bar-bottom: calc(var(--tab-bar-offset) + env(safe-area-inset-bottom));
+  /* space the floating tab bar takes from the bottom edge; content pads by this so nothing hides under it.
+     Like native iOS floating tab bars it sits inside the home indicator area instead of above it. */
+  --tab-bar-bottom: max(var(--tab-bar-offset), calc(env(safe-area-inset-bottom) - 0.75rem));
   --tab-bar-clearance: calc(var(--tab-bar-height) + var(--tab-bar-bottom));
+  /* height of the opaque strip under the status bar (StatusBarStrip in app/layout.tsx); 0 in desktop browsers */
+  --status-bar-strip: env(safe-area-inset-top);
   --shadow-x: 0px;
   --shadow-y: 10px;
   --shadow-blur: 24px;
@@ -64,6 +67,15 @@
   --shadow-lg: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 4px 6px -1px hsl(0 0% 0% / 0.6);
   --shadow-xl: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 8px 10px -1px hsl(0 0% 0% / 0.6);
   --shadow-2xl: 0px 10px 24px 0px hsl(0 0% 0% / 1.5);
+}
+
+/* The strip only stops the iOS blur if it has some height, and an installed app may report a top inset of 0. */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --status-bar-strip: max(env(safe-area-inset-top), 0.5rem);
+    }
+  }
 }
 
 /* Concept C tokens from the redesign mockup: https://claude.ai/artifact/JKMw61zUFMBETBAKBMjymY */
@@ -238,6 +250,18 @@
   display: none;
 }
 ::view-transition-new(navbar) {
+  animation: none;
+}
+
+/* the status bar strip stays on top, so a sliding page never shows (and gets blurred) under the status bar */
+::view-transition-group(status-bar-strip) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(status-bar-strip) {
+  display: none;
+}
+::view-transition-new(status-bar-strip) {
   animation: none;
 }
 

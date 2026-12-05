@@ -32,7 +32,19 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en" className={`dark ${dmSans.variable} ${dmSerifDisplay.variable} antialiased`}>
-            <body className="">{children}</body>
+            <body className="">
+                {/* iOS 26+ blurs the top ~40pt of an installed web app ("scroll edge effect"), smearing whatever
+                    scrolls under the status bar. WebKit skips the blur and just extends the colour when an opaque,
+                    full-width sticky element touches the top edge, so this strip in the page colour sits there and
+                    the document (not an inner container) scrolls under it. Things that stick to the top start
+                    below it, at var(--status-bar-strip). Same fix as pedicure-web PR #43. */}
+                <div
+                    aria-hidden
+                    className="sticky top-0 z-40 h-(--status-bar-strip) bg-background"
+                    style={{ viewTransitionName: "status-bar-strip" }}
+                />
+                {children}
+            </body>
         </html>
     );
 }
