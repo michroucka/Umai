@@ -18,7 +18,7 @@ export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
 
     return (
         <div>
-            <h1 className="font-serif text-[2.441rem] leading-[1.02] mt-5.5 mb-3 text-balance lg:text-[3.2rem] lg:mt-1">
+            <h1 className="font-serif text-[2.441rem] leading-[1.02] mt-5.5 mb-3 text-balance lg:text-[2.441rem] lg:mt-1 xl:text-[3.2rem]">
                 {recipe.name}
             </h1>
             <div className="flex flex-wrap gap-4 text-rice-dim text-[.92rem]">

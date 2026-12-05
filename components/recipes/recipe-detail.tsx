@@ -41,7 +41,7 @@ export function RecipeDetail({
         <motion.div
             className={cn(
                 "flex flex-col md:max-w-[760px] md:mx-auto md:pt-6",
-                "lg:grid lg:max-w-[1160px] lg:grid-cols-[minmax(340px,400px)_1fr] lg:gap-14 lg:pt-7 lg:-mb-14",
+                "lg:grid lg:max-w-[1160px] lg:grid-cols-[300px_1fr] lg:gap-10 xl:grid-cols-[minmax(340px,400px)_1fr] xl:gap-14 lg:pt-7 lg:-mb-14",
             )}
         >
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
