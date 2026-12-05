@@ -67,6 +67,20 @@ describe("Cook mode", () => {
         expect(await stepText("Smíchej 500 g mouky s mlékem.")).toBeTruthy();
     });
 
+    it("switches steps with the arrow keys but not with a modifier held", async () => {
+        const { user } = await openCookMode();
+
+        await user.keyboard("{ArrowRight}");
+        expect(await stepText("Nech těsto odpočinout.")).toBeTruthy();
+
+        await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
+        await user.keyboard("{ArrowLeft}");
+        expect(await stepText("Smíchej 500 g mouky s mlékem.")).toBeTruthy();
+
+        await user.keyboard("{ArrowLeft}");
+        expect(await stepText("Smíchej 500 g mouky s mlékem.")).toBeTruthy();
+    });
+
     it("shows the amounts for the portions chosen on the detail", async () => {
         const user = userEvent.setup();
         render(<Recipe recipe={pancakes} />);

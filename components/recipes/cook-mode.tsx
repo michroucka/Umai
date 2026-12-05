@@ -1,9 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { IconCheck, IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
+import { AnimatePresence, MotionConfig, motion, type PanInfo } from "motion/react";
+import {
+    IconArrowLeft,
+    IconArrowRight,
+    IconCheck,
+    IconChevronLeft,
+    IconChevronRight,
+    IconX,
+} from "@tabler/icons-react";
 import { RecipeWithDetails } from "@/lib/types";
 import { pluralize } from "@/lib/utils";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
@@ -16,6 +23,14 @@ const stepSlide = {
     center: { x: 0, opacity: 1 },
     exit: (direction: number) => ({ x: direction * -48, opacity: 0 }),
 };
+
+const SWIPE_THRESHOLD_PX = 60;
+
+function isTypingTarget(target: EventTarget | null) {
+    return (
+        target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+    );
+}
 
 export function CookMode({
     recipe,
@@ -38,6 +53,23 @@ export function CookMode({
         setSlideDirection(nextIndex > stepIndex ? 1 : -1);
         setStepIndex(nextIndex);
     }
+
+    function changeStepOnSwipe(_: PointerEvent | MouseEvent | TouchEvent, { offset }: PanInfo) {
+        if (Math.abs(offset.x) < SWIPE_THRESHOLD_PX || Math.abs(offset.x) < Math.abs(offset.y)) return;
+        goToStep(stepIndex + (offset.x < 0 ? 1 : -1));
+    }
+
+    const changeStepOnArrowKey = useEffectEvent((event: KeyboardEvent) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (isTypingTarget(event.target)) return;
+        if (event.key === "ArrowRight") goToStep(stepIndex + 1);
+        if (event.key === "ArrowLeft") goToStep(stepIndex - 1);
+    });
+
+    useEffect(() => {
+        document.addEventListener("keydown", changeStepOnArrowKey);
+        return () => document.removeEventListener("keydown", changeStepOnArrowKey);
+    }, []);
 
     return (
         <MotionConfig reducedMotion="user">
@@ -84,6 +116,12 @@ export function CookMode({
                                         animate="center"
                                         exit="exit"
                                         transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+                                        drag="x"
+                                        dragDirectionLock
+                                        dragSnapToOrigin
+                                        dragElastic={0.35}
+                                        onDragEnd={changeStepOnSwipe}
+                                        className="touch-pan-y"
                                     >
                                         <CookStep
                                             step={recipe.steps[stepIndex]}
@@ -91,6 +129,7 @@ export function CookMode({
                                             stepCount={stepCount}
                                             portionsFactor={portionsFactor}
                                         />
+                                        {stepIndex === 0 && <StepSwitchHint />}
                                     </motion.div>
                                 </AnimatePresence>
                             </div>
@@ -131,5 +170,23 @@ export function CookMode({
                 </DialogPrimitive.Portal>
             </DialogPrimitive.Root>
         </MotionConfig>
+    );
+}
+
+function StepSwitchHint() {
+    return (
+        <p className="mt-5.5 text-center text-[.8rem] text-rice-dim">
+            <span className="lg:hidden">Swipe doleva pro další krok</span>
+            <span className="hidden lg:inline">
+                Mezi kroky přepínej šipkami{" "}
+                <kbd className="inline-flex rounded-md bg-slate px-1.75 py-0.5 align-middle text-rice shadow-[inset_0_-2px_0_var(--color-line)]">
+                    <IconArrowLeft className="size-3.5" role="img" aria-label="vlevo" />
+                </kbd>{" "}
+                <kbd className="inline-flex rounded-md bg-slate px-1.75 py-0.5 align-middle text-rice shadow-[inset_0_-2px_0_var(--color-line)]">
+                    <IconArrowRight className="size-3.5" role="img" aria-label="vpravo" />
+                </kbd>{" "}
+                na klávesnici
+            </span>
+        </p>
     );
 }
