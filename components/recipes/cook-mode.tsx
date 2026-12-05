@@ -22,6 +22,7 @@ import { CookDone } from "@/components/recipes/cook-done";
 import { CookStepIngredients } from "@/components/recipes/cook-step-ingredients";
 import { CookIngredientChecklist } from "@/components/recipes/cook-ingredient-checklist";
 import { CookSheetContent } from "@/components/recipes/cook-sheet";
+import { CookTimers } from "@/components/recipes/cook-timers";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ingredientsMentionedInStep } from "@/lib/recipes/step-ingredients";
 
@@ -201,9 +202,11 @@ export function CookMode({
                                 </AnimatePresence>
                             </div>
 
+                            <CookTimers className="overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] lg:[grid-area:timers] lg:mt-4.5 lg:flex-wrap lg:overflow-visible lg:rounded-tl-3xl lg:bg-ink lg:px-6 lg:pt-6 lg:pb-0" />
+
                             <aside
                                 aria-label="Suroviny"
-                                className="hidden lg:block lg:[grid-area:side] lg:overflow-y-auto lg:bg-ink lg:px-6 lg:pt-4.5 lg:pb-6 lg:[scrollbar-width:thin] lg:mt-4.5 lg:rounded-tl-3xl"
+                                className="hidden lg:block lg:[grid-area:side] lg:overflow-y-auto lg:bg-ink lg:px-6 lg:pt-4.5 lg:pb-6 lg:[scrollbar-width:thin]"
                             >
                                 <CookStepIngredients
                                     ingredients={stepIngredients}
