@@ -64,6 +64,19 @@ describe("useCountdown", () => {
         expect(result.current.remainingMs).toBe(ONE_MINUTE - 20_000 - COUNTDOWN_TICK_MS);
     });
 
+    it("ignores start() while already running, so a double call does not restart it", () => {
+        const { result } = renderCountdown();
+
+        act(() => result.current.start());
+        advance(10_000);
+        act(() => result.current.start());
+        advance(1_000);
+
+        expect(result.current.status).toBe("running");
+        expect(result.current.remainingMs).toBe(49_000);
+        expect(vi.getTimerCount()).toBe(1);
+    });
+
     it("keeps the remaining time while paused and continues from it", () => {
         const { result } = renderCountdown();
 
