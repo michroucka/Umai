@@ -4,8 +4,10 @@ Agreed order: CI -> tests -> device pairing (auth) -> UI redesign -> E2E tests.
 
 ## How we work
 
-- Mentor mode (`/mentor`, see `CLAUDE.md`): the user writes feature code. Claude writes CI, tests and a skeleton of the code under test (signatures, `throw new Error("Not implemented")`, no logic), then reviews.
-- Help escalates per concrete thing: 1st ask = point the way, 2nd = more detailed guidance, 3rd+ = offer to show only the stuck part. Code without asking only on an explicit "napiš mi to".
+From 2026-12-05 (sections 7 and 8 and the feature list), to finish the plan faster:
+
+- Claude does most of the work, using subagents, and reviews their output before each commit.
+- The user writes only the items marked **(user)**: a few small pieces picked for what they teach in React and Next.js. For each one Claude writes the tests and a skeleton (signatures, `throw new Error("Not implemented")`, no logic), then reviews. Mentor rules apply to these pieces only: help escalates per concrete thing (1st ask = point the way, 2nd = more detailed guidance, 3rd+ = offer to show only the stuck part); code without asking only on an explicit "napiš mi to".
 - Tests verified against a reference implementation kept outside the repo (scratchpad), never written into the project.
 - Commit after each green step on the feature branch; one PR per feature from current `main`.
 
@@ -112,10 +114,10 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [ ] Steps list with serif yuzu numbers
   - [ ] Sticky "Vařit" bar
   - [ ] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
-  - [ ] Recipe not found state in the new look
+  - [ ] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
   - [ ] Tests and the E2E smoke test still pass (portions stepper instead of the field)
-- [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer, "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
-- [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form
+- [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
+- [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
 
 Dialogs and toasts by width: bottom sheet and bottom toast on phones; centered dialog and top-right toast from `md`. Running timers dock above the tab bar on phones and to the bottom right on wider screens.
@@ -134,7 +136,7 @@ Features to add:
 - [x] Link to `/settings/devices` for admins (the navbar lives in the layout and does not know the current device yet; part of the shell)
 - [x] Switch icons from Lucide to Tabler (`@tabler/icons-react`, `iconLibrary` in `components.json`, replace `lucide-react` imports incl. `components/ui`)
 - [ ] Tags and filters
-- [ ] Favorites and recently cooked
+- [ ] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
 - [ ] "Co dneska?" (what to cook today)
 - [ ] Search by ingredient
 - [ ] Ingredients shown per step

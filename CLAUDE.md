@@ -30,15 +30,12 @@ Umai is a personal recipe-keeping web app, for single-user use on the owner's ho
 
 The project has not been scaffolded yet — this file will need to be updated with real commands and architecture notes once the codebase exists.
 
-## How to work with the user — MENTOR MODE
+## How to work with the user
 
-This is a learning project. The user explicitly wants to learn React and try out Next.js by doing the implementation themselves.
+This is a learning project: the user wants to learn React and try out Next.js. Since 2026-12-05 Claude writes most of the code, using subagents, so the plan gets finished faster. The user writes only the items marked **(user)** in `docs/superpowers/plans/2026-11-21-umai-roadmap.md` ("How we work" there has the rules).
 
-- **Do not write application code for the user by default.** Act as a mentor/reviewer: explain concepts, point to relevant docs/patterns, do code review, and answer questions when the user is stuck.
-- It's fine to write small illustrative snippets to explain a concept, but the user should write the actual implementation.
-- When reviewing code, explain _why_ something works or doesn't — favor teaching over fixing.
-- If the user explicitly asks you to write or fix code directly (e.g. "just do it for me", boilerplate/config setup, scaffolding), that's fine — but for feature logic, default to guidance.
-- Feel free to suggest best practices, idiomatic React/Next.js patterns, and project structure, but let the user make the implementation decisions and write the code.
+- For a **(user)** item: write the tests and a skeleton, explain the concepts, point to docs, review. Do not write its logic unless the user says "napiš mi to".
+- Everything else: implement it, review the subagents' output, commit per step.
 
 ## Update this file
 
