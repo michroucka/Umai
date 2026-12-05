@@ -1,0 +1,95 @@
+import { useState } from "react";
+import { RecipeWithDetails } from "@/lib/types";
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { deleteRecipe } from "@/lib/actions/delete-recipe";
+import Link from "next/link";
+import { IconTrash } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
+import { RecipeHero } from "@/components/recipes/recipe-hero";
+import { RecipeHeading } from "@/components/recipes/recipe-heading";
+import { RecipePortions } from "@/components/recipes/recipe-portions";
+import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
+import { RecipeStepList } from "@/components/recipes/recipe-step-list";
+import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
+
+export function RecipeDetail({
+    recipe,
+    portions,
+    portionsFactor,
+    onPortionsChange,
+    onCook,
+}: {
+    recipe: RecipeWithDetails;
+    portions: number;
+    portionsFactor: number;
+    onPortionsChange: (portions: number) => void;
+    onCook: () => void;
+}) {
+    const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
+
+    return (
+        <motion.div
+            className={cn(
+                "flex flex-col md:max-w-[760px] md:mx-auto md:pt-6",
+                "lg:grid lg:max-w-[1160px] lg:grid-cols-[300px_1fr] lg:gap-10 xl:grid-cols-[minmax(340px,400px)_1fr] xl:gap-14 lg:pt-7 lg:-mb-14",
+            )}
+        >
+            <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+                <DialogContent showCloseButton={false}>
+                    <DialogHeader>
+                        <DialogTitle>Smazat recept</DialogTitle>
+                        <DialogDescription>
+                            Opravdu chcete smazat recept &quot;{recipe.name}&quot;? Tato akce je nevratná.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="secondary">Zrušit</Button>
+                        </DialogClose>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                void deleteRecipe(recipe.id);
+                                setDeleteOpen(false);
+                            }}
+                            asChild
+                        >
+                            <Link href="/">
+                                <IconTrash /> Smazat
+                            </Link>
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
+                photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
+            <div className="contents lg:block lg:sticky lg:top-7 lg:self-start lg:max-h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]">
+                <RecipeHero image={recipe.image} id={recipe.id} onDelete={() => setDeleteOpen(true)} />
+                <div className="order-2">
+                    <RecipePortions portions={portions} onChange={onPortionsChange} />
+                    <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
+                </div>
+            </div>
+            <div className="contents lg:flex lg:flex-col lg:min-w-0">
+                <div className="order-1 wrap-break-word">
+                    <RecipeHeading recipe={recipe} />
+                </div>
+                <div className="order-3">
+                    <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
+                </div>
+                <RecipeCookBar onCook={onCook} />
+            </div>
+        </motion.div>
+    );
+}

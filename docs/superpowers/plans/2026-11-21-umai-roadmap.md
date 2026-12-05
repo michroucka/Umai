@@ -4,8 +4,10 @@ Agreed order: CI -> tests -> device pairing (auth) -> UI redesign -> E2E tests.
 
 ## How we work
 
-- Mentor mode (`/mentor`, see `CLAUDE.md`): the user writes feature code. Claude writes CI, tests and a skeleton of the code under test (signatures, `throw new Error("Not implemented")`, no logic), then reviews.
-- Help escalates per concrete thing: 1st ask = point the way, 2nd = more detailed guidance, 3rd+ = offer to show only the stuck part. Code without asking only on an explicit "napiš mi to".
+From 2026-12-05 (sections 7 and 8 and the feature list), to finish the plan faster:
+
+- Claude does most of the work, using subagents, and reviews their output before each commit.
+- The user writes only the items marked **(user)**: a few small pieces picked for what they teach in React and Next.js. For each one Claude writes the tests and a skeleton (signatures, `throw new Error("Not implemented")`, no logic), then reviews. Mentor rules apply to these pieces only: help escalates per concrete thing (1st ask = point the way, 2nd = more detailed guidance, 3rd+ = offer to show only the stuck part); code without asking only on an explicit "napiš mi to".
 - Tests verified against a reference implementation kept outside the repo (scratchpad), never written into the project.
 - Commit after each green step on the feature branch; one PR per feature from current `main`.
 
@@ -103,19 +105,29 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 - [x] Design tokens from the mockup in `app/globals.css` (`ink-deep`, `slate-hi`, `line`, `rice-dim`, `yuzu-soft`, `danger`, `ease-smooth`, `ease-spring`, `rounded-card`, `shadow-photo`, `animate-rise`, `animate-pop`, reduced motion)
 - [x] Shell (branch `redesign-shell`): navigation that is a floating tab bar Recepty / Nákup / Přidat on phones, a rail on tablets and a sidebar with Nastavení on desktop (Nákup is a placeholder page until the shopping list); settings from the home header on phones; admin-only link to devices; screen transitions
 - [x] Home: greeting, search, recipe grid with cards as links (2 columns on phones, auto-fill on wider screens), empty state. "Co dneska?" and filter chips come later on their own branches (see features below); on desktop search and "Co dneska?" sit side by side
-- [ ] Detail: phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete
-- [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer, "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
-- [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form
+- [x] Detail (branch `redesign-detail`): phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete. Decided: favorites, tags, unit switch, journal, "Přidat do nákupu" and ingredient check-off stay out (features below); "Vařit" opens the existing `fullScreenMode` until cook mode; edit and delete live in a "…" menu in the photo bar; portions are a -/+ stepper only, no text field (whole numbers, fixes the two portions-field bugs below)
+  - [x] Split `components/recipes/recipe.tsx`: `Recipe` keeps the shared state (portions, cook mode on/off) and switches between the detail view and the current fullscreen view
+  - [x] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
+  - [x] Title and meta (time, number of ingredients)
+  - [x] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
+  - [x] Ingredients list in the new look
+  - [x] Steps list with serif yuzu numbers
+  - [x] Sticky "Vařit" bar
+  - [x] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
+  - [x] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
+  - [x] Tests and the E2E smoke test still pass (portions stepper instead of the field)
+- [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
+- [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
 
 Dialogs and toasts by width: bottom sheet and bottom toast on phones; centered dialog and top-right toast from `md`. Running timers dock above the tab bar on phones and to the bottom right on wider screens.
 
 Found by the tests in section 5, left for the redesign:
 
-- [ ] Portion minus/plus buttons in `components/recipes/recipe.tsx` are icon-only and have no accessible name
-- [ ] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
-- [ ] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
-- [ ] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
+- [x] Portion minus/plus buttons in `components/recipes/recipe.tsx` are icon-only and have no accessible name
+- [x] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
+- [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
+- [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
@@ -124,7 +136,7 @@ Features to add:
 - [x] Link to `/settings/devices` for admins (the navbar lives in the layout and does not know the current device yet; part of the shell)
 - [x] Switch icons from Lucide to Tabler (`@tabler/icons-react`, `iconLibrary` in `components.json`, replace `lucide-react` imports incl. `components/ui`)
 - [ ] Tags and filters
-- [ ] Favorites and recently cooked
+- [ ] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
 - [ ] "Co dneska?" (what to cook today)
 - [ ] Search by ingredient
 - [ ] Ingredients shown per step
@@ -135,6 +147,7 @@ Features to add:
 - [ ] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`
 - [ ] JSON backup
+- [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
 
 ## 8. E2E tests
 

@@ -58,3 +58,8 @@ export function parseScalable(text: string): Segment[] {
 export function removeDiacritics(text: string) {
     return text.normalize("NFD").replace(/\p{Mark}/gu, "");
 }
+
+export function formatPrepTime(prepTime: number) {
+    const { hours, minutes } = parseHoursMinutes(prepTime);
+    return [hours > 0 && `${hours} h`, minutes > 0 && `${minutes} min`].filter(Boolean).join(" ");
+}
