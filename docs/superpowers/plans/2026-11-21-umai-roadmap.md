@@ -126,6 +126,8 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] **(user)** `hooks/use-countdown.ts`: make the 11 tests in `hooks/use-countdown.test.ts` pass
 - [x] Cook mode timer alarm: a nicer, louder kitchen chime (synthesized with the Web Audio API instead of `/alarm.mp3`), on the cook mode branch
 - [ ] Timers outside cook mode (own branch after cook mode): running timers move into a provider in the `app/(app)/` layout, dock above the tab bar on phones and bottom right on wider screens, and are saved in `localStorage` (end time) so they survive leaving cook mode, navigation and a killed app. **(user)**: extend `useCountdown` so it can resume from a saved end time
+  - [x] `TimersProvider` in the `app/(app)/` layout owns the timer list and the alarm; the list is saved to `localStorage` under one versioned key, validated on read
+  - [x] Dock: above the floating tab bar (and the "Vařit" bar on the detail) on phones, bottom right from `md`; hidden while cook mode shows the timers
 - [ ] Timer push notifications (own branch): when the app is in the background, the server sends a Web Push at the end time (VAPID keys, push subscriptions per device, a service worker, a scheduler on the NAS that survives restarts). On iOS this works only for the app added to the home screen. Reuse what pedicure-web does for push
 - [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
