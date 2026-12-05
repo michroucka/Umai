@@ -119,6 +119,7 @@ export function CookMode({
                         <motion.div
                             className={cn(
                                 "fixed inset-0 z-50 flex flex-col bg-ink-deep pt-[env(safe-area-inset-top)] outline-none",
+                                "md:px-[max(1.5rem,calc((100%-760px)/2))] lg:px-0",
                                 "lg:grid lg:grid-cols-[1fr_380px] lg:grid-rows-[auto_auto_auto_1fr_auto]",
                                 "lg:[grid-template-areas:'top_top'_'prog_prog'_'step_timers'_'step_side'_'nav_side']",
                             )}
@@ -129,7 +130,7 @@ export function CookMode({
                         >
                             <header className="flex items-center gap-3 px-4 pt-4 pb-2.5 lg:[grid-area:top] lg:px-7 lg:pt-5 lg:pb-3.5">
                                 <DialogPrimitive.Close asChild>
-                                    <Button variant="secondary" size="icon" aria-label="Ukončit vaření">
+                                    <Button variant="slate" size="icon" aria-label="Ukončit vaření">
                                         <IconX />
                                     </Button>
                                 </DialogPrimitive.Close>
@@ -142,7 +143,7 @@ export function CookMode({
                                 <Dialog>
                                     <DialogTrigger asChild>
                                         <Button
-                                            variant="secondary"
+                                            variant="slate"
                                             size="icon"
                                             aria-label="Všechny suroviny"
                                             className="lg:invisible"
@@ -226,7 +227,7 @@ export function CookMode({
                                 className="grid grid-cols-[64px_1fr] gap-2.5 px-4 pt-3 pb-[max(1.125rem,env(safe-area-inset-bottom))] lg:[grid-area:nav] lg:grid-cols-[88px_minmax(0,420px)] lg:px-16 lg:pb-7"
                             >
                                 <Button
-                                    variant="secondary"
+                                    variant="slate"
                                     className="h-16 px-0"
                                     onClick={() => goToStep(stepIndex - 1)}
                                     disabled={stepIndex === 0}

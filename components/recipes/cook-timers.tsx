@@ -47,7 +47,7 @@ export function CookTimers({ className }: { className?: string }) {
             ))}
             <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
                 <DialogTrigger asChild>
-                    <Button variant="secondary" className="h-11.5 shrink-0 gap-2 px-4 text-[.95rem]">
+                    <Button variant="slate" className="h-11.5 shrink-0 gap-2 px-4 text-[.95rem]">
                         <IconAlarmPlus />
                         Časovač
                     </Button>
@@ -57,8 +57,8 @@ export function CookTimers({ className }: { className?: string }) {
                         {PRESET_MINUTES.map((minutes) => (
                             <Button
                                 key={minutes}
-                                variant="secondary"
-                                className="h-14 bg-ink text-lg tabular-nums"
+                                variant="slate"
+                                className="h-14 bg-ink text-lg tabular-nums hover:bg-slate-hi"
                                 onClick={() => addTimer(minutes)}
                             >
                                 {minutes} min
