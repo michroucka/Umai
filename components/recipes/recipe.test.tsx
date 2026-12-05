@@ -41,8 +41,9 @@ function portionButtons() {
     };
 }
 
-function ingredientLine(name: string) {
-    return screen.getByText(name).closest("label")?.textContent?.replace(/\s+/g, " ").trim();
+// Each ingredient row holds the scaled quantity first, then the name.
+function ingredientQuantity(name: string) {
+    return screen.getByText(name).closest("li")?.firstElementChild?.textContent;
 }
 
 function ingredientNote(text: string) {
@@ -54,9 +55,9 @@ describe("Recipe portions", () => {
         renderRecipe();
 
         expect(shownPortions()).toBe("4porce");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 500 g");
-        expect(ingredientLine("Mléko")).toBe("Mléko • 0,5 l");
-        expect(ingredientLine("Sůl")).toBe("Sůl • dle chuti");
+        expect(ingredientQuantity("Mouka")).toBe("500 g");
+        expect(ingredientQuantity("Mléko")).toBe("0,5 l");
+        expect(ingredientQuantity("Sůl")).toBe("dle chuti");
     });
 
     it("scales ingredients, their notes and the steps when a portion is added", async () => {
@@ -65,12 +66,10 @@ describe("Recipe portions", () => {
         await userEvent.setup().click(portionButtons().more);
 
         expect(shownPortions()).toBe("5porcí");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 625 g");
-        expect(ingredientLine("Mléko")).toBe("Mléko • 0,63 l");
+        expect(ingredientQuantity("Mouka")).toBe("625 g");
+        expect(ingredientQuantity("Mléko")).toBe("0,63 l");
         expect(ingredientNote("nebo 125 ml smetany")).toBeTruthy();
-        expect(screen.getByText("625 g").closest("span.whitespace-pre-wrap")?.textContent).toBe(
-            "Smíchej 625 g mouky s mlékem.",
-        );
+        expect(screen.getByText((_, element) => element?.textContent === "Smíchej 625 g mouky s mlékem.")).toBeTruthy();
     });
 
     it("scales the amounts down when a portion is removed", async () => {
@@ -79,7 +78,7 @@ describe("Recipe portions", () => {
         await userEvent.setup().click(portionButtons().fewer);
 
         expect(shownPortions()).toBe("3porce");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 375 g");
+        expect(ingredientQuantity("Mouka")).toBe("375 g");
     });
 
     it("uses the singular word for one portion", async () => {
@@ -88,7 +87,7 @@ describe("Recipe portions", () => {
         await userEvent.setup().click(portionButtons().fewer);
 
         expect(shownPortions()).toBe("1porce");
-        expect(ingredientLine("Mouka")).toBe("Mouka • 250 g");
+        expect(ingredientQuantity("Mouka")).toBe("250 g");
     });
 
     it("does not go below one portion", async () => {

@@ -1,4 +1,3 @@
-import { formatAmount } from "@/lib/utils";
 import { useState } from "react";
 import { RecipeWithDetails } from "@/lib/types";
 import {
@@ -15,13 +14,12 @@ import { Button } from "@/components/ui/button";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import Link from "next/link";
 import { IconMaximize, IconTrash } from "@tabler/icons-react";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Checkbox } from "@/components/ui/checkbox";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { Separator } from "@/components/ui/separator";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
+import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 
 export function RecipeDetail({
     recipe,
@@ -74,38 +72,8 @@ export function RecipeDetail({
                 <div className="flex flex-col gap-4 sm:gap-2 xl:pr-4 xl:border-r xl:min-h-0">
                     <RecipeHeading recipe={recipe} />
                     <RecipePortions portions={portions} onChange={onPortionsChange} />
-                    <div className="flex flex-col gap-2 xl:flex-1 xl:min-h-0">
-                        <h4 className="mb-1 xl:shrink-0">Ingredience</h4>
-                        <div className="flex flex-col gap-2 xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
-                            {recipe.ingredients.map((ingredient) => {
-                                const amount = ingredient.amount
-                                    ? formatAmount(ingredient.amount * portionsFactor)
-                                    : null;
-
-                                return (
-                                    <Field key={ingredient.id} orientation="horizontal" className="group">
-                                        <Checkbox
-                                            id={`ingredient-${ingredient.id}`}
-                                            name={`ingredient-${ingredient.id}`}
-                                        />
-                                        <FieldContent className="gap-0">
-                                            <FieldLabel
-                                                htmlFor={`ingredient-${ingredient.id}`}
-                                                className="gap-1 group-has-data-[state=checked]:line-through group-has-data-[state=checked]:text-muted-foreground"
-                                            >
-                                                <span className="font-bold">{ingredient.name}</span> • {amount ?? ""}{" "}
-                                                {ingredient.unit}
-                                            </FieldLabel>
-                                            {ingredient.note && (
-                                                <FieldDescription className="group-has-data-[state=checked]:line-through group-has-data-[state=checked]:opacity-75">
-                                                    <ScalableText text={ingredient.note} factor={portionsFactor} />
-                                                </FieldDescription>
-                                            )}
-                                        </FieldContent>
-                                    </Field>
-                                );
-                            })}
-                        </div>
+                    <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
+                        <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
                     </div>
                 </div>
                 <Separator className="xl:hidden" />
