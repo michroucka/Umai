@@ -17,6 +17,7 @@ import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { Button } from "@/components/ui/button";
 import { CookProgress } from "@/components/recipes/cook-progress";
 import { CookStep } from "@/components/recipes/cook-step";
+import { CookDone } from "@/components/recipes/cook-done";
 
 const stepSlide = {
     enter: (direction: number) => ({ x: direction * 48, opacity: 0 }),
@@ -46,10 +47,12 @@ export function CookMode({
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
     const [slideDirection, setSlideDirection] = useState(1);
+    // One past the last step is the "hotovo" screen.
+    const isDone = stepIndex === stepCount;
     const isLastStep = stepIndex === stepCount - 1;
 
     function goToStep(nextIndex: number) {
-        if (nextIndex < 0 || nextIndex > stepCount - 1) return;
+        if (nextIndex < 0 || nextIndex > stepCount) return;
         setSlideDirection(nextIndex > stepIndex ? 1 : -1);
         setStepIndex(nextIndex);
     }
@@ -103,7 +106,7 @@ export function CookMode({
                             <CookProgress stepCount={stepCount} reachedSteps={stepIndex + 1} />
 
                             <p aria-live="polite" className="sr-only">
-                                Krok {stepIndex + 1} z {stepCount}
+                                {isDone ? "Hotovo" : `Krok ${stepIndex + 1} z ${stepCount}`}
                             </p>
 
                             <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5.5 pt-6.5 pb-3 [scrollbar-width:none]">
@@ -123,13 +126,17 @@ export function CookMode({
                                         onDragEnd={changeStepOnSwipe}
                                         className="touch-pan-y"
                                     >
-                                        <CookStep
-                                            step={recipe.steps[stepIndex]}
-                                            stepNumber={stepIndex + 1}
-                                            stepCount={stepCount}
-                                            portionsFactor={portionsFactor}
-                                        />
-                                        {stepIndex === 0 && <StepSwitchHint />}
+                                        {isDone ? (
+                                            <CookDone />
+                                        ) : (
+                                            <CookStep
+                                                step={recipe.steps[stepIndex]}
+                                                stepNumber={stepIndex + 1}
+                                                stepCount={stepCount}
+                                                portionsFactor={portionsFactor}
+                                            />
+                                        )}
+                                        {stepIndex === 0 && !isDone && <StepSwitchHint />}
                                     </motion.div>
                                 </AnimatePresence>
                             </div>
@@ -147,23 +154,25 @@ export function CookMode({
                                 >
                                     <IconChevronLeft className="size-5.5" />
                                 </Button>
-                                <Button
-                                    className="h-16 text-xl"
-                                    onClick={() => goToStep(stepIndex + 1)}
-                                    disabled={isLastStep}
-                                >
-                                    {isLastStep ? (
-                                        <>
-                                            <IconCheck className="size-5.5" />
-                                            Hotovo
-                                        </>
-                                    ) : (
-                                        <>
-                                            Další krok
-                                            <IconChevronRight className="size-5.5" />
-                                        </>
-                                    )}
-                                </Button>
+                                {isDone ? (
+                                    <DialogPrimitive.Close asChild>
+                                        <Button className="h-16 text-xl">Zpět na recept</Button>
+                                    </DialogPrimitive.Close>
+                                ) : (
+                                    <Button className="h-16 text-xl" onClick={() => goToStep(stepIndex + 1)}>
+                                        {isLastStep ? (
+                                            <>
+                                                <IconCheck className="size-5.5" />
+                                                Hotovo
+                                            </>
+                                        ) : (
+                                            <>
+                                                Další krok
+                                                <IconChevronRight className="size-5.5" />
+                                            </>
+                                        )}
+                                    </Button>
+                                )}
                             </nav>
                         </motion.div>
                     </DialogPrimitive.Content>

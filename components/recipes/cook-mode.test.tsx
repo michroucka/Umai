@@ -81,6 +81,26 @@ describe("Cook mode", () => {
         expect(await stepText("Smíchej 500 g mouky s mlékem.")).toBeTruthy();
     });
 
+    it("ends on the hotovo screen, which returns to the detail", async () => {
+        const { user } = await openCookMode();
+
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+
+        expect(await screen.findByRole("heading", { name: "Dobrou chuť!" })).toBeTruthy();
+        expect(screen.getByText("Hotovo", { selector: "[aria-live]" })).toBeTruthy();
+
+        await user.click(screen.getByRole("button", { name: "Zpět na recept" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(screen.getByRole("heading", { name: "Palačinky" })).toBeTruthy();
+    });
+
+    it("goes straight to the hotovo screen when the recipe has no steps", async () => {
+        await openCookMode({ ...pancakes, steps: [] });
+
+        expect(await screen.findByRole("heading", { name: "Dobrou chuť!" })).toBeTruthy();
+    });
+
     it("shows the amounts for the portions chosen on the detail", async () => {
         const user = userEvent.setup();
         render(<Recipe recipe={pancakes} />);
