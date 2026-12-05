@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconAlarmPlus, IconMinus, IconPlus } from "@tabler/icons-react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CookSheetContent } from "@/components/recipes/cook-sheet";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
+import { timerLabel, useTimers } from "@/components/timers/timers-provider";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { cn } from "@/lib/utils";
 
@@ -13,24 +14,25 @@ const PRESET_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 const MIN_CUSTOM_MINUTES = 1;
 const MAX_CUSTOM_MINUTES = 180;
 
-type CookTimer = { id: number; minutes: number };
-
-// Each timer is its own CountdownChip keyed by id, so a new duration always gets a fresh countdown.
-export function CookTimers({ className }: { className?: string }) {
-    const [timers, setTimers] = useState<CookTimer[]>([]);
-    const [nextTimerId, setNextTimerId] = useState(1);
+// Cook mode shows every running timer here (also those from other recipes), so the dock hides meanwhile.
+export function CookTimers({ recipe, className }: { recipe: { id: number; name: string }; className?: string }) {
+    const { timers, addTimer, removeTimer, saveSnapshot, setCookModeOpen } = useTimers();
     const [pickerOpen, setPickerOpen] = useState(false);
     const [customMinutes, setCustomMinutes] = useState(5);
 
-    function addTimer(minutes: number) {
-        unlockAlarmChime();
-        setTimers((current) => [...current, { id: nextTimerId, minutes }]);
-        setNextTimerId((id) => id + 1);
-        setPickerOpen(false);
-    }
+    useEffect(() => {
+        setCookModeOpen(true);
+        return () => setCookModeOpen(false);
+    }, [setCookModeOpen]);
 
-    function removeTimer(id: number) {
-        setTimers((current) => current.filter((timer) => timer.id !== id));
+    function startTimer(minutes: number) {
+        unlockAlarmChime();
+        addTimer({
+            durationMs: minutes * 60_000,
+            label: `${minutes} min`,
+            recipe: { id: recipe.id, name: recipe.name },
+        });
+        setPickerOpen(false);
     }
 
     function changeCustomMinutes(minutes: number) {
@@ -42,8 +44,10 @@ export function CookTimers({ className }: { className?: string }) {
             {timers.map((timer) => (
                 <CountdownChip
                     key={timer.id}
-                    durationMs={timer.minutes * 60_000}
-                    label={`${timer.minutes} min`}
+                    durationMs={timer.durationMs}
+                    label={timerLabel(timer, recipe.id)}
+                    savedSnapshot={timer.snapshot}
+                    onSnapshotChange={(snapshot) => saveSnapshot(timer.id, snapshot)}
                     onDismiss={() => removeTimer(timer.id)}
                 />
             ))}
@@ -61,7 +65,7 @@ export function CookTimers({ className }: { className?: string }) {
                                 key={minutes}
                                 variant="slate"
                                 className="h-14 bg-ink text-lg tabular-nums hover:bg-slate-hi"
-                                onClick={() => addTimer(minutes)}
+                                onClick={() => startTimer(minutes)}
                             >
                                 {minutes} min
                             </Button>
@@ -93,7 +97,7 @@ export function CookTimers({ className }: { className?: string }) {
                                 <IconPlus className="size-5.5" />
                             </Button>
                         </div>
-                        <Button className="h-14 flex-1" onClick={() => addTimer(customMinutes)}>
+                        <Button className="h-14 flex-1" onClick={() => startTimer(customMinutes)}>
                             Spustit
                         </Button>
                     </div>

@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "motion/react";
 import { Recipe } from "@/components/recipes/recipe";
+import { TimersProvider } from "@/components/timers/timers-provider";
 import type { RecipeWithDetails } from "@/lib/types";
 
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
@@ -35,7 +36,7 @@ const pancakes: RecipeWithDetails = {
 
 async function openCookMode(recipe = pancakes) {
     const user = userEvent.setup();
-    render(<Recipe recipe={recipe} />);
+    render(<Recipe recipe={recipe} />, { wrapper: TimersProvider });
     await user.click(screen.getByRole("button", { name: "Vařit" }));
     return { user, cookMode: await screen.findByRole("dialog", { name: recipe.name }) };
 }
@@ -135,7 +136,7 @@ describe("Cook mode", () => {
 
     it("shows the amounts for the portions chosen on the detail", async () => {
         const user = userEvent.setup();
-        render(<Recipe recipe={pancakes} />);
+        render(<Recipe recipe={pancakes} />, { wrapper: TimersProvider });
 
         await user.click(screen.getByRole("button", { name: "Přidat porci" }));
         await user.click(screen.getByRole("button", { name: "Vařit" }));

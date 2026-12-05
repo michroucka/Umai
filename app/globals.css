@@ -241,15 +241,18 @@
   pointer-events: none;
 }
 
-/* the navigation stays put while the page content moves */
-::view-transition-group(navbar) {
+/* the navigation and the timer dock stay put while the page content moves */
+::view-transition-group(navbar),
+::view-transition-group(timer-dock) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(navbar) {
+::view-transition-old(navbar),
+::view-transition-old(timer-dock) {
   display: none;
 }
-::view-transition-new(navbar) {
+::view-transition-new(navbar),
+::view-transition-new(timer-dock) {
   animation: none;
 }
 

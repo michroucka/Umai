@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { IconX } from "@tabler/icons-react";
-import { useCountdown } from "@/hooks/use-countdown";
-import { playAlarmChime } from "@/lib/timers/alarm-chime";
+import { type CountdownSnapshot, useCountdown } from "@/hooks/use-countdown";
+import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { cn } from "@/lib/utils";
 
 function formatClock(ms: number): string {
@@ -14,32 +14,41 @@ function formatClock(ms: number): string {
     return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
 }
 
+function snapshotKey(snapshot: CountdownSnapshot) {
+    if (snapshot.status === "running") return `running:${snapshot.endsAt}`;
+    if (snapshot.status === "paused") return `paused:${snapshot.remainingMs}`;
+    return snapshot.status;
+}
+
+// The alarm is rung by the timers provider when the reported snapshot is finished, so it survives this chip moving
+// between cook mode and the dock.
 export function CountdownChip({
     durationMs,
     label,
+    savedSnapshot,
+    onSnapshotChange,
     onDismiss,
 }: {
     durationMs: number;
     label: string;
+    savedSnapshot: CountdownSnapshot;
+    onSnapshotChange: (snapshot: CountdownSnapshot) => void;
     onDismiss: () => void;
 }) {
-    const { remainingMs, status, start, pause } = useCountdown(durationMs);
+    const { remainingMs, status, start, pause, snapshot } = useCountdown(durationMs, savedSnapshot);
     const isFinished = status === "finished";
     const clock = formatClock(remainingMs);
 
-    // The chip appears when a duration is picked, so it starts right away. `start` is a new function on every
-    // render, so listing it would start the countdown again after every pause.
+    // `snapshot` is a new object on every tick, so the effect follows its value, not its identity.
+    const reportSnapshot = useEffectEvent(() => onSnapshotChange(snapshot));
+    const currentSnapshotKey = snapshotKey(snapshot);
     useEffect(() => {
-        start();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    useEffect(() => {
-        if (!isFinished) return;
-        return playAlarmChime();
-    }, [isFinished]);
+        reportSnapshot();
+    }, [currentSnapshotKey]);
 
     function handleMainClick() {
+        // After a reload the sound is locked again; any tap on a chip unlocks it for timers still running.
+        unlockAlarmChime();
         if (isFinished) onDismiss();
         else if (status === "running") pause();
         else start();

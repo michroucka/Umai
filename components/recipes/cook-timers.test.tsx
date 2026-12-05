@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CookTimers } from "@/components/recipes/cook-timers";
-import { useCountdown, type Countdown } from "@/hooks/use-countdown";
+import { TimersProvider } from "@/components/timers/timers-provider";
+import { useCountdown, type Countdown, type CountdownSnapshot } from "@/hooks/use-countdown";
 import { BELL_PARTIALS, CHIME_NOTES_HZ, RING_START_TIMES_S } from "@/lib/timers/alarm-chime";
 import { stubAudioContext } from "@/lib/timers/fake-audio-context";
 
@@ -16,8 +17,30 @@ const countdown = {
     reset: vi.fn(),
 };
 
-function mockCountdown(state: Pick<Countdown, "remainingMs" | "status">) {
-    vi.mocked(useCountdown).mockReturnValue({ ...countdown, ...state });
+type CountdownState = Pick<Countdown, "remainingMs" | "status">;
+
+function snapshotOf({ status, remainingMs }: CountdownState, saved?: CountdownSnapshot): CountdownSnapshot {
+    if (status === "running") return saved?.status === "running" ? saved : { status, endsAt: Date.now() + remainingMs };
+    if (status === "paused") return { status, remainingMs };
+    return { status };
+}
+
+function mockCountdown(state: CountdownState) {
+    vi.mocked(useCountdown).mockImplementation((_, saved) => ({
+        ...countdown,
+        ...state,
+        snapshot: snapshotOf(state, saved),
+    }));
+}
+
+const recipe = { id: 1, name: "Palačinky" };
+
+function renderCookTimers() {
+    render(
+        <TimersProvider>
+            <CookTimers recipe={recipe} />
+        </TimersProvider>,
+    );
 }
 
 const OSCILLATORS_PER_CHIME = RING_START_TIMES_S.length * CHIME_NOTES_HZ.length * BELL_PARTIALS.length;
@@ -32,6 +55,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    localStorage.clear();
 });
 
 function chimesPlayed() {
@@ -40,7 +64,7 @@ function chimesPlayed() {
 
 async function startTimer(name: string) {
     const user = userEvent.setup();
-    render(<CookTimers />);
+    renderCookTimers();
     await user.click(screen.getByRole("button", { name: "Časovač" }));
     await user.click(await screen.findByRole("button", { name }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -50,24 +74,29 @@ async function startTimer(name: string) {
 describe("CookTimers", () => {
     it("starts a countdown for the picked preset and shows the time left", async () => {
         mockCountdown({ remainingMs: 299_100, status: "running" });
+        const pickedAt = Date.now();
 
         await startTimer("5 min");
 
-        expect(useCountdown).toHaveBeenCalledWith(300_000);
-        expect(countdown.start).toHaveBeenCalled();
+        const [durationMs, saved] = vi.mocked(useCountdown).mock.lastCall!;
+        expect(durationMs).toBe(300_000);
+        expect(saved?.status).toBe("running");
+        const endsAt = saved?.status === "running" ? saved.endsAt : 0;
+        expect(endsAt).toBeGreaterThanOrEqual(pickedAt + 300_000);
+        expect(endsAt).toBeLessThanOrEqual(Date.now() + 300_000);
         expect(screen.getByText("5:00")).toBeTruthy();
     });
 
     it("starts a custom number of minutes", async () => {
         mockCountdown({ remainingMs: 360_000, status: "running" });
         const user = userEvent.setup();
-        render(<CookTimers />);
+        renderCookTimers();
 
         await user.click(screen.getByRole("button", { name: "Časovač" }));
         await user.click(await screen.findByRole("button", { name: "Přidat minutu" }));
         await user.click(screen.getByRole("button", { name: "Spustit" }));
 
-        expect(useCountdown).toHaveBeenCalledWith(360_000);
+        expect(vi.mocked(useCountdown).mock.lastCall?.[0]).toBe(360_000);
         expect(screen.getByText("6:00")).toBeTruthy();
     });
 
@@ -83,7 +112,6 @@ describe("CookTimers", () => {
     it("continues a paused timer", async () => {
         mockCountdown({ remainingMs: 61_000, status: "paused" });
         const user = await startTimer("1 min");
-        countdown.start.mockClear();
 
         await user.click(screen.getByRole("button", { name: "Spustit časovač 1 min, zbývá 1:01" }));
 
@@ -102,7 +130,7 @@ describe("CookTimers", () => {
     it("unlocks the sound on the tap that starts a timer", async () => {
         mockCountdown({ remainingMs: 300_000, status: "running" });
         const user = userEvent.setup();
-        render(<CookTimers />);
+        renderCookTimers();
 
         await user.click(screen.getByRole("button", { name: "Časovač" }));
         expect(audioContexts).toHaveLength(0);
