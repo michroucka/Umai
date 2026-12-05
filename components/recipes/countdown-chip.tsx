@@ -47,10 +47,14 @@ export function CountdownChip({
     }, [currentSnapshotKey]);
 
     function handleMainClick() {
-        // After a reload the sound is locked again; any tap on a chip unlocks it for timers still running.
+        if (isFinished) {
+            onDismiss();
+            return;
+        }
+        // After a reload the sound is locked again; pausing or continuing unlocks it for timers still running.
+        // Not on dismiss: resuming the context there would let a moment of the stopped chime through.
         unlockAlarmChime();
-        if (isFinished) onDismiss();
-        else if (status === "running") pause();
+        if (status === "running") pause();
         else start();
     }
 
