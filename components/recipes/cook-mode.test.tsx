@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "motion/react";
 import { Recipe } from "@/components/recipes/recipe";
@@ -99,6 +99,38 @@ describe("Cook mode", () => {
         await openCookMode({ ...pancakes, steps: [] });
 
         expect(await screen.findByRole("heading", { name: "Dobrou chuť!" })).toBeTruthy();
+    });
+
+    it("lists the ingredients named in the step text", async () => {
+        const { user } = await openCookMode();
+
+        // jsdom ignores the breakpoints, so both the phone block and the desktop column are rendered.
+        const [stepBlock] = screen.getAllByRole("heading", { name: "V tomto kroku" });
+        const listed = within(stepBlock.parentElement!).getAllByRole("listitem");
+        expect(listed.map((item) => item.textContent)).toEqual(["Mouka500 g", "Mléko0,5 l"]);
+
+        await user.keyboard("{ArrowRight}");
+        expect(await screen.findByText("Žádné nové suroviny.")).toBeTruthy();
+        expect(screen.getAllByRole("heading", { name: "V tomto kroku" })).toHaveLength(1);
+    });
+
+    it("checks off ingredients in the sheet and keeps them checked in the column", async () => {
+        const { user } = await openCookMode();
+
+        await user.click(screen.getByRole("button", { name: "Všechny suroviny" }));
+        const sheet = await screen.findByRole("dialog", { name: "Suroviny" });
+        const flour = within(sheet).getByRole("checkbox", { name: /Mouka/ });
+        await user.click(flour);
+        expect(flour.getAttribute("aria-checked")).toBe("true");
+
+        // arrow keys stay with the open sheet
+        await user.keyboard("{ArrowRight}");
+        await user.click(within(sheet).getByRole("button", { name: "Zavřít" }));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Suroviny" })).toBeNull());
+
+        expect(await stepText("Smíchej 500 g mouky s mlékem.")).toBeTruthy();
+        const column = screen.getByRole("complementary", { name: "Suroviny" });
+        expect(within(column).getByRole("checkbox", { name: /Mouka/ }).getAttribute("aria-checked")).toBe("true");
     });
 
     it("shows the amounts for the portions chosen on the detail", async () => {

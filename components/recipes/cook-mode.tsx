@@ -9,15 +9,21 @@ import {
     IconCheck,
     IconChevronLeft,
     IconChevronRight,
+    IconList,
     IconX,
 } from "@tabler/icons-react";
 import { RecipeWithDetails } from "@/lib/types";
-import { pluralize } from "@/lib/utils";
+import { cn, pluralize } from "@/lib/utils";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { Button } from "@/components/ui/button";
 import { CookProgress } from "@/components/recipes/cook-progress";
 import { CookStep } from "@/components/recipes/cook-step";
 import { CookDone } from "@/components/recipes/cook-done";
+import { CookStepIngredients } from "@/components/recipes/cook-step-ingredients";
+import { CookIngredientChecklist } from "@/components/recipes/cook-ingredient-checklist";
+import { CookSheetContent } from "@/components/recipes/cook-sheet";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { ingredientsMentionedInStep } from "@/lib/recipes/step-ingredients";
 
 const stepSlide = {
     enter: (direction: number) => ({ x: direction * 48, opacity: 0 }),
@@ -31,6 +37,11 @@ function isTypingTarget(target: EventTarget | null) {
     return (
         target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
     );
+}
+
+// The sheets inside cook mode are dialogs of their own; arrow keys there belong to them.
+function isSheetOpen() {
+    return document.querySelector('[data-slot="dialog-content"]') !== null;
 }
 
 export function CookMode({
@@ -50,6 +61,31 @@ export function CookMode({
     // One past the last step is the "hotovo" screen.
     const isDone = stepIndex === stepCount;
     const isLastStep = stepIndex === stepCount - 1;
+    const stepIngredients = isDone
+        ? []
+        : ingredientsMentionedInStep(recipe.ingredients, recipe.steps[stepIndex].content);
+    const stepIngredientIds = new Set(stepIngredients.map((ingredient) => ingredient.id));
+    const portionsLabel = `${portions} ${pluralize(portions, PORTIONS_PLURAL_FORMS)}`;
+
+    const [checkedIngredientIds, setCheckedIngredientIds] = useState<ReadonlySet<number>>(new Set());
+
+    function toggleIngredient(ingredientId: number) {
+        setCheckedIngredientIds((checked) => {
+            const next = new Set(checked);
+            if (!next.delete(ingredientId)) next.add(ingredientId);
+            return next;
+        });
+    }
+
+    const ingredientChecklist = (
+        <CookIngredientChecklist
+            ingredients={recipe.ingredients}
+            portionsFactor={portionsFactor}
+            checkedIds={checkedIngredientIds}
+            highlightedIds={stepIngredientIds}
+            onToggle={toggleIngredient}
+        />
+    );
 
     function goToStep(nextIndex: number) {
         if (nextIndex < 0 || nextIndex > stepCount) return;
@@ -64,7 +100,7 @@ export function CookMode({
 
     const changeStepOnArrowKey = useEffectEvent((event: KeyboardEvent) => {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (isTypingTarget(event.target)) return;
+        if (isTypingTarget(event.target) || isSheetOpen()) return;
         if (event.key === "ArrowRight") goToStep(stepIndex + 1);
         if (event.key === "ArrowLeft") goToStep(stepIndex - 1);
     });
@@ -80,13 +116,17 @@ export function CookMode({
                 <DialogPrimitive.Portal forceMount>
                     <DialogPrimitive.Content forceMount asChild aria-describedby={undefined}>
                         <motion.div
-                            className="fixed inset-0 z-50 flex flex-col bg-ink-deep pt-[env(safe-area-inset-top)] outline-none"
+                            className={cn(
+                                "fixed inset-0 z-50 flex flex-col bg-ink-deep pt-[env(safe-area-inset-top)] outline-none",
+                                "lg:grid lg:grid-cols-[1fr_380px] lg:grid-rows-[auto_auto_auto_1fr_auto]",
+                                "lg:[grid-template-areas:'top_top'_'prog_prog'_'step_timers'_'step_side'_'nav_side']",
+                            )}
                             initial={{ y: "100%" }}
                             animate={{ y: 0 }}
                             exit={{ y: "100%" }}
                             transition={{ type: "spring", bounce: 0, duration: 0.45 }}
                         >
-                            <header className="flex items-center gap-3 px-4 pt-4 pb-2.5 lg:px-7 lg:pt-5 lg:pb-3.5">
+                            <header className="flex items-center gap-3 px-4 pt-4 pb-2.5 lg:[grid-area:top] lg:px-7 lg:pt-5 lg:pb-3.5">
                                 <DialogPrimitive.Close asChild>
                                     <Button variant="secondary" size="icon" aria-label="Ukončit vaření">
                                         <IconX />
@@ -96,11 +136,23 @@ export function CookMode({
                                     <DialogPrimitive.Title className="truncate font-serif text-[1.1rem]">
                                         {recipe.name}
                                     </DialogPrimitive.Title>
-                                    <p className="text-[.72rem] text-nori-light">
-                                        {portions} {pluralize(portions, PORTIONS_PLURAL_FORMS)}
-                                    </p>
+                                    <p className="text-[.72rem] text-nori-light">{portionsLabel}</p>
                                 </div>
-                                <span className="size-11" />
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button
+                                            variant="secondary"
+                                            size="icon"
+                                            aria-label="Všechny suroviny"
+                                            className="lg:invisible"
+                                        >
+                                            <IconList />
+                                        </Button>
+                                    </DialogTrigger>
+                                    <CookSheetContent title="Suroviny" description={portionsLabel}>
+                                        {ingredientChecklist}
+                                    </CookSheetContent>
+                                </Dialog>
                             </header>
 
                             <CookProgress stepCount={stepCount} reachedSteps={stepIndex + 1} />
@@ -109,7 +161,7 @@ export function CookMode({
                                 {isDone ? "Hotovo" : `Krok ${stepIndex + 1} z ${stepCount}`}
                             </p>
 
-                            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5.5 pt-6.5 pb-3 [scrollbar-width:none]">
+                            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5.5 pt-6.5 pb-3 [scrollbar-width:none] lg:[grid-area:step] lg:px-16 lg:pt-12 lg:pb-6">
                                 <AnimatePresence mode="wait" custom={slideDirection} initial={false}>
                                     <motion.div
                                         key={stepIndex}
@@ -136,14 +188,39 @@ export function CookMode({
                                                 portionsFactor={portionsFactor}
                                             />
                                         )}
+                                        {stepIngredients.length > 0 && (
+                                            <CookStepIngredients
+                                                ingredients={stepIngredients}
+                                                portionsFactor={portionsFactor}
+                                                className="mt-6.5 lg:hidden"
+                                                itemClassName="bg-slate"
+                                            />
+                                        )}
                                         {stepIndex === 0 && !isDone && <StepSwitchHint />}
                                     </motion.div>
                                 </AnimatePresence>
                             </div>
 
+                            <aside
+                                aria-label="Suroviny"
+                                className="hidden lg:block lg:[grid-area:side] lg:overflow-y-auto lg:bg-ink lg:px-6 lg:pt-4.5 lg:pb-6 lg:[scrollbar-width:thin] lg:mt-4.5 lg:rounded-tl-3xl"
+                            >
+                                <CookStepIngredients
+                                    ingredients={stepIngredients}
+                                    portionsFactor={portionsFactor}
+                                    className="mb-6.5"
+                                    itemClassName="bg-nori"
+                                    emptyMessage={isDone ? "Hotovo, všechny kroky prošlé." : "Žádné nové suroviny."}
+                                />
+                                <h3 className="mb-1 text-[.8rem] font-medium uppercase tracking-widest text-rice-dim">
+                                    Všechny suroviny · {portionsLabel}
+                                </h3>
+                                {ingredientChecklist}
+                            </aside>
+
                             <nav
                                 aria-label="Kroky"
-                                className="grid grid-cols-[64px_1fr] gap-2.5 px-4 pt-3 pb-[max(1.125rem,env(safe-area-inset-bottom))]"
+                                className="grid grid-cols-[64px_1fr] gap-2.5 px-4 pt-3 pb-[max(1.125rem,env(safe-area-inset-bottom))] lg:[grid-area:nav] lg:grid-cols-[88px_minmax(0,420px)] lg:px-16 lg:pb-7"
                             >
                                 <Button
                                     variant="secondary"

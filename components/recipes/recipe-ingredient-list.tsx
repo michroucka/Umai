@@ -2,7 +2,7 @@ import { Ingredient } from "@/lib/types";
 import { formatAmount } from "@/lib/utils";
 import { ScalableText } from "@/components/recipes/scalable-text";
 
-function scaledQuantity(ingredient: Ingredient, portionsFactor: number): string {
+export function scaledQuantity(ingredient: Ingredient, portionsFactor: number): string {
     const amount = ingredient.amount ? formatAmount(ingredient.amount * portionsFactor) : null;
     return [amount, ingredient.unit].filter(Boolean).join(" ");
 }
