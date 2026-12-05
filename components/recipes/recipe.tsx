@@ -3,7 +3,7 @@
 import { RecipeWithDetails } from "@/lib/types";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { RecipeFullscreen } from "@/components/recipes/recipe-fullscreen";
+import { CookMode } from "@/components/recipes/cook-mode";
 import { RecipeDetail } from "@/components/recipes/recipe-detail";
 import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 
@@ -12,7 +12,7 @@ function clampPortions(value: number): number {
 }
 
 export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
-    const [fullscreenMode, setFullScreenMode] = useState<boolean>(false);
+    const [cooking, setCooking] = useState<boolean>(false);
     const [portions, setPortions] = useState<number>(recipe.portions);
     const portionsFactor = portions / recipe.portions;
 
@@ -58,25 +58,27 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
         };
     }, []);
 
+    // The detail stays mounted under cook mode, so closing it returns to the same scroll position.
     return (
-        <AnimatePresence>
-            {fullscreenMode ? (
-                <RecipeFullscreen
-                    key="fullscreen"
-                    recipe={recipe}
-                    portionsFactor={portionsFactor}
-                    onClose={() => setFullScreenMode(false)}
-                />
-            ) : (
-                <RecipeDetail
-                    key="normal"
-                    recipe={recipe}
-                    portions={portions}
-                    portionsFactor={portionsFactor}
-                    onPortionsChange={changePortions}
-                    onCook={() => setFullScreenMode(true)}
-                />
-            )}
-        </AnimatePresence>
+        <>
+            <RecipeDetail
+                recipe={recipe}
+                portions={portions}
+                portionsFactor={portionsFactor}
+                onPortionsChange={changePortions}
+                onCook={() => setCooking(true)}
+            />
+            <AnimatePresence>
+                {cooking && (
+                    <CookMode
+                        key="cook"
+                        recipe={recipe}
+                        portions={portions}
+                        portionsFactor={portionsFactor}
+                        onClose={() => setCooking(false)}
+                    />
+                )}
+            </AnimatePresence>
+        </>
     );
 }
