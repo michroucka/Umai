@@ -105,7 +105,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 - [x] Design tokens from the mockup in `app/globals.css` (`ink-deep`, `slate-hi`, `line`, `rice-dim`, `yuzu-soft`, `danger`, `ease-smooth`, `ease-spring`, `rounded-card`, `shadow-photo`, `animate-rise`, `animate-pop`, reduced motion)
 - [x] Shell (branch `redesign-shell`): navigation that is a floating tab bar Recepty / Nákup / Přidat on phones, a rail on tablets and a sidebar with Nastavení on desktop (Nákup is a placeholder page until the shopping list); settings from the home header on phones; admin-only link to devices; screen transitions
 - [x] Home: greeting, search, recipe grid with cards as links (2 columns on phones, auto-fill on wider screens), empty state. "Co dneska?" and filter chips come later on their own branches (see features below); on desktop search and "Co dneska?" sit side by side
-- [ ] Detail (branch `redesign-detail`): phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete. Decided: favorites, tags, unit switch, journal, "Přidat do nákupu" and ingredient check-off stay out (features below); "Vařit" opens the existing `fullScreenMode` until cook mode; edit and delete live in a "…" menu in the photo bar; portions are a -/+ stepper only, no text field (whole numbers, fixes the two portions-field bugs below)
+- [x] Detail (branch `redesign-detail`): phones and tablets in one column (photo, title, portions, ingredients, steps, sticky "Vařit"); desktop in two columns with photo, portions and ingredients on the left (sticky, scrolls on its own) and title, steps and "Vařit" on the right; edit and delete. Decided: favorites, tags, unit switch, journal, "Přidat do nákupu" and ingredient check-off stay out (features below); "Vařit" opens the existing `fullScreenMode` until cook mode; edit and delete live in a "…" menu in the photo bar; portions are a -/+ stepper only, no text field (whole numbers, fixes the two portions-field bugs below)
   - [x] Split `components/recipes/recipe.tsx`: `Recipe` keeps the shared state (portions, cook mode on/off) and switches between the detail view and the current fullscreen view
   - [x] Hero photo with the bar (back, "…" menu with Upravit / Smazat, delete confirmation dialog)
   - [x] Title and meta (time, number of ingredients)
@@ -114,8 +114,8 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Steps list with serif yuzu numbers
   - [x] Sticky "Vařit" bar
   - [x] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
-  - [ ] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
-  - [ ] Tests and the E2E smoke test still pass (portions stepper instead of the field)
+  - [x] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
+  - [x] Tests and the E2E smoke test still pass (portions stepper instead of the field)
 - [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
 - [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
