@@ -6,6 +6,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CookSheetContent } from "@/components/recipes/cook-sheet";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
+import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { cn } from "@/lib/utils";
 
 const PRESET_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
@@ -22,6 +23,7 @@ export function CookTimers({ className }: { className?: string }) {
     const [customMinutes, setCustomMinutes] = useState(5);
 
     function addTimer(minutes: number) {
+        unlockAlarmChime();
         setTimers((current) => [...current, { id: nextTimerId, minutes }]);
         setNextTimerId((id) => id + 1);
         setPickerOpen(false);

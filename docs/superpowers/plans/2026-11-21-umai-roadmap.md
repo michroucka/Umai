@@ -124,7 +124,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Timer UI (`cook-timers.tsx`, `countdown-chip.tsx`): presets and a custom number of minutes, several timers at once, pause, cancel, alarm sound and a spoken finish; timers live in cook mode and end when it closes (docking outside cook mode comes with "Tap-to-start timers in steps")
   - [x] Old `recipe-fullscreen.tsx`, `timer.tsx` and `ingredients.tsx` removed
   - [ ] **(user)** `hooks/use-countdown.ts`: make the 10 tests in `hooks/use-countdown.test.ts` pass
-- [ ] Cook mode timer alarm: a nicer, louder kitchen chime (synthesized with the Web Audio API instead of `/alarm.mp3`), on the cook mode branch
+- [x] Cook mode timer alarm: a nicer, louder kitchen chime (synthesized with the Web Audio API instead of `/alarm.mp3`), on the cook mode branch
 - [ ] Timers outside cook mode (own branch after cook mode): running timers move into a provider in the `app/(app)/` layout, dock above the tab bar on phones and bottom right on wider screens, and are saved in `localStorage` (end time) so they survive leaving cook mode, navigation and a killed app. **(user)**: extend `useCountdown` so it can resume from a saved end time
 - [ ] Timer push notifications (own branch): when the app is in the background, the server sends a Web Push at the end time (VAPID keys, push subscriptions per device, a service worker, a scheduler on the NAS that survives restarts). On iOS this works only for the app added to the home screen. Reuse what pedicure-web does for push
 - [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`

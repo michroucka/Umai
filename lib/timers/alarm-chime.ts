@@ -1,0 +1,111 @@
+/** A descending G5-E5-C5 bell chord, rung three times. Shared with the WAV preview script, so keep it plain data. */
+export const CHIME_NOTES_HZ = [783.99, 659.25, 523.25];
+export const NOTE_SPACING_S = 0.2;
+export const RING_START_TIMES_S = [0, 1.6, 3.2];
+export const ATTACK_S = 0.012;
+export const NOTE_PEAK_GAIN = 0.45;
+/** Slightly inharmonic overtones make it sound like a struck bell; higher partials are quieter and die sooner. */
+export const BELL_PARTIALS = [
+    { ratio: 1, gain: 1, decayS: 1.6 },
+    { ratio: 2, gain: 0.5, decayS: 1.1 },
+    { ratio: 3.01, gain: 0.22, decayS: 0.7 },
+    { ratio: 4.18, gain: 0.12, decayS: 0.45 },
+    { ratio: 5.43, gain: 0.06, decayS: 0.3 },
+];
+const SILENT_GAIN = 0.0001;
+const STOP_FADE_S = 0.05;
+
+type AudioContextConstructor = typeof AudioContext;
+type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
+
+let sharedContext: AudioContext | null = null;
+
+function findAudioContextClass(): AudioContextConstructor | undefined {
+    if (typeof window === "undefined") return undefined;
+    return (
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext
+    );
+}
+
+function getAudioContext(): AudioContext | null {
+    const ContextClass = findAudioContextClass();
+    if (!ContextClass) return null;
+    if (!(sharedContext instanceof ContextClass)) sharedContext = new ContextClass();
+    return sharedContext;
+}
+
+function resumeIfNotRunning(context: AudioContext) {
+    // iOS can also leave the context "interrupted" after the app was in the background, not only "suspended".
+    if (context.state !== "running") context.resume().catch(() => {});
+}
+
+/**
+ * Call synchronously from the tap that starts a timer. iOS only lets audio start inside a user gesture, so the
+ * shared context is created and resumed here and the chime can then ring minutes later without a tap.
+ */
+export function unlockAlarmChime() {
+    const context = getAudioContext();
+    if (!context) return;
+    // Without this, Safari mutes Web Audio while the ringer switch is on silent.
+    const audioSession = (navigator as AudioSessionNavigator).audioSession;
+    if (audioSession) audioSession.type = "playback";
+    resumeIfNotRunning(context);
+}
+
+function scheduleBellNote(context: AudioContext, output: AudioNode, frequencyHz: number, startTime: number) {
+    return BELL_PARTIALS.map((partial) => {
+        const oscillator = context.createOscillator();
+        oscillator.frequency.value = frequencyHz * partial.ratio;
+        const envelope = context.createGain();
+        const peakGain = NOTE_PEAK_GAIN * partial.gain;
+        const endTime = startTime + ATTACK_S + partial.decayS;
+        envelope.gain.setValueAtTime(0, startTime);
+        envelope.gain.linearRampToValueAtTime(peakGain, startTime + ATTACK_S);
+        envelope.gain.exponentialRampToValueAtTime(SILENT_GAIN, endTime);
+        oscillator.connect(envelope).connect(output);
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+        return oscillator;
+    });
+}
+
+/** Rings the chime and returns a function that stops this chime only (other timers may be ringing too). */
+export function playAlarmChime(): () => void {
+    const context = getAudioContext();
+    if (!context) return () => {};
+    resumeIfNotRunning(context);
+
+    const compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.knee.value = 10;
+    compressor.ratio.value = 6;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.25;
+    const volume = context.createGain();
+    volume.connect(compressor).connect(context.destination);
+
+    const now = context.currentTime;
+    const oscillators = RING_START_TIMES_S.flatMap((ringStart) =>
+        CHIME_NOTES_HZ.flatMap((frequencyHz, noteIndex) =>
+            scheduleBellNote(context, volume, frequencyHz, now + ringStart + noteIndex * NOTE_SPACING_S),
+        ),
+    );
+
+    let stopped = false;
+    return () => {
+        if (stopped) return;
+        stopped = true;
+        const stopTime = context.currentTime;
+        volume.gain.setValueAtTime(volume.gain.value, stopTime);
+        volume.gain.linearRampToValueAtTime(0, stopTime + STOP_FADE_S);
+        for (const oscillator of oscillators) {
+            try {
+                oscillator.stop(stopTime + STOP_FADE_S);
+            } catch {
+                // Already stopped or never started; nothing left to silence.
+            }
+        }
+        setTimeout(() => compressor.disconnect(), (STOP_FADE_S + 0.05) * 1000);
+    };
+}

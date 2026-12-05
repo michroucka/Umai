@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { IconX } from "@tabler/icons-react";
 import { useCountdown } from "@/hooks/use-countdown";
+import { playAlarmChime } from "@/lib/timers/alarm-chime";
 import { cn } from "@/lib/utils";
 
 function formatClock(ms: number): string {
@@ -23,7 +24,6 @@ export function CountdownChip({
     onDismiss: () => void;
 }) {
     const { remainingMs, status, start, pause } = useCountdown(durationMs);
-    const alarmRef = useRef<HTMLAudioElement>(null);
     const isFinished = status === "finished";
     const clock = formatClock(remainingMs);
 
@@ -35,12 +35,8 @@ export function CountdownChip({
     }, []);
 
     useEffect(() => {
-        const alarm = alarmRef.current;
-        if (!isFinished || !alarm) return;
-        alarm.currentTime = 0;
-        // Browsers may block sound that no tap started; the chip still turns yellow.
-        alarm.play().catch(() => {});
-        return () => alarm.pause();
+        if (!isFinished) return;
+        return playAlarmChime();
     }, [isFinished]);
 
     function handleMainClick() {
@@ -118,7 +114,6 @@ export function CountdownChip({
             <span aria-live="assertive" className="sr-only">
                 {isFinished ? `Časovač ${label} doběhl` : ""}
             </span>
-            <audio ref={alarmRef} src="/alarm.mp3" preload="auto" />
         </div>
     );
 }

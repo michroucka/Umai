@@ -4,6 +4,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CookTimers } from "@/components/recipes/cook-timers";
 import { useCountdown, type Countdown } from "@/hooks/use-countdown";
+import { BELL_PARTIALS, CHIME_NOTES_HZ, RING_START_TIMES_S } from "@/lib/timers/alarm-chime";
+import { stubAudioContext } from "@/lib/timers/fake-audio-context";
 
 // The countdown logic is tested in hooks/use-countdown.test.ts; here only the UI on top of it.
 vi.mock("@/hooks/use-countdown", () => ({ useCountdown: vi.fn() }));
@@ -18,20 +20,23 @@ function mockCountdown(state: Pick<Countdown, "remainingMs" | "status">) {
     vi.mocked(useCountdown).mockReturnValue({ ...countdown, ...state });
 }
 
-let playAlarm: ReturnType<typeof vi.spyOn>;
-let pauseAlarm: ReturnType<typeof vi.spyOn>;
+const OSCILLATORS_PER_CHIME = RING_START_TIMES_S.length * CHIME_NOTES_HZ.length * BELL_PARTIALS.length;
+
+let audioContexts: ReturnType<typeof stubAudioContext>;
 
 beforeEach(() => {
     vi.clearAllMocks();
-    // jsdom has no media playback.
-    playAlarm = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    pauseAlarm = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    audioContexts = stubAudioContext();
 });
 
 afterEach(() => {
     cleanup();
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
+
+function chimesPlayed() {
+    return (audioContexts[0]?.oscillators.length ?? 0) / OSCILLATORS_PER_CHIME;
+}
 
 async function startTimer(name: string) {
     const user = userEvent.setup();
@@ -94,23 +99,67 @@ describe("CookTimers", () => {
         expect(screen.queryByText("1:01")).toBeNull();
     });
 
-    it("plays the alarm and announces the finish, and the chip closes on tap", async () => {
+    it("unlocks the sound on the tap that starts a timer", async () => {
+        mockCountdown({ remainingMs: 300_000, status: "running" });
+        const user = userEvent.setup();
+        render(<CookTimers />);
+
+        await user.click(screen.getByRole("button", { name: "Časovač" }));
+        expect(audioContexts).toHaveLength(0);
+        await user.click(await screen.findByRole("button", { name: "5 min" }));
+
+        expect(audioContexts).toHaveLength(1);
+        expect(audioContexts[0].resume).toHaveBeenCalledOnce();
+        expect(chimesPlayed()).toBe(0);
+    });
+
+    it("rings the chime and announces the finish, and the chip closes on tap", async () => {
         mockCountdown({ remainingMs: 0, status: "finished" });
         const user = await startTimer("3 min");
 
-        expect(playAlarm).toHaveBeenCalledOnce();
+        expect(chimesPlayed()).toBe(1);
         expect(screen.getByText("Časovač 3 min doběhl")).toBeTruthy();
 
         await user.click(screen.getByRole("button", { name: "Zavřít časovač 3 min" }));
         expect(screen.queryByText("Hotovo")).toBeNull();
-        expect(pauseAlarm).toHaveBeenCalled();
+        for (const oscillator of audioContexts[0].oscillators) expect(oscillator.stop).toHaveBeenCalledTimes(2);
     });
 
-    it("does not play the alarm while the timer runs", async () => {
+    it("stops the chime when the finished timer is cancelled", async () => {
+        mockCountdown({ remainingMs: 0, status: "finished" });
+        const user = await startTimer("3 min");
+
+        await user.click(screen.getByRole("button", { name: "Zrušit časovač 3 min" }));
+
+        for (const oscillator of audioContexts[0].oscillators) expect(oscillator.stop).toHaveBeenCalledTimes(2);
+    });
+
+    it("rings once per finished timer", async () => {
+        mockCountdown({ remainingMs: 0, status: "finished" });
+        const user = await startTimer("3 min");
+
+        await user.click(screen.getByRole("button", { name: "Časovač" }));
+        await user.click(await screen.findByRole("button", { name: "5 min" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+        expect(screen.getAllByText("Hotovo")).toHaveLength(2);
+        expect(chimesPlayed()).toBe(2);
+    });
+
+    it("does not ring while the timer runs", async () => {
         mockCountdown({ remainingMs: 120_000, status: "running" });
 
         await startTimer("3 min");
 
-        expect(playAlarm).not.toHaveBeenCalled();
+        expect(chimesPlayed()).toBe(0);
+    });
+
+    it("still finishes silently without Web Audio", async () => {
+        vi.stubGlobal("AudioContext", undefined);
+        mockCountdown({ remainingMs: 0, status: "finished" });
+
+        await startTimer("3 min");
+
+        expect(screen.getByText("Časovač 3 min doběhl")).toBeTruthy();
     });
 });
