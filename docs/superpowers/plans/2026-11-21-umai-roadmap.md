@@ -116,7 +116,17 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
   - [x] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
   - [x] Tests and the E2E smoke test still pass (portions stepper instead of the field)
-- [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
+- [x] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
+  - [x] Full-screen cook mode (`components/recipes/cook-mode.tsx`, a Radix dialog over the detail, which stays mounted) with step progress, large text, step buttons and a polite "Krok N z M" announcement
+  - [x] Swipe between steps and arrow keys (ignored with modifiers, in text fields and while a sheet is open); reduced motion via `MotionConfig`
+  - [x] "Hotovo" screen with the 旨 glyph from the logo and "Zpět na recept"; rating, note and journal stay with the cooking journal feature
+  - [x] "V tomto kroku": guessed from the step text by Czech word stems (`lib/recipes/step-ingredients.ts`) until steps carry their own ingredients (feature "Ingredients shown per step"); all ingredients with check-off in a sheet below `lg` and in a right column from `lg`
+  - [x] Timer UI (`cook-timers.tsx`, `countdown-chip.tsx`): presets and a custom number of minutes, several timers at once, pause, cancel, alarm sound and a spoken finish; timers live in cook mode and end when it closes (docking outside cook mode comes with "Tap-to-start timers in steps")
+  - [x] Old `recipe-fullscreen.tsx`, `timer.tsx` and `ingredients.tsx` removed
+  - [x] **(user)** `hooks/use-countdown.ts`: make the 11 tests in `hooks/use-countdown.test.ts` pass
+- [x] Cook mode timer alarm: a nicer, louder kitchen chime (synthesized with the Web Audio API instead of `/alarm.mp3`), on the cook mode branch
+- [ ] Timers outside cook mode (own branch after cook mode): running timers move into a provider in the `app/(app)/` layout, dock above the tab bar on phones and bottom right on wider screens, and are saved in `localStorage` (end time) so they survive leaving cook mode, navigation and a killed app. **(user)**: extend `useCountdown` so it can resume from a saved end time
+- [ ] Timer push notifications (own branch): when the app is in the background, the server sends a Web Push at the end time (VAPID keys, push subscriptions per device, a service worker, a scheduler on the NAS that survives restarts). On iOS this works only for the app added to the home screen. Reuse what pedicure-web does for push
 - [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
 
@@ -128,6 +138,7 @@ Found by the tests in section 5, left for the redesign:
 - [x] Clearing the portions field jumps to 1 (`Number("")` is 0, then clamped), so typing 6 after Backspace gives 16
 - [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
+- [ ] iOS/iPadOS 26+ blurs the top ~40pt of the installed web app ("scroll edge effect"), over whatever sits under the status bar. Fixed in pedicure-web PR #43 (commits `1299366`, `4c3385c`, `7830445`): WebKit skips the blur when an opaque, full-width sticky element touches the top edge, so the layout gets a `sticky top-0` strip in the background colour with `pt-[env(safe-area-inset-top)]`, the document scrolls (not an inner `main`), and sticky headers sit below the strip. pedicure-web also switched `viewportFit` to `"auto"`; Umai uses `"cover"` in `app/layout.tsx`, so check both on a device. Own branch from `main` after cook mode
 - [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
@@ -144,6 +155,7 @@ Features to add:
 - [ ] Unit conversion
 - [ ] Shopping list
 - [ ] Cooking journal (optional)
+- [ ] AI recipe upgrade: improve an existing recipe with AI, e.g. mark the amounts in its steps as scalable `{500 g}` text so they follow the portions (recipes created before scalable text have plain numbers). Shows the proposed changes for review before saving; reuses the AI import setup
 - [ ] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`
 - [ ] JSON backup

@@ -97,6 +97,7 @@
 
   --animate-rise: rise 0.5s var(--ease-smooth) both;
   --animate-pop: pop 0.45s var(--ease-spring);
+  --animate-ring: ring 1s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -106,6 +107,23 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes ring {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0);
+    }
+    10% {
+      transform: rotate(-4deg);
+    }
+    20% {
+      transform: rotate(4deg);
+    }
+    30% {
+      transform: rotate(-3deg);
     }
   }
 
