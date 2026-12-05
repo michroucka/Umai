@@ -111,7 +111,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Title and meta (time, number of ingredients)
   - [x] Portions panel with the stepper (accessible names on -/+, clamped 1-99)
   - [x] Ingredients list in the new look
-  - [ ] Steps list with serif yuzu numbers
+  - [x] Steps list with serif yuzu numbers
   - [ ] Sticky "Vařit" bar
   - [ ] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
   - [ ] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route

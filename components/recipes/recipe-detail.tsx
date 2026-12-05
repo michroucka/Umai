@@ -14,12 +14,12 @@ import { Button } from "@/components/ui/button";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import Link from "next/link";
 import { IconMaximize, IconTrash } from "@tabler/icons-react";
-import { ScalableText } from "@/components/recipes/scalable-text";
 import { Separator } from "@/components/ui/separator";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
 import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
+import { RecipeStepList } from "@/components/recipes/recipe-step-list";
 
 export function RecipeDetail({
     recipe,
@@ -78,24 +78,11 @@ export function RecipeDetail({
                 </div>
                 <Separator className="xl:hidden" />
                 <div className="flex flex-col gap-1 xl:min-h-0">
-                    <div className="flex justify-between mb-1 xl:shrink-0">
-                        <h4 className="mb-1">Postup</h4>
-                        <Button size="icon" variant="ghost" className="xl:hidden" onClick={onCook}>
-                            <IconMaximize />
-                        </Button>
-                    </div>
-                    <div className="flex flex-col gap-1 xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
-                        {recipe.steps.map((step, index) => (
-                            <div key={step.id}>
-                                <div className="flex gap-2">
-                                    <h3 className="text-primary min-w-6 self-start -mt-1">{step.stepOrder + 1}.</h3>
-                                    <span className="whitespace-pre-wrap">
-                                        <ScalableText text={step.content} factor={portionsFactor} />
-                                    </span>
-                                </div>
-                                {index < recipe.steps.length - 1 && <Separator className="my-4 mx-auto max-w-2/3 " />}
-                            </div>
-                        ))}
+                    <Button size="icon" variant="ghost" className="self-end xl:hidden" onClick={onCook}>
+                        <IconMaximize />
+                    </Button>
+                    <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
+                        <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
                     </div>
                 </div>
             </div>
