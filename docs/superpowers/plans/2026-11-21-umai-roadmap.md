@@ -151,6 +151,7 @@ Features to add:
 - [ ] Unit conversion
 - [ ] Shopping list
 - [ ] Cooking journal (optional)
+- [ ] AI recipe upgrade: improve an existing recipe with AI, e.g. mark the amounts in its steps as scalable `{500 g}` text so they follow the portions (recipes created before scalable text have plain numbers). Shows the proposed changes for review before saving; reuses the AI import setup
 - [ ] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`
 - [ ] JSON backup
