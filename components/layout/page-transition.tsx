@@ -13,7 +13,7 @@ const navTransitions = {
 export function PageTransition({ children }: { children: ReactNode }) {
     return (
         <ViewTransition enter={navTransitions} exit={navTransitions} default="none">
-            <div className="min-h-dvh bg-background pb-[calc(var(--tab-bar-clearance)+2.375rem)] px-5 md:pb-14 md:px-10 lg:px-12">
+            <div className="min-h-[calc(100dvh-var(--status-bar-strip))] bg-background pb-[calc(var(--tab-bar-clearance)+2.375rem)] px-5 md:pb-14 md:px-10 lg:px-12">
                 {children}
             </div>
         </ViewTransition>
