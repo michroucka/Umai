@@ -12,8 +12,15 @@ import {
 
 export function RecipeHero({ image, id, onDelete }: { image: string | null; id: number; onDelete: () => void }) {
     return (
-        <div className="-mx-5 md:mx-0 relative">
-            <div className="aspect-square rounded-none overflow-hidden md:aspect-16/10 md:rounded-card lg:aspect-4/3">
+        <div className="-mx-5 md:mx-0 relative isolate">
+            {/* A blurred copy of the photo glows in its own colours; box-shadow can only take one colour. */}
+            <div
+                aria-hidden
+                className="absolute inset-0 -z-10 translate-y-1 overflow-hidden rounded-b-sheet opacity-30 blur-lg saturate-125 md:rounded-card"
+            >
+                <RecipePhoto src={image} id={id} />
+            </div>
+            <div className="aspect-square rounded-b-sheet overflow-hidden md:aspect-16/10 md:rounded-card lg:aspect-4/3">
                 <RecipePhoto src={image} id={id} />
             </div>
             <div className="absolute top-4 inset-x-4 flex justify-between z-10">
