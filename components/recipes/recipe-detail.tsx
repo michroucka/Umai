@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import Link from "next/link";
 import { IconTrash } from "@tabler/icons-react";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
@@ -38,7 +38,12 @@ export function RecipeDetail({
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
 
     return (
-        <motion.div className="xl:flex xl:h-full xl:min-h-0 xl:flex-col">
+        <motion.div
+            className={cn(
+                "flex flex-col md:max-w-[760px] md:mx-auto md:pt-6",
+                "lg:grid lg:max-w-[1160px] lg:grid-cols-[minmax(340px,400px)_1fr] lg:gap-14 lg:pt-7 lg:-mb-14",
+            )}
+        >
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
                 <DialogContent showCloseButton={false}>
                     <DialogHeader>
@@ -67,24 +72,24 @@ export function RecipeDetail({
                 </DialogContent>
             </Dialog>
 
-            <RecipeHero image={recipe.image} id={recipe.id} onDelete={() => setDeleteOpen(true)} />
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:flex-1 xl:min-h-0">
-                <div className="flex flex-col gap-4 sm:gap-2 xl:pr-4 xl:border-r xl:min-h-0">
-                    <RecipeHeading recipe={recipe} />
+            {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
+                photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
+            <div className="contents lg:block lg:sticky lg:top-7 lg:self-start lg:max-h-[calc(100dvh-3.5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]">
+                <RecipeHero image={recipe.image} id={recipe.id} onDelete={() => setDeleteOpen(true)} />
+                <div className="order-2">
                     <RecipePortions portions={portions} onChange={onPortionsChange} />
-                    <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
-                        <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
-                    </div>
-                </div>
-                <Separator className="xl:hidden" />
-                <div className="flex flex-col gap-1 xl:min-h-0">
-                    <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-4">
-                        <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
-                    </div>
+                    <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
                 </div>
             </div>
-            <RecipeCookBar onCook={onCook} />
+            <div className="contents lg:flex lg:flex-col lg:min-w-0">
+                <div className="order-1 wrap-break-word">
+                    <RecipeHeading recipe={recipe} />
+                </div>
+                <div className="order-3">
+                    <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
+                </div>
+                <RecipeCookBar onCook={onCook} />
+            </div>
         </motion.div>
     );
 }

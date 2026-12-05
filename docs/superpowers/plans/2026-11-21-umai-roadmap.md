@@ -113,7 +113,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Ingredients list in the new look
   - [x] Steps list with serif yuzu numbers
   - [x] Sticky "Vařit" bar
-  - [ ] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
+  - [x] Layout: one column below `lg` (`contents` + `order`), two-column grid with a sticky aside from `lg`; tablet width `max-w-[760px]`
   - [ ] **(user)** Recipe not found state in the new look: `notFound()` from `next/navigation` and a `not-found.tsx` for the recipe route
   - [ ] Tests and the E2E smoke test still pass (portions stepper instead of the field)
 - [ ] Cook mode: replaces `fullScreenMode` in `components/recipes/recipe.tsx`; step progress, swipe between steps, large text, timer (**(user)**: a `useCountdown` hook with `useEffect`, `setInterval` and cleanup), "hotovo" screen; from `lg` the step is on the left and "V tomto kroku" plus all ingredients with check-off on the right, arrow keys switch steps
