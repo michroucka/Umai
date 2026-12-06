@@ -144,7 +144,7 @@ function RecipeImportView({
                     <label className="block">
                         <span className={fieldLabelClass}>Text receptu</span>
                         <Textarea
-                            placeholder="Vložte celý recept – suroviny i postup"
+                            placeholder="Vlož celý recept – suroviny i postup"
                             value={text}
                             onChange={(event) => onDraftChange({ ...draft, text: event.target.value })}
                             disabled={isPending}

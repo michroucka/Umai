@@ -11,6 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm, Controller } from "react-hook-form";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { createRecipe } from "@/lib/actions/create-recipe";
 import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
@@ -57,7 +58,7 @@ const recipeSchema = z.object({
                 }),
         )
         .refine((list) => list.slice(0, -1).some((i) => i.name.trim() !== ""), {
-            message: "Přidejte alespoň jednu ingredienci",
+            message: "Přidej alespoň jednu ingredienci",
         }),
 
     steps: z
@@ -66,7 +67,7 @@ const recipeSchema = z.object({
                 content: z.string(),
             }),
         )
-        .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidejte alespoň jeden krok" }),
+        .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidej alespoň jeden krok" }),
 });
 
 function mapToFormValues(recipe: RecipeWithDetails) {
@@ -168,16 +169,33 @@ function CancelButton({
 // Like the detail's "Vařit" bar: on phones it sticks to the screen edge and pads itself above the floating tab
 // bar, so its background covers the form scrolling underneath. The negative bottom margin cancels the page's
 // bottom padding, which keeps the bar in the same spot when the form is scrolled to the end.
-function SaveBar({ isSaving, onCancel, recipeId }: { isSaving: boolean; onCancel?: () => void; recipeId?: number }) {
+function SaveBar({
+    isSaving,
+    saveError,
+    onCancel,
+    recipeId,
+}: {
+    isSaving: boolean;
+    saveError?: string;
+    onCancel?: () => void;
+    recipeId?: number;
+}) {
     return (
         <div
             className={cn(
-                "sticky bottom-0 z-10 flex gap-2.5 -mx-5 px-5 pt-3.5 pb-[calc(var(--tab-bar-clearance)+1.125rem)] mt-7",
+                "sticky bottom-0 z-10 flex flex-wrap gap-2.5 -mx-5 px-5 pt-3.5 pb-[calc(var(--tab-bar-clearance)+1.125rem)] mt-7",
                 "-mb-[calc(var(--tab-bar-clearance)+2.375rem)]",
                 "bg-[linear-gradient(to_top,var(--color-ink)_calc(100%-2.1rem),transparent)]",
                 "md:mx-0 md:px-0 md:pb-4.5 md:-mb-14",
+                // Starts the message below the gradient's fade, where the form underneath would show through it.
+                saveError && "pt-9",
             )}
         >
+            {saveError && (
+                <p role="alert" className="basis-full text-[.85rem] text-danger">
+                    {saveError}
+                </p>
+            )}
             <CancelButton onCancel={onCancel} recipeId={recipeId} disabled={isSaving} />
             <Button
                 type="submit"
@@ -224,10 +242,16 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
         formData.append("ingredients", JSON.stringify(data.ingredients));
         formData.append("steps", JSON.stringify(data.steps));
 
-        if (defaultRecipe) {
-            await updateRecipe(defaultRecipe.id, formData);
-        } else {
-            await createRecipe(formData);
+        try {
+            if (defaultRecipe) {
+                await updateRecipe(defaultRecipe.id, formData);
+            } else {
+                await createRecipe(formData);
+            }
+        } catch (error) {
+            // A successful save redirects, which reaches the client as a rejected action that Next has to handle.
+            unstable_rethrow(error);
+            form.setError("root.serverError", { message: "Recept se nepodařilo uložit. Zkus to znovu." });
         }
     }
 
@@ -367,7 +391,12 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
                 <RecipeStepsField control={form.control} errors={form.formState.errors} trigger={form.trigger} />
             </FormSection>
 
-            <SaveBar isSaving={form.formState.isSubmitting} onCancel={onCancel} recipeId={defaultRecipe?.id} />
+            <SaveBar
+                isSaving={form.formState.isSubmitting}
+                saveError={form.formState.errors.root?.serverError?.message}
+                onCancel={onCancel}
+                recipeId={defaultRecipe?.id}
+            />
         </form>
     );
 }

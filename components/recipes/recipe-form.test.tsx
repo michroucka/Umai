@@ -7,12 +7,16 @@ import { createRecipe } from "@/lib/actions/create-recipe";
 import { updateRecipe } from "@/lib/actions/update-recipe";
 import type { ImportedRecipe } from "@/lib/actions/import-recipe";
 import type { RecipeWithDetails } from "@/lib/types";
+import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 vi.mock("@/lib/actions/create-recipe", () => ({ createRecipe: vi.fn() }));
 vi.mock("@/lib/actions/update-recipe", () => ({ updateRecipe: vi.fn() }));
 
 const createRecipeMock = vi.mocked(createRecipe);
 const updateRecipeMock = vi.mocked(updateRecipe);
+
+const saveFailedMessage = "Recept se nepodařilo uložit. Zkus to znovu.";
 
 const importedPancakes: ImportedRecipe = {
     name: "Palačinky",
@@ -192,8 +196,45 @@ describe("RecipeForm", () => {
             expect(cancelButton()).toHaveProperty("disabled", false);
         });
 
-        // react-hook-form rethrows what the submit handler throws, and the form has no error UI yet, so in the
-        // browser the failure stays an unhandled rejection. The test catches it instead of Vitest failing the run.
+        function saveFailedAlert() {
+            return screen.queryAllByRole("alert").find((alert) => alert.textContent === saveFailedMessage);
+        }
+
+        it("shows a message and enables the buttons again when saving fails", async () => {
+            const save = deferred();
+            createRecipeMock.mockReturnValue(save.promise);
+            const user = renderNewForm(importedPancakes);
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+            await waitFor(() => expect(saveButton()).toHaveProperty("disabled", true));
+            save.reject(new Error("Database is locked"));
+
+            await waitFor(() => expect(saveFailedAlert()).toBeTruthy());
+            expect(saveButton()).toHaveProperty("disabled", false);
+            expect(saveButton().textContent).toContain("Uložit");
+            expect(cancelButton()).toHaveProperty("disabled", false);
+        });
+
+        it("clears the failure message when saving again", async () => {
+            createRecipeMock.mockRejectedValueOnce(new Error("Database is locked"));
+            const retry = deferred();
+            createRecipeMock.mockReturnValueOnce(retry.promise);
+            const user = renderNewForm(importedPancakes);
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+            await waitFor(() => expect(saveFailedAlert()).toBeTruthy());
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(2));
+            expect(saveFailedAlert()).toBeFalsy();
+            retry.resolve();
+            await waitFor(() => expect(saveButton()).toHaveProperty("disabled", false));
+            expect(saveFailedAlert()).toBeFalsy();
+        });
+
+        // A server action that calls redirect() rejects on the client with Next's redirect error, which the
+        // app router handles as an unhandled rejection. The test collects it instead of Vitest failing the run.
         async function catchUnhandledRejections(run: (rejections: unknown[]) => Promise<void>) {
             const rejections: unknown[] = [];
             const vitestListeners = process.listeners("unhandledRejection");
@@ -208,22 +249,17 @@ describe("RecipeForm", () => {
             }
         }
 
-        it("enables the buttons again when saving fails", async () => {
-            const save = deferred();
-            createRecipeMock.mockReturnValue(save.promise);
+        it("passes the redirect after a successful save on to Next instead of showing a failure", async () => {
+            createRecipeMock.mockImplementation(async () => redirect("/"));
             const user = renderNewForm(importedPancakes);
 
-            await user.click(screen.getByRole("button", { name: "Uložit" }));
-            await waitFor(() => expect(saveButton()).toHaveProperty("disabled", true));
-
             await catchUnhandledRejections(async (rejections) => {
-                save.reject(new Error("Database is locked"));
+                await user.click(screen.getByRole("button", { name: "Uložit" }));
 
-                await waitFor(() => expect(rejections).toEqual([new Error("Database is locked")]));
+                await waitFor(() => expect(rejections).toHaveLength(1));
+                expect(isRedirectError(rejections[0])).toBe(true);
             });
-            expect(saveButton()).toHaveProperty("disabled", false);
-            expect(saveButton().textContent).toContain("Uložit");
-            expect(cancelButton()).toHaveProperty("disabled", false);
+            expect(saveFailedAlert()).toBeFalsy();
         });
 
         it("turns the edit page's cancel link into a disabled button while saving", async () => {
