@@ -13,10 +13,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { createDevicePairingCode, type CreateDevicePairingCodeState } from "@/lib/actions/create-device-pairing-code";
 import { useRouter } from "next/navigation";
+import { IconLink, IconShieldCheck } from "@tabler/icons-react";
+import { settingsRowClass } from "@/components/layout/settings-group";
+import { cn } from "@/lib/utils";
 
 function formatTime(date: Date) {
     return date.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
@@ -49,16 +51,29 @@ export function PairingCodeForm() {
     return (
         <>
             <form action={formAction}>
-                <FieldGroup>
-                    <Field orientation="horizontal">
-                        <Checkbox id="pairing-code-is-admin" name="isAdmin" disabled={isPending} />
-                        <FieldLabel htmlFor="pairing-code-is-admin">Kód pro správce</FieldLabel>
-                    </Field>
-                    <Button type="submit" disabled={isPending}>
+                <label htmlFor="pairing-code-is-admin" className={cn(settingsRowClass, "cursor-pointer")}>
+                    <IconShieldCheck size={22} />
+                    <span className="min-w-0 flex-1">
+                        Kód pro správce
+                        <small className="mt-0.5 block text-[0.8rem] leading-[1.4] text-rice-dim">
+                            Nové zařízení bude moct párovat a odebírat další
+                        </small>
+                    </span>
+                    <Checkbox id="pairing-code-is-admin" name="isAdmin" disabled={isPending} className="size-5" />
+                </label>
+                <div className={settingsRowClass}>
+                    <IconLink size={22} />
+                    <span className="min-w-0 flex-1">
+                        Spárovat nové zařízení
+                        <small className="mt-0.5 block text-[0.8rem] leading-[1.4] text-rice-dim">
+                            Jednorázový kód na 15 minut
+                        </small>
+                    </span>
+                    <Button type="submit" size="sm" disabled={isPending} className="h-10 rounded-full px-4">
                         {isPending && <Spinner />}
-                        Vytvořit párovací kód
+                        Vytvořit
                     </Button>
-                </FieldGroup>
+                </div>
             </form>
 
             <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
