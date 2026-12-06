@@ -81,7 +81,7 @@ export async function fetchRecipeSource(url: URL): Promise<string> {
 
     const ogImage = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
     const text = htmlToText(html);
-    if (text.length < 200) throw new Error("Na stránce se nepodařilo najít recept. Zkuste vložit text receptu.");
+    if (text.length < 200) throw new Error("Na stránce se nepodařilo najít recept. Zkus vložit text receptu.");
 
     return `Text stránky ${url}:${ogImage ? `\nObrázek: ${ogImage}` : ""}\n\n${text.slice(0, 100_000)}`;
 }

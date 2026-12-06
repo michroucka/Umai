@@ -1,32 +1,27 @@
 "use client";
 
-import {
-    Field,
-    FieldGroup,
-    FieldLabel,
-    FieldError,
-    FieldSet,
-    FieldLegend,
-    FieldDescription,
-    FieldSeparator,
-} from "@/components/ui/field";
+import type { ReactNode } from "react";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm, Controller } from "react-hook-form";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { createRecipe } from "@/lib/actions/create-recipe";
 import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
 import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
 import { RecipeWithDetails } from "@/lib/types";
-import { parseHoursMinutes } from "@/lib/utils";
+import { cn, parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
-import { RecipeImportDialog } from "@/components/recipes/recipe-import-dialog";
 import { ImportedRecipe } from "@/lib/actions/import-recipe";
+import { PortionStepper } from "@/components/recipes/portion-stepper";
+import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 
 export type RecipeFormValues = z.input<typeof recipeSchema>;
 
@@ -63,7 +58,7 @@ const recipeSchema = z.object({
                 }),
         )
         .refine((list) => list.slice(0, -1).some((i) => i.name.trim() !== ""), {
-            message: "Přidejte alespoň jednu ingredienci",
+            message: "Přidej alespoň jednu ingredienci",
         }),
 
     steps: z
@@ -72,7 +67,7 @@ const recipeSchema = z.object({
                 content: z.string(),
             }),
         )
-        .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidejte alespoň jeden krok" }),
+        .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidej alespoň jeden krok" }),
 });
 
 function mapToFormValues(recipe: RecipeWithDetails) {
@@ -126,22 +121,113 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
     };
 }
 
-export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails | null }) {
-    const cancelHref = defaultRecipe ? `/recipes/${defaultRecipe.id}` : "/";
+const emptyFormValues: RecipeFormValues = {
+    name: "",
+    description: "",
+    portions: 2,
+    hours: 0,
+    minutes: 0,
+    ingredients: [{ name: "", unit: "", amount: undefined }],
+    steps: [{ content: "" }],
+};
 
+const fieldLabelClass = "text-[.85rem] font-normal text-rice-dim mb-2";
+const textInputClass =
+    "h-auto rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
+const textareaClass =
+    "min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
+const numberInputClass = "w-full min-w-0 bg-transparent py-3 pl-3.5 tabular-nums outline-none";
+
+const actionButtonClass = "h-16 gap-2 px-6 text-lg";
+
+// A link cannot be disabled, so while saving the edit page's link becomes a disabled button.
+function CancelButton({
+    onCancel,
+    recipeId,
+    disabled,
+}: {
+    onCancel?: () => void;
+    recipeId?: number;
+    disabled: boolean;
+}) {
+    if (onCancel || disabled) {
+        return (
+            <Button variant="slate" type="button" className={actionButtonClass} onClick={onCancel} disabled={disabled}>
+                <IconX /> Zrušit
+            </Button>
+        );
+    }
+    return (
+        <Button variant="slate" type="button" className={actionButtonClass} asChild>
+            <Link href={`/recipes/${recipeId}`}>
+                <IconX /> Zrušit
+            </Link>
+        </Button>
+    );
+}
+
+// Like the detail's "Vařit" bar: on phones it sticks to the screen edge and pads itself above the floating tab
+// bar, so its background covers the form scrolling underneath. The negative bottom margin cancels the page's
+// bottom padding, which keeps the bar in the same spot when the form is scrolled to the end.
+function SaveBar({
+    isSaving,
+    saveError,
+    onCancel,
+    recipeId,
+}: {
+    isSaving: boolean;
+    saveError?: string;
+    onCancel?: () => void;
+    recipeId?: number;
+}) {
+    return (
+        <div
+            className={cn(
+                "sticky bottom-0 z-10 flex flex-wrap gap-2.5 -mx-5 px-5 pt-3.5 pb-[calc(var(--tab-bar-clearance)+1.125rem)] mt-7",
+                "-mb-[calc(var(--tab-bar-clearance)+2.375rem)]",
+                "bg-[linear-gradient(to_top,var(--color-ink)_calc(100%-2.1rem),transparent)]",
+                "md:mx-0 md:px-0 md:pb-4.5 md:-mb-14",
+                // Starts the message below the gradient's fade, where the form underneath would show through it.
+                saveError && "pt-9",
+            )}
+        >
+            {saveError && (
+                <p role="alert" className="basis-full text-[.85rem] text-danger">
+                    {saveError}
+                </p>
+            )}
+            <CancelButton onCancel={onCancel} recipeId={recipeId} disabled={isSaving} />
+            <Button
+                type="submit"
+                disabled={isSaving}
+                className={cn(actionButtonClass, "flex-1 text-xl lg:flex-[0_1_360px]")}
+            >
+                {isSaving ? (
+                    <>
+                        <Spinner aria-hidden className="size-5.5" /> Ukládám…
+                    </>
+                ) : (
+                    <>
+                        <IconDeviceFloppy className="size-5.5" /> Uložit
+                    </>
+                )}
+            </Button>
+        </div>
+    );
+}
+
+type RecipeFormProps =
+    | { defaultRecipe: RecipeWithDetails; importedRecipe?: never; onCancel?: never }
+    | { defaultRecipe: null; importedRecipe: ImportedRecipe | null; onCancel: () => void };
+
+export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFormProps) {
     const form = useForm<z.input<typeof recipeSchema>, unknown, z.output<typeof recipeSchema>>({
         resolver: zodResolver(recipeSchema),
         defaultValues: defaultRecipe
             ? mapToFormValues(defaultRecipe)
-            : {
-                  name: "",
-                  description: "",
-                  portions: 2,
-                  hours: 0,
-                  minutes: 0,
-                  ingredients: [{ name: "", unit: "", amount: undefined }],
-                  steps: [{ content: "" }],
-              },
+            : importedRecipe
+              ? mapImportedToFormValues(importedRecipe)
+              : emptyFormValues,
     });
 
     async function onSubmit(data: z.output<typeof recipeSchema>) {
@@ -156,34 +242,39 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
         formData.append("ingredients", JSON.stringify(data.ingredients));
         formData.append("steps", JSON.stringify(data.steps));
 
-        if (defaultRecipe) {
-            await updateRecipe(defaultRecipe.id, formData);
-        } else {
-            await createRecipe(formData);
+        try {
+            if (defaultRecipe) {
+                await updateRecipe(defaultRecipe.id, formData);
+            } else {
+                await createRecipe(formData);
+            }
+        } catch (error) {
+            // A successful save redirects, which reaches the client as a rejected action that Next has to handle.
+            unstable_rethrow(error);
+            form.setError("root.serverError", { message: "Recept se nepodařilo uložit. Zkus to znovu." });
         }
     }
 
     return (
-        <form
-            className="grid grid-cols-1 xl:grid-cols-3 sm:max-xl:w-2/3 sm:max-xl:mx-auto gap-10 gap-y-4 xl:flex-1 xl:min-h-0"
-            onSubmit={form.handleSubmit(onSubmit)}
-        >
-            <FieldSet>
-                <FieldLegend>Základní informace</FieldLegend>
-                <FieldDescription>Název, popis a čas přípravy receptu.</FieldDescription>
-                <FieldGroup>
-                    {!defaultRecipe && (
-                        <RecipeImportDialog onImport={(recipe) => form.reset(mapImportedToFormValues(recipe))} />
-                    )}
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+            <FormSection title="Základ">
+                <div className="flex flex-col gap-5">
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />
                     <Controller
                         name="name"
                         control={form.control}
                         render={({ field, fieldState }) => (
-                            <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="name">Název receptu</FieldLabel>
-                                <Input {...field} id="name" aria-invalid={fieldState.invalid} />
-                                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                            <Field data-invalid={fieldState.invalid} className="gap-0">
+                                <FieldLabel htmlFor="name" className={fieldLabelClass}>
+                                    Název receptu
+                                </FieldLabel>
+                                <Input
+                                    {...field}
+                                    id="name"
+                                    aria-invalid={fieldState.invalid}
+                                    className={textInputClass}
+                                />
+                                {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
                             </Field>
                         )}
                     />
@@ -191,112 +282,102 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
                         name="description"
                         control={form.control}
                         render={({ field, fieldState }) => (
-                            <Field>
-                                <FieldLabel htmlFor="description">Popis</FieldLabel>
-                                <Textarea {...field} id="description" />
+                            <Field className="gap-0">
+                                <FieldLabel htmlFor="description" className={fieldLabelClass}>
+                                    Popis
+                                </FieldLabel>
+                                <Textarea {...field} id="description" className={textareaClass} />
+                                {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
+                            </Field>
+                        )}
+                    />
+                    <Field className="gap-0">
+                        <FieldLabel htmlFor="hours" className={fieldLabelClass}>
+                            Čas přípravy
+                        </FieldLabel>
+                        <div className="flex gap-3">
+                            <Controller
+                                name="hours"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
+                                    <NumberWithUnit unit="h">
+                                        <input
+                                            {...field}
+                                            id="hours"
+                                            type="number"
+                                            onChange={(e) => field.onChange(Number(e.target.value))}
+                                            min={0}
+                                            max={99}
+                                            className={numberInputClass}
+                                            aria-invalid={fieldState.invalid}
+                                            onFocus={(e) => e.target.select()}
+                                        />
+                                    </NumberWithUnit>
+                                )}
+                            />
+                            <Controller
+                                name="minutes"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
+                                    <NumberWithUnit unit="min">
+                                        <input
+                                            {...field}
+                                            type="number"
+                                            value={field.value}
+                                            onChange={(e) => {
+                                                const val = Number(e.target.value);
+                                                const currentHours = form.getValues("hours");
+                                                if (val < 0) {
+                                                    if (currentHours == 0) return;
+                                                    form.setValue("hours", currentHours - 1);
+                                                    field.onChange(59);
+                                                } else if (val >= 60) {
+                                                    form.setValue("hours", currentHours + Math.floor(val / 60));
+                                                    field.onChange(val % 60);
+                                                } else {
+                                                    field.onChange(val);
+                                                }
+                                            }}
+                                            aria-label="Minuty"
+                                            className={numberInputClass}
+                                            aria-invalid={fieldState.invalid}
+                                            onFocus={(e) => e.target.select()}
+                                        />
+                                    </NumberWithUnit>
+                                )}
+                            />
+                        </div>
+                        {(form.formState.errors.hours || form.formState.errors.minutes) && (
+                            <FieldError
+                                className="mt-2"
+                                errors={[form.formState.errors.hours, form.formState.errors.minutes]}
+                            />
+                        )}
+                    </Field>
+                    <Controller
+                        name="portions"
+                        control={form.control}
+                        render={({ field, fieldState }) => (
+                            <Field data-invalid={fieldState.invalid} aria-labelledby="portions-label" className="gap-2">
+                                <div className="bg-slate rounded-card p-4 flex items-center justify-between">
+                                    <span id="portions-label" className="font-serif text-xl">
+                                        Počet porcí
+                                    </span>
+                                    <PortionStepper
+                                        value={field.value}
+                                        onChange={(portions) =>
+                                            field.onChange(Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, portions)))
+                                        }
+                                    />
+                                </div>
                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                             </Field>
                         )}
                     />
-                    <div className="grid grid-cols-2 gap-4">
-                        <Field>
-                            <FieldLabel htmlFor="hours">Čas přípravy</FieldLabel>
-                            <div className="flex items-center gap-2">
-                                <Controller
-                                    name="hours"
-                                    control={form.control}
-                                    render={({ field, fieldState }) => (
-                                        <>
-                                            <Input
-                                                {...field}
-                                                id="hours"
-                                                type="number"
-                                                onChange={(e) => field.onChange(Number(e.target.value))}
-                                                min={0}
-                                                max={99}
-                                                className="w-16"
-                                                aria-invalid={fieldState.invalid}
-                                                onFocus={(e) => e.target.select()}
-                                            />
-                                        </>
-                                    )}
-                                />
-                                <span>h</span>
-                                <Controller
-                                    name="minutes"
-                                    control={form.control}
-                                    render={({ field, fieldState }) => (
-                                        <>
-                                            <Input
-                                                {...field}
-                                                type="number"
-                                                value={field.value}
-                                                onChange={(e) => {
-                                                    const val = Number(e.target.value);
-                                                    const currentHours = form.getValues("hours");
-                                                    if (val < 0) {
-                                                        if (currentHours == 0) return;
-                                                        form.setValue("hours", currentHours - 1);
-                                                        field.onChange(59);
-                                                    } else if (val >= 60) {
-                                                        form.setValue("hours", currentHours + Math.floor(val / 60));
-                                                        field.onChange(val % 60);
-                                                    } else {
-                                                        field.onChange(val);
-                                                    }
-                                                }}
-                                                className="w-16"
-                                                aria-invalid={fieldState.invalid}
-                                                onFocus={(e) => e.target.select()}
-                                            />
-                                        </>
-                                    )}
-                                />
-                                <span>min</span>
-                            </div>
-                            {(form.formState.errors.hours || form.formState.errors.minutes) && (
-                                <FieldError errors={[form.formState.errors.hours, form.formState.errors.minutes]} />
-                            )}
-                        </Field>
-                        <Controller
-                            name="portions"
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="portions">Počet porcí</FieldLabel>
-                                    <Input
-                                        {...field}
-                                        id="portions"
-                                        aria-invalid={fieldState.invalid}
-                                        type="number"
-                                        min={1}
-                                        max={99}
-                                        onChange={(e) => field.onChange(Number(e.target.value))}
-                                        onFocus={(e) => e.target.select()}
-                                    />
-                                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                </Field>
-                            )}
-                        />
-                    </div>
-                    <Field orientation="horizontal" className="max-xl:hidden justify-between">
-                        <Button variant="outline" type="button" asChild>
-                            <Link href={cancelHref}>
-                                <IconX /> Zrušit
-                            </Link>
-                        </Button>
-                        <Button type="submit">
-                            <IconDeviceFloppy /> Uložit
-                        </Button>
-                    </Field>
-                </FieldGroup>
-            </FieldSet>
+                </div>
+            </FormSection>
 
-            <FieldSeparator className="sm:hidden" />
-
-            <FieldSet className="xl:min-h-0">
-                <FieldLegend>Ingredience</FieldLegend>
-                <FieldDescription>Co všechno budete potřebovat a v jakém množství.</FieldDescription>
+            <FormSection title="Ingredience">
                 <RecipeIngredientsField
                     control={form.control}
                     getValues={form.getValues}
@@ -304,26 +385,38 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
                     trigger={form.trigger}
                     isSubmitted={form.formState.isSubmitted}
                 />
-            </FieldSet>
+            </FormSection>
 
-            <FieldSeparator className="sm:hidden" />
-
-            <FieldSet className="xl:min-h-0">
-                <FieldLegend>Postup přípravy</FieldLegend>
-                <FieldDescription>Jednotlivé kroky, jak recept připravit.</FieldDescription>
+            <FormSection title="Postup">
                 <RecipeStepsField control={form.control} errors={form.formState.errors} trigger={form.trigger} />
-            </FieldSet>
+            </FormSection>
 
-            <div className="fixed inset-x-0 bottom-8 z-50 xl:hidden flex justify-between px-6">
-                <Button variant="secondary" type="button" asChild>
-                    <Link href={cancelHref}>
-                        <IconX /> Zrušit
-                    </Link>
-                </Button>
-                <Button type="submit">
-                    <IconDeviceFloppy /> Uložit
-                </Button>
-            </div>
+            <SaveBar
+                isSaving={form.formState.isSubmitting}
+                saveError={form.formState.errors.root?.serverError?.message}
+                onCancel={onCancel}
+                recipeId={defaultRecipe?.id}
+            />
         </form>
+    );
+}
+
+function FormSection({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section>
+            <h2 className="font-serif text-[1.5625rem] mt-7 mb-3">{title}</h2>
+            {children}
+        </section>
+    );
+}
+
+function NumberWithUnit({ unit, children }: { unit: string; children: ReactNode }) {
+    return (
+        <span className="flex w-28 items-center gap-2 rounded-[14px] border border-transparent bg-slate pr-3.5 transition-colors focus-within:border-nori-light has-aria-invalid:border-destructive">
+            {children}
+            <span aria-hidden className="text-rice-dim">
+                {unit}
+            </span>
+        </span>
     );
 }

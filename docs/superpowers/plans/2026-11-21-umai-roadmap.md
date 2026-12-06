@@ -130,7 +130,17 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Dock: above the floating tab bar (and the "Vařit" bar on the detail) on phones, bottom right from `md`; hidden while cook mode shows the timers
   - [x] **(user)** `useCountdown(durationMs, saved)` resumes from a saved snapshot and exposes `snapshot`
 - [x] Timer push notifications (own branch): when the app is in the background, the server sends a Web Push at the end time (VAPID keys, push subscriptions per device, a service worker, a scheduler on the NAS that survives restarts). On iOS this works only for the app added to the home screen. Reuse what pedicure-web does for push
-- [ ] Add and edit: recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`
+- [x] Add and edit (branch `redesign-add-edit`): recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`. Decided: import first like the mockup (`/recipes/new` shows Odkaz / Text import and a "Ručně" button; a finished import or "Ručně" shows the form, prefilled after an import, for review before saving); edit goes straight to the form; "Fotka" waits for the "Import from a photo" feature; the tips column holds input tips (which links and texts import well; scalable `{500 g}` amounts and units in the form), no share tip until the PWA share target; the description field stays until its own removal PR
+  - [x] Add page: header "Nový recept / Přidat" with "Ručně", Odkaz / Text switch, link field with a source badge, text field, optional instructions, "Importovat" with pending and error states; switches to the form after an import or "Ručně"
+  - [x] Form layout: one readable column (`max-w-[760px]`) on every width instead of the `xl` three-column grid; sections Základ (photo, name, description, time, portions), Ingredience, Postup in the new look
+  - [x] Ingredient rows in the new look; reorder and delete buttons get accessible names
+  - [x] Steps in the new look (serif yuzu numbers); add and delete buttons get accessible names
+  - [x] Photo field in the new look
+  - [x] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
+  - [x] Edit page in the new look with the same form
+  - [x] Tips column from `xl` (sticky, right of the import and of the form; at `lg` the form column would be under 300px)
+  - [x] **(user)** Link ingredient and step labels to their inputs with `useId` (the `htmlFor` bug below)
+  - [x] Tests and the E2E smoke test still pass (the smoke test now clicks "Ručně")
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
 
 Dialogs and toasts by width: bottom sheet and bottom toast on phones; centered dialog and top-right toast from `md`. Running timers dock above the tab bar on phones and to the bottom right on wider screens.
@@ -142,7 +152,7 @@ Found by the tests in section 5, left for the redesign:
 - [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [x] iOS/iPadOS 26+ blurs the top ~40pt of the installed web app ("scroll edge effect"), over whatever sits under the status bar. Fixed in pedicure-web PR #43 (commits `1299366`, `4c3385c`, `7830445`): WebKit skips the blur when an opaque, full-width sticky element touches the top edge, so the layout gets a `sticky top-0` strip in the background colour with `pt-[env(safe-area-inset-top)]`, the document scrolls (not an inner `main`), and sticky headers sit below the strip. pedicure-web also switched `viewportFit` to `"auto"`; Umai uses `"cover"` in `app/layout.tsx`, so check both on a device. Own branch from `main` after cook mode
-- [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
+- [x] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
 Features to add:

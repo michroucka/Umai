@@ -84,7 +84,7 @@ Uživatel může k receptu připojit doplňující pokyny (např. "přepočítej
 export async function importRecipe(input: string, instructions?: string): Promise<ImportResult> {
     await requireDevice();
     const trimmed = input.trim();
-    if (!trimmed) return { ok: false, error: "Vložte URL nebo text receptu." };
+    if (!trimmed) return { ok: false, error: "Vlož URL nebo text receptu." };
     if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: "Chybí ANTHROPIC_API_KEY v .env." };
 
     let source: string;
@@ -136,7 +136,7 @@ export async function importRecipe(input: string, instructions?: string): Promis
     } catch (e) {
         if (e instanceof Anthropic.AuthenticationError) return { ok: false, error: "Neplatný API klíč." };
         if (e instanceof Anthropic.RateLimitError)
-            return { ok: false, error: "Příliš mnoho požadavků, zkuste to za chvíli." };
+            return { ok: false, error: "Příliš mnoho požadavků, zkus to za chvíli." };
         if (e instanceof Anthropic.APIError) return { ok: false, error: `Chyba AI (${e.status}): ${e.message}` };
         throw e;
     }

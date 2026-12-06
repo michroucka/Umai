@@ -57,3 +57,14 @@ describe.each(pages)("%s", (_, Page) => {
         expect(screen.queryByText("Recept nebyl nalezen")).toBeNull();
     });
 });
+
+describe("EditRecipePage", () => {
+    it("names the recipe being edited in the page heading", async () => {
+        const [recipe] = await db.insert(recipes).values({ name: "Guláš", portions: 4 }).returning();
+
+        render(await EditRecipePage(paramsFor(String(recipe.id))));
+
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Guláš");
+        expect(screen.getByText("Upravit recept")).toBeTruthy();
+    });
+});

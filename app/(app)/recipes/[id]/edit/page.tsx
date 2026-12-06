@@ -1,10 +1,12 @@
 import { RecipeForm } from "@/components/recipes/recipe-form";
-import { Separator } from "@/components/ui/separator";
+import { RecipeEditorLayout } from "@/components/recipes/recipe-editor-layout";
+import { FormTips } from "@/components/recipes/recipe-form-tips";
 import { db } from "@/db";
 import { recipes } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { PageTransition } from "@/components/layout/page-transition";
+import { PageHeader } from "@/components/layout/page-header";
 import { notFound } from "next/navigation";
 
 export default async function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,13 +21,9 @@ export default async function EditRecipePage({ params }: { params: Promise<{ id:
 
     return (
         <PageTransition>
-            <div className="xl:flex xl:h-full xl:min-h-0 xl:flex-col">
-                <div className="pb-4 xl:shrink-0">
-                    <h1>Upravit recept</h1>
-                    <Separator className="max-w-2/3 sm:max-w-1/3 mx-auto mt-2" />
-                </div>
+            <RecipeEditorLayout header={<PageHeader eyebrow="Upravit recept" title={data.name} />} tips={<FormTips />}>
                 <RecipeForm defaultRecipe={data} />
-            </div>
+            </RecipeEditorLayout>
         </PageTransition>
     );
 }
