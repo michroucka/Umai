@@ -133,7 +133,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
 - [ ] Add and edit (branch `redesign-add-edit`): recipe form and import; desktop adds a tips column next to the form. **(user)**: the `htmlFor` bug below, with `useId`. Decided: import first like the mockup (`/recipes/new` shows Odkaz / Text import and a "Ručně" button; a finished import or "Ručně" shows the form, prefilled after an import, for review before saving); edit goes straight to the form; "Fotka" waits for the "Import from a photo" feature; the tips column holds input tips (which links and texts import well; scalable `{500 g}` amounts and units in the form), no share tip until the PWA share target; the description field stays until its own removal PR
   - [x] Add page: header "Nový recept / Přidat" with "Ručně", Odkaz / Text switch, link field with a source badge, text field, optional instructions, "Importovat" with pending and error states; switches to the form after an import or "Ručně"
   - [x] Form layout: one readable column (`max-w-[760px]`) on every width instead of the `xl` three-column grid; sections Základ (photo, name, description, time, portions), Ingredience, Postup in the new look
-  - [ ] Ingredient rows in the new look; reorder and delete buttons get accessible names
+  - [x] Ingredient rows in the new look; reorder and delete buttons get accessible names
   - [x] Steps in the new look (serif yuzu numbers); add and delete buttons get accessible names
   - [ ] Photo field in the new look
   - [ ] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
