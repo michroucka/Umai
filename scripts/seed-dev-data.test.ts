@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
-import { ingredients, recipes, steps } from "@/db/schema";
+import { ingredients, recipeTags, recipes, steps, tags } from "@/db/schema";
 import { parseScalable } from "@/lib/utils";
 import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
 
@@ -10,6 +10,7 @@ const sqlite = db.$client;
 
 beforeEach(async () => {
     await db.delete(recipes);
+    await db.delete(tags);
 });
 
 describe("parseOptions", () => {
@@ -52,6 +53,16 @@ describe("seedDevData", () => {
         expect(ramenSteps.map((step) => step.content)).toEqual(SAMPLE_RECIPES[0].steps);
     });
 
+    it("stores each tag once and links it to its recipes", async () => {
+        seedDevData(sqlite);
+
+        const storedTags = await db.select().from(tags);
+        const distinctSampleTags = new Set(SAMPLE_RECIPES.flatMap((recipe) => recipe.tags));
+        expect(storedTags).toHaveLength(distinctSampleTags.size);
+        const linkCount = SAMPLE_RECIPES.reduce((sum, recipe) => sum + recipe.tags.length, 0);
+        expect(await db.select().from(recipeTags)).toHaveLength(linkCount);
+    });
+
     it("refuses to add duplicates when recipes already exist", () => {
         seedDevData(sqlite);
 
@@ -89,6 +100,8 @@ describe("clearRecipes", () => {
         expect(await db.select().from(recipes)).toEqual([]);
         expect(await db.select().from(ingredients)).toEqual([]);
         expect(await db.select().from(steps)).toEqual([]);
+        expect(await db.select().from(recipeTags)).toEqual([]);
+        expect(await db.select().from(tags)).toEqual([]);
     });
 
     it("does nothing on an empty database", () => {
