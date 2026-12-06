@@ -35,7 +35,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - Timers live in the browser (`components/timers/timers-provider.tsx`, `localStorage`). The provider syncs the running ones to the server with `syncTimerPushes`; the server stores one pending push per timer in `timer_pushes` (send time = server time + `remainingMs`), per device.
 - `instrumentation.ts` starts `lib/push/push-scheduler.ts`: every 2 s it takes due pushes from SQLite and sends them with `web-push`, so pending pushes survive a restart. Gone subscriptions (404/410) are deleted.
 - `public/sw.js` only shows notifications (no fetch handler, no caching) and is excluded from the proxy matcher.
-- VAPID keys come from `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` at runtime (the Docker image is built without `.env`, so no `NEXT_PUBLIC_` key); the layout passes the public key to the client. Without them push is off. Generate with `npx web-push generate-vapid-keys`.
+- VAPID keys come from `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` at runtime (the Docker image is built without `.env`, so no `NEXT_PUBLIC_` key); the layout passes the public key to the client. Without them push is off. Generate with `npx web-push generate-vapid-keys` once and keep them: existing browser subscriptions are bound to the public key, so new keys break push until each browser subscribes again.
 - On iOS push works only in the app added to the home screen.
 
 ## How to work with the user
