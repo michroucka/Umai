@@ -51,6 +51,7 @@ const importedPancakes: ImportedRecipe = {
         { name: "Mléko", amount: 0.5, unit: "l", note: null },
     ],
     steps: ["Smíchej {500 g} mouky s mlékem."],
+    tags: ["Sladké"],
 };
 
 beforeEach(() => {

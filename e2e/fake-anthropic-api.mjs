@@ -18,6 +18,7 @@ const FAKE_RECIPE = {
         { name: "Limetka", amount: 1, unit: "ks", note: null },
     ],
     steps: ["Rozmačkej {2} avokáda vidličkou a zakápni limetkou."],
+    tags: ["Polévka"],
 };
 
 let lastRequestBody = null;

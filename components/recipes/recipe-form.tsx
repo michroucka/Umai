@@ -122,7 +122,7 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
             { name: "", note: undefined, amount: undefined, unit: "" },
         ],
         steps: steps.length > 0 ? steps : [{ content: "" }],
-        tags: [],
+        tags: recipe.tags,
     };
 }
 

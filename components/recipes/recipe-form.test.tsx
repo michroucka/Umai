@@ -26,6 +26,7 @@ const importedPancakes: ImportedRecipe = {
     imageUrl: null,
     ingredients: [{ name: "Mouka", amount: 500, unit: "g", note: null }],
     steps: ["Smíchej mouku s mlékem."],
+    tags: [],
 };
 
 const savedPancakes = {
