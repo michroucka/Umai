@@ -6,6 +6,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CookSheetContent } from "@/components/recipes/cook-sheet";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
+import { EnablePushButton } from "@/components/timers/enable-push-button";
 import { timerLabel, useTimers } from "@/components/timers/timers-provider";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { cn } from "@/lib/utils";
@@ -103,6 +104,7 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                     </div>
                 </CookSheetContent>
             </Dialog>
+            <EnablePushButton withLabel className="shrink-0" />
         </div>
     );
 }

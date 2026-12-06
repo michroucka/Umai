@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
+import { EnablePushButton } from "@/components/timers/enable-push-button";
 import { timerLabel, useTimers } from "@/components/timers/timers-provider";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,7 @@ export function TimerDock() {
                     onDismiss={() => removeTimer(timer.id)}
                 />
             ))}
+            <EnablePushButton className="shrink-0" />
         </section>
     );
 }
