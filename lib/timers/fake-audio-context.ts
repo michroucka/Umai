@@ -30,6 +30,10 @@ export function createFakeAudioContextClass() {
         currentTime = 0;
         destination = createFakeNode();
         resume = vi.fn(() => Promise.resolve());
+        close = vi.fn(() => {
+            this.state = "closed";
+            return Promise.resolve();
+        });
         oscillators: ReturnType<typeof createFakeOscillator>[] = [];
 
         constructor() {

@@ -17,6 +17,16 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+function setVisibility(visibilityState: DocumentVisibilityState) {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibilityState });
+    document.dispatchEvent(new Event("visibilitychange"));
+}
+
+function hidePageAndComeBack() {
+    setVisibility("hidden");
+    setVisibility("visible");
+}
+
 describe("unlockAlarmChime", () => {
     it("creates and resumes the audio context without making a sound", () => {
         const contexts = stubAudioContext();
@@ -47,6 +57,57 @@ describe("unlockAlarmChime", () => {
         unlockAlarmChime();
 
         expect(audioSession.type).toBe("playback");
+    });
+
+    it("replaces a context iOS left interrupted after the background", () => {
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "interrupted";
+
+        unlockAlarmChime();
+        playAlarmChime();
+
+        expect(contexts).toHaveLength(2);
+        expect(contexts[0].close).toHaveBeenCalledOnce();
+        expect(contexts[1].resume).toHaveBeenCalled();
+        expect(contexts[1].oscillators).toHaveLength(OSCILLATORS_PER_CHIME);
+    });
+
+    it("replaces a context that lived through the page being hidden, even if it claims to run", () => {
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+        hidePageAndComeBack();
+
+        unlockAlarmChime();
+
+        expect(contexts).toHaveLength(2);
+        expect(contexts[0].close).toHaveBeenCalledOnce();
+    });
+
+    it("unlocks a fresh context on the first tap after the page comes back", () => {
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+        hidePageAndComeBack();
+
+        document.body.click();
+        document.body.click();
+
+        expect(contexts).toHaveLength(2);
+        expect(contexts[1].resume).toHaveBeenCalled();
+    });
+
+    it("keeps the context while the page stays visible", () => {
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+
+        unlockAlarmChime();
+        document.body.click();
+
+        expect(contexts).toHaveLength(1);
+        expect(contexts[0].close).not.toHaveBeenCalled();
     });
 });
 

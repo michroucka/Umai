@@ -19,6 +19,8 @@ type AudioContextConstructor = typeof AudioContext;
 type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
 
 let sharedContext: AudioContext | null = null;
+let pageHiddenSinceContextCreated = false;
+let watchingPageVisibility = false;
 
 function findAudioContextClass(): AudioContextConstructor | undefined {
     if (typeof window === "undefined") return undefined;
@@ -28,16 +30,30 @@ function findAudioContextClass(): AudioContextConstructor | undefined {
     );
 }
 
-function getAudioContext(): AudioContext | null {
-    const ContextClass = findAudioContextClass();
-    if (!ContextClass) return null;
-    if (!(sharedContext instanceof ContextClass)) sharedContext = new ContextClass();
-    return sharedContext;
-}
-
 function resumeIfNotRunning(context: AudioContext) {
     // iOS can also leave the context "interrupted" after the app was in the background, not only "suspended".
     if (context.state !== "running") context.resume().catch(() => {});
+}
+
+// On iOS a context that lived through the app going to the background can stay silent for good, even when
+// resume() succeeds, so such a context is replaced instead of resumed.
+function isStale(context: AudioContext) {
+    const state: string = context.state;
+    return state === "closed" || state === "interrupted" || pageHiddenSinceContextCreated;
+}
+
+// The first tap after the app comes back unlocks a fresh context, so a timer started before the phone was
+// locked can still ring without the user touching the timer itself.
+function watchPageVisibility() {
+    if (watchingPageVisibility) return;
+    watchingPageVisibility = true;
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+            pageHiddenSinceContextCreated = true;
+            return;
+        }
+        document.addEventListener("click", unlockAlarmChime, { capture: true, once: true });
+    });
 }
 
 /**
@@ -45,12 +61,18 @@ function resumeIfNotRunning(context: AudioContext) {
  * shared context is created and resumed here and the chime can then ring minutes later without a tap.
  */
 export function unlockAlarmChime() {
-    const context = getAudioContext();
-    if (!context) return;
+    const ContextClass = findAudioContextClass();
+    if (!ContextClass) return;
     // Without this, Safari mutes Web Audio while the ringer switch is on silent.
     const audioSession = (navigator as AudioSessionNavigator).audioSession;
     if (audioSession) audioSession.type = "playback";
-    resumeIfNotRunning(context);
+    if (!(sharedContext instanceof ContextClass) || isStale(sharedContext)) {
+        if (sharedContext && sharedContext.state !== "closed") sharedContext.close().catch(() => {});
+        sharedContext = new ContextClass();
+        pageHiddenSinceContextCreated = false;
+        watchPageVisibility();
+    }
+    resumeIfNotRunning(sharedContext);
 }
 
 function scheduleBellNote(context: AudioContext, output: AudioNode, frequencyHz: number, startTime: number) {
