@@ -266,8 +266,8 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTa
         }
     }
 
-    // handleSubmit runs inside the handler, so the React Compiler lint sees that onSubmit reads tagInputRef only on submit.
     return (
+        // handleSubmit runs inside the handler, so the React Compiler lint sees that onSubmit reads tagInputRef only on submit.
         <form onSubmit={(event) => form.handleSubmit(onSubmit)(event)}>
             <FormSection title="Základ">
                 <div className="flex flex-col gap-5">

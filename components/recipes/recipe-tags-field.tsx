@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent, type Ref } from "react";
 import { IconX } from "@tabler/icons-react";
 import { Input } from "@/components/ui/input";
-import { MAX_TAGS_PER_RECIPE, normalizeTagNames, tagKey } from "@/lib/recipes/tag-names";
+import { MAX_TAG_LENGTH, MAX_TAGS_PER_RECIPE, normalizeTagNames, tagKey } from "@/lib/recipes/tag-names";
 
 const MAX_SUGGESTIONS = 8;
 
@@ -41,7 +41,8 @@ export function RecipeTagsField({
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-        if (event.key === "Enter") {
+        // Enter that confirms an IME composition (e.g. a phone keyboard's suggestion) must not add the tag yet.
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
             addTags([draft]);
             setDraft("");
@@ -82,6 +83,7 @@ export function RecipeTagsField({
                         aria-label="Přidat štítek"
                         placeholder="Přidat štítek"
                         autoComplete="off"
+                        maxLength={MAX_TAG_LENGTH}
                         enterKeyHint="enter"
                         value={draft}
                         onChange={(event) => handleDraftChange(event.target.value)}
