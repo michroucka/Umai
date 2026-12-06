@@ -21,6 +21,8 @@ self.addEventListener("push", (event) => {
     event.waitUntil(showTimerNotification(data));
 });
 
+// The notification shows even when the app is open: on iOS the foreground
+// check (a visible, focused window client) did not detect the open app.
 // renotify without a tag makes showNotification reject, so a payload-less
 // push must not set it.
 async function showTimerNotification(data) {
@@ -31,21 +33,6 @@ async function showTimerNotification(data) {
         ...(data.tag ? { tag: data.tag, renotify: true } : {}),
         data: { url: data.url },
     });
-    if (data.tag && (await isAppInForeground())) {
-        // The open app already rings its own chime. The notification is still
-        // shown first because iOS revokes push permission for pushes that
-        // show nothing.
-        const shown = await self.registration.getNotifications({ tag: data.tag });
-        shown.forEach((notification) => notification.close());
-    }
-}
-
-async function isAppInForeground() {
-    const windows = await clients.matchAll({
-        type: "window",
-        includeUncontrolled: true,
-    });
-    return windows.some((window) => window.visibilityState === "visible" && window.focused);
 }
 
 self.addEventListener("notificationclick", (event) => {
