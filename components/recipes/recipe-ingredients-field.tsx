@@ -34,6 +34,7 @@ export function RecipeIngredientsField({
     isSubmitted: boolean;
 }) {
     const { fields, append, remove, move } = useFieldArray({ control, name: "ingredients" });
+    // TODO(user): one base id for the whole list (useId), see recipe-form-labels.test.tsx
 
     return (
         <FieldGroup className="gap-3">
@@ -55,7 +56,11 @@ export function RecipeIngredientsField({
                         >
                             <Field className="gap-0">
                                 <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
-                                    <FieldLabel htmlFor={`ingredients.${index}.name`} className={ingredientLabelClass}>
+                                    <FieldLabel
+                                        // TODO(user): point to the name input's id
+                                        htmlFor={`ingredients.${index}.name`}
+                                        className={ingredientLabelClass}
+                                    >
                                         {isLast ? "Nová ingredience" : "Název"}
                                     </FieldLabel>
                                     {!isLast && (
@@ -102,6 +107,7 @@ export function RecipeIngredientsField({
                                     render={({ field, fieldState }) => (
                                         <>
                                             <Input
+                                                // TODO(user): id unique per row, stable when rows move
                                                 {...field}
                                                 className={ingredientInputClass}
                                                 aria-invalid={isSubmitted && !isLast && fieldState.invalid}
@@ -138,6 +144,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0">
                                 <FieldLabel
+                                    // TODO(user): point to the amount input's id
                                     htmlFor={`ingredients.${index}.amount`}
                                     className={`${ingredientLabelClass} mb-2 md:min-h-8`}
                                 >
@@ -149,6 +156,7 @@ export function RecipeIngredientsField({
                                         control={control}
                                         render={({ field, fieldState }) => (
                                             <InputGroupInput
+                                                // TODO(user): id for the amount label
                                                 type="text"
                                                 inputMode="decimal"
                                                 name={field.name}
@@ -204,6 +212,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0 md:col-span-2">
                                 <FieldLabel
+                                    // TODO(user): point to the note input's id
                                     htmlFor={`ingredients.${index}.note`}
                                     className={`${ingredientLabelClass} mb-2`}
                                 >
@@ -212,7 +221,10 @@ export function RecipeIngredientsField({
                                 <Controller
                                     name={`ingredients.${index}.note`}
                                     control={control}
-                                    render={({ field }) => <Input {...field} className={ingredientInputClass} />}
+                                    render={({ field }) => (
+                                        // TODO(user): id for the note label
+                                        <Input {...field} className={ingredientInputClass} />
+                                    )}
                                 />
                             </Field>
                         </motion.div>
