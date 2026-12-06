@@ -1,4 +1,4 @@
-import { sqliteTable, integer, text, real, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { sqliteTable, integer, text, real, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const recipes = sqliteTable("recipes", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -84,4 +84,23 @@ export const timerPushes = sqliteTable(
         url: text("url").notNull(),
     },
     (table) => [uniqueIndex("timer_pushes_device_timer_idx").on(table.deviceId, table.timerId)],
+);
+
+export const tags = sqliteTable("tags", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    name: text("name").notNull(),
+    key: text("key").notNull().unique(),
+});
+
+export const recipeTags = sqliteTable(
+    "recipe_tags",
+    {
+        recipeId: integer("recipe_id")
+            .notNull()
+            .references(() => recipes.id, { onDelete: "cascade" }),
+        tagId: integer("tag_id")
+            .notNull()
+            .references(() => tags.id, { onDelete: "cascade" }),
+    },
+    (table) => [primaryKey({ columns: [table.recipeId, table.tagId] })],
 );
