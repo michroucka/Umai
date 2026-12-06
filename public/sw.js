@@ -21,13 +21,14 @@ self.addEventListener("push", (event) => {
     event.waitUntil(showTimerNotification(data));
 });
 
+// renotify without a tag makes showNotification reject, so a payload-less
+// push must not set it.
 async function showTimerNotification(data) {
     await self.registration.showNotification(data.title ?? "Umai", {
         body: data.body ?? "",
         icon: "/icon-192.png",
         badge: "/icon-192.png",
-        tag: data.tag,
-        renotify: true,
+        ...(data.tag ? { tag: data.tag, renotify: true } : {}),
         data: { url: data.url },
     });
     if (data.tag && (await isAppInForeground())) {
