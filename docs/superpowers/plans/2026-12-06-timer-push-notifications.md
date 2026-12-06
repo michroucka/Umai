@@ -26,7 +26,7 @@
 
 1. A timer paused or dismissed before its end must not send a push later, but a timer that finishes on its own must still send one, even when the page JS is alive and syncs the change. The sync sends only running timers and replaces the device's set, except rows already due, which stay for the scheduler (Task 1 test `keeps pushes that are already due`, Task 5 test `syncs again when a timer is paused`).
 2. A browser subscription the server no longer knows (device re-paired, 410 cleanup, restored DB) or one iOS dropped silently must heal on the next app open, because the button is hidden while the browser has a subscription (Task 5 test `re-saves an existing subscription on mount`).
-3. A timer ending while the app is visible must not leave a system notification on top of the in-app chime (service worker closes it, Task 4).
+3. A timer ending while the app is visible still shows the system notification next to the in-app chime. Closing it was dropped after the phone test: on iOS the service worker did not detect the open app as focused.
 4. A server restart between start and end must still send the push: pending pushes live in the DB and the first tick after start sends overdue ones (Task 3 test `sends pushes that became due while the server was down`).
 5. A dead subscription (404/410 from the push service) must be deleted, other errors must not stop the loop or other sends (Task 3 tests).
 6. A revoked device stops getting pushes: subscriptions and pending pushes cascade on device delete (Task 1 test).
@@ -133,7 +133,7 @@
 - Create: `public/sw.js`
 - Modify: `proxy.ts` (add `sw\\.js` to the matcher exclusions), `next.config.js` (`headers()`: `/sw.js` gets `Cache-Control: no-cache, no-store, must-revalidate` and `Content-Type: application/javascript; charset=utf-8`)
 
-- [ ] **Step 1:** Write `public/sw.js` from pedicure-web's: `install` -> `skipWaiting`, `activate` -> `clients.claim`, `push` shows `showNotification(title ?? "Umai", { body, icon: "/icon-192.png", badge: "/icon-192.png", tag, renotify: true, data: { url } })` and survives a payload that is not JSON. When a window client is `visible` and `focused`, the in-app chime already rings, so the worker shows the notification (iOS revokes push permission for pushes without one) and closes it right away via `registration.getNotifications({ tag })`. `notificationclick` focuses an app window and navigates it to `url` (fallback `openWindow`, default url `/`).
+- [ ] **Step 1:** Write `public/sw.js` from pedicure-web's: `install` -> `skipWaiting`, `activate` -> `clients.claim`, `push` shows `showNotification(title ?? "Umai", { body, icon: "/icon-192.png", badge: "/icon-192.png", tag, renotify: true, data: { url } })` and survives a payload that is not JSON. The notification shows even when the app is open (see goal 3). `notificationclick` focuses an app window and navigates it to `url` (fallback `openWindow`, default url `/`).
 - [ ] **Step 2:** Add a case to `proxy.test.ts`: `lets /sw.js through without a device cookie`.
 - [ ] **Step 3:** `npm test && npm run build` -> PASS.
 - [ ] **Step 4:** Commit.
