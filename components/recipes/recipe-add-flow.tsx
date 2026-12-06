@@ -10,6 +10,7 @@ import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { importRecipe, type ImportedRecipe } from "@/lib/actions/import-recipe";
+import { FORM_VIEW_PARAM } from "@/lib/recipes/form-view-param";
 import { cn } from "@/lib/utils";
 
 type ImportSource = "link" | "text";
@@ -17,8 +18,6 @@ type ImportSource = "link" | "text";
 type ImportDraft = { source: ImportSource; link: string; text: string; instructions: string };
 
 const emptyImportDraft: ImportDraft = { source: "link", link: "", text: "", instructions: "" };
-
-const FORM_VIEW_PARAM = "form";
 
 const fieldLabelClass = "block text-[.85rem] text-rice-dim mt-5.5 mb-2";
 const textareaClass =

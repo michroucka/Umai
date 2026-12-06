@@ -154,4 +154,93 @@ describe("RecipeForm", () => {
         expect(formData.get("minutes")).toBe("30");
         expect(createRecipeMock).not.toHaveBeenCalled();
     });
+
+    describe("while saving", () => {
+        function deferred() {
+            let resolve!: () => void;
+            let reject!: (error: Error) => void;
+            const promise = new Promise<void>((res, rej) => {
+                resolve = res;
+                reject = rej;
+            });
+            return { promise, resolve, reject };
+        }
+
+        function saveButton() {
+            return screen.getByRole("button", { name: /^(Uložit|Ukládám…)$/ });
+        }
+
+        function cancelButton() {
+            return screen.getByRole("button", { name: "Zrušit" });
+        }
+
+        it("shows Ukládám… and disables both buttons until the new recipe is saved", async () => {
+            const save = deferred();
+            createRecipeMock.mockReturnValue(save.promise);
+            const user = renderNewForm(importedPancakes);
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(saveButton().textContent).toContain("Ukládám…"));
+            expect(saveButton()).toHaveProperty("disabled", true);
+            expect(cancelButton()).toHaveProperty("disabled", true);
+
+            save.resolve();
+
+            await waitFor(() => expect(saveButton().textContent).toContain("Uložit"));
+            expect(saveButton()).toHaveProperty("disabled", false);
+            expect(cancelButton()).toHaveProperty("disabled", false);
+        });
+
+        // react-hook-form rethrows what the submit handler throws, and the form has no error UI yet, so in the
+        // browser the failure stays an unhandled rejection. The test catches it instead of Vitest failing the run.
+        async function catchUnhandledRejections(run: (rejections: unknown[]) => Promise<void>) {
+            const rejections: unknown[] = [];
+            const vitestListeners = process.listeners("unhandledRejection");
+            const collect = (reason: unknown) => rejections.push(reason);
+            process.removeAllListeners("unhandledRejection");
+            process.on("unhandledRejection", collect);
+            try {
+                await run(rejections);
+            } finally {
+                process.off("unhandledRejection", collect);
+                for (const listener of vitestListeners) process.on("unhandledRejection", listener);
+            }
+        }
+
+        it("enables the buttons again when saving fails", async () => {
+            const save = deferred();
+            createRecipeMock.mockReturnValue(save.promise);
+            const user = renderNewForm(importedPancakes);
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+            await waitFor(() => expect(saveButton()).toHaveProperty("disabled", true));
+
+            await catchUnhandledRejections(async (rejections) => {
+                save.reject(new Error("Database is locked"));
+
+                await waitFor(() => expect(rejections).toEqual([new Error("Database is locked")]));
+            });
+            expect(saveButton()).toHaveProperty("disabled", false);
+            expect(saveButton().textContent).toContain("Uložit");
+            expect(cancelButton()).toHaveProperty("disabled", false);
+        });
+
+        it("turns the edit page's cancel link into a disabled button while saving", async () => {
+            const save = deferred();
+            updateRecipeMock.mockReturnValue(save.promise);
+            const user = userEvent.setup();
+            render(<RecipeForm defaultRecipe={savedPancakes} />);
+            expect(screen.getByRole("link", { name: "Zrušit" }).getAttribute("href")).toBe("/recipes/7");
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(cancelButton()).toHaveProperty("disabled", true));
+            expect(screen.queryByRole("link", { name: "Zrušit" })).toBeNull();
+
+            save.resolve();
+
+            await waitFor(() => expect(screen.getByRole("link", { name: "Zrušit" })).toBeTruthy());
+        });
+    });
 });

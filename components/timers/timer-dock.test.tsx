@@ -12,7 +12,11 @@ import { readStoredTimers, type Timer, TIMERS_STORAGE_KEY } from "@/lib/timers/t
 
 // The countdown logic is tested in hooks/use-countdown.test.ts; here the mock resumes whatever snapshot it gets.
 vi.mock("@/hooks/use-countdown", () => ({ useCountdown: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const route = vi.hoisted(() => ({ pathname: "/", search: "" }));
+vi.mock("next/navigation", () => ({
+    usePathname: () => route.pathname,
+    useSearchParams: () => new URLSearchParams(route.search),
+}));
 
 const countdown = { start: vi.fn(), pause: vi.fn(), reset: vi.fn() };
 
@@ -42,6 +46,8 @@ beforeEach(() => {
 
 afterEach(() => {
     cleanup();
+    route.pathname = "/";
+    route.search = "";
     vi.unstubAllGlobals();
     localStorage.clear();
 });
@@ -193,5 +199,26 @@ describe("TimerDock", () => {
         );
 
         expect(screen.getByRole("button", { name: "Spustit časovač 5 min · Guláš, zbývá 0:42" })).toBeTruthy();
+    });
+
+    describe("position", () => {
+        const aboveTabBar = "bottom-[calc(var(--tab-bar-clearance)+0.875rem)]";
+        const aboveActionBar = "bottom-[calc(var(--tab-bar-clearance)+5.75rem)]";
+
+        it.each([
+            ["the recipe list", "/", "", aboveTabBar],
+            ["the import step of a new recipe", "/recipes/new", "", aboveTabBar],
+            ["the recipe detail with its Vařit bar", "/recipes/7", "", aboveActionBar],
+            ["the new recipe form with its save bar", "/recipes/new", "?form", aboveActionBar],
+            ["the edit form with its save bar", "/recipes/7/edit", "", aboveActionBar],
+        ])("docks on %s", (_, pathname, search, bottom) => {
+            route.pathname = pathname;
+            route.search = search;
+            storeTimers([savedTimer({ status: "paused", remainingMs: 42_000 })]);
+
+            render(<App cooking={false} />);
+
+            expect(dock()!.className.split(" ")).toContain(bottom);
+        });
     });
 });

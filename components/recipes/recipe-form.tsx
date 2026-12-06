@@ -5,6 +5,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -15,7 +16,7 @@ import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
 import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
 import { RecipeWithDetails } from "@/lib/types";
-import { parseHoursMinutes } from "@/lib/utils";
+import { cn, parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
 import { ImportedRecipe } from "@/lib/actions/import-recipe";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
@@ -136,28 +137,64 @@ const textareaClass =
     "min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
 const numberInputClass = "w-full min-w-0 bg-transparent py-3 pl-3.5 tabular-nums outline-none";
 
+const actionButtonClass = "h-16 gap-2 px-6 text-lg";
+
+// A link cannot be disabled, so while saving the edit page's link becomes a disabled button.
 function CancelButton({
-    variant,
     onCancel,
     recipeId,
+    disabled,
 }: {
-    variant: "outline" | "secondary";
     onCancel?: () => void;
     recipeId?: number;
+    disabled: boolean;
 }) {
-    if (onCancel) {
+    if (onCancel || disabled) {
         return (
-            <Button variant={variant} type="button" onClick={onCancel}>
+            <Button variant="slate" type="button" className={actionButtonClass} onClick={onCancel} disabled={disabled}>
                 <IconX /> Zrušit
             </Button>
         );
     }
     return (
-        <Button variant={variant} type="button" asChild>
+        <Button variant="slate" type="button" className={actionButtonClass} asChild>
             <Link href={`/recipes/${recipeId}`}>
                 <IconX /> Zrušit
             </Link>
         </Button>
+    );
+}
+
+// Like the detail's "Vařit" bar: on phones it sticks to the screen edge and pads itself above the floating tab
+// bar, so its background covers the form scrolling underneath. The negative bottom margin cancels the page's
+// bottom padding, which keeps the bar in the same spot when the form is scrolled to the end.
+function SaveBar({ isSaving, onCancel, recipeId }: { isSaving: boolean; onCancel?: () => void; recipeId?: number }) {
+    return (
+        <div
+            className={cn(
+                "sticky bottom-0 z-10 flex gap-2.5 -mx-5 px-5 pt-3.5 pb-[calc(var(--tab-bar-clearance)+1.125rem)] mt-7",
+                "-mb-[calc(var(--tab-bar-clearance)+2.375rem)]",
+                "bg-[linear-gradient(to_top,var(--color-ink)_calc(100%-2.1rem),transparent)]",
+                "md:mx-0 md:px-0 md:pb-4.5 md:-mb-14",
+            )}
+        >
+            <CancelButton onCancel={onCancel} recipeId={recipeId} disabled={isSaving} />
+            <Button
+                type="submit"
+                disabled={isSaving}
+                className={cn(actionButtonClass, "flex-1 text-xl lg:flex-[0_1_360px]")}
+            >
+                {isSaving ? (
+                    <>
+                        <Spinner aria-hidden className="size-5.5" /> Ukládám…
+                    </>
+                ) : (
+                    <>
+                        <IconDeviceFloppy className="size-5.5" /> Uložit
+                    </>
+                )}
+            </Button>
+        </div>
     );
 }
 
@@ -195,7 +232,7 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
     }
 
     return (
-        <form className="max-w-[760px] mx-auto pb-24" onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="max-w-[760px] mx-auto" onSubmit={form.handleSubmit(onSubmit)}>
             <FormSection title="Základ">
                 <div className="flex flex-col gap-5">
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />
@@ -330,12 +367,7 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
                 <RecipeStepsField control={form.control} errors={form.formState.errors} trigger={form.trigger} />
             </FormSection>
 
-            <div className="fixed inset-x-0 bottom-8 z-50 flex justify-between px-6">
-                <CancelButton variant="secondary" onCancel={onCancel} recipeId={defaultRecipe?.id} />
-                <Button type="submit">
-                    <IconDeviceFloppy /> Uložit
-                </Button>
-            </div>
+            <SaveBar isSaving={form.formState.isSubmitting} onCancel={onCancel} recipeId={defaultRecipe?.id} />
         </form>
     );
 }
