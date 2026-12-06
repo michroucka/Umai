@@ -6,7 +6,7 @@ import { CookTimers } from "@/components/recipes/cook-timers";
 import { TimerDock } from "@/components/timers/timer-dock";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { useCountdown, type Countdown, type CountdownSnapshot } from "@/hooks/use-countdown";
-import { BELL_PARTIALS, CHIME_NOTES_HZ, RING_START_TIMES_S } from "@/lib/timers/alarm-chime";
+import { BELL_PARTIALS, CHIME_NOTES_HZ, RING_START_TIMES_S, unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { stubAudioContext } from "@/lib/timers/fake-audio-context";
 import { readStoredTimers, type Timer, TIMERS_STORAGE_KEY } from "@/lib/timers/timer-storage";
 
@@ -96,14 +96,14 @@ describe("TimerDock", () => {
         ).toBeTruthy();
     });
 
-    it("shows a timer that ended while the app was closed as finished and rings for it", () => {
+    it("shows a timer that ended while the app was closed as finished, silently because no tap unlocked the sound yet", () => {
         storeTimers([savedTimer({ status: "running", endsAt: Date.now() - 60_000 })]);
 
         render(<App cooking={false} />);
 
         expect(within(dock()!).getByText("Hotovo")).toBeTruthy();
         expect(screen.getByText("Časovač 5 min · Palačinky doběhl")).toBeTruthy();
-        expect(chimesPlayed()).toBe(1);
+        expect(chimesPlayed()).toBe(0);
         expect(readStoredTimers(localStorage)[0].snapshot).toEqual({ status: "finished" });
     });
 
@@ -168,6 +168,7 @@ describe("TimerDock", () => {
 
     it("keeps ringing once when a finished timer moves from cook mode to the dock, and stops on dismiss", async () => {
         storeTimers([savedTimer({ status: "finished" })]);
+        unlockAlarmChime();
         const user = userEvent.setup();
         const { rerender } = render(<App cooking />);
 
