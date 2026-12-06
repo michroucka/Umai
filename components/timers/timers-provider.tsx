@@ -80,7 +80,9 @@ export function TimersProvider({
 
     useEffect(() => {
         if (pushPublicKey === null) return;
-        void registerServiceWorker().then(() => healPushSubscription(pushPublicKey));
+        void registerServiceWorker().then((registration) => {
+            if (registration) void healPushSubscription(pushPublicKey);
+        });
     }, [pushPublicKey]);
 
     useTimerPushSync(timers, pushPublicKey !== null);

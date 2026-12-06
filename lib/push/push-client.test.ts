@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { savePushSubscription } from "@/lib/actions/save-push-subscription";
-import { healPushSubscription, timersToNotify, urlBase64ToUint8Array } from "@/lib/push/push-client";
+import { healPushSubscription, subscribeToPush, timersToNotify, urlBase64ToUint8Array } from "@/lib/push/push-client";
 import type { Timer } from "@/lib/timers/timer-storage";
 
 vi.mock("@/lib/actions/save-push-subscription", () => ({ savePushSubscription: vi.fn() }));
@@ -85,6 +85,14 @@ describe("healPushSubscription", () => {
 
         expect(subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: expect.any(Uint8Array) });
         expect(savePushSubscription).toHaveBeenCalledOnce();
+    });
+
+    it("subscribeToPush throws when the server rejects the subscription", async () => {
+        stubBrowser("granted");
+        getSubscription.mockResolvedValue(subscription);
+        vi.mocked(savePushSubscription).mockResolvedValue({ error: "Neplatné" });
+
+        await expect(subscribeToPush("-_8")).rejects.toThrow("Neplatné");
     });
 
     it("does nothing without granted permission", async () => {

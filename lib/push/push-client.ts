@@ -32,7 +32,12 @@ export async function subscribeToPush(publicKey: string) {
             applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
         }));
     const { endpoint, keys } = subscription.toJSON();
-    await savePushSubscription({ endpoint: endpoint ?? "", p256dh: keys?.p256dh ?? "", auth: keys?.auth ?? "" });
+    const result = await savePushSubscription({
+        endpoint: endpoint ?? "",
+        p256dh: keys?.p256dh ?? "",
+        auth: keys?.auth ?? "",
+    });
+    if (result.error) throw new Error(result.error);
 }
 
 // iOS can silently drop a push subscription while notification permission stays granted, and Safari doesn't fire

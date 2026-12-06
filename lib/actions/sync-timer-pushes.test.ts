@@ -5,6 +5,7 @@ import { devices, pairingCodes, timerPushes } from "@/db/schema";
 import { syncTimerPushes, type TimerToNotify } from "@/lib/actions/sync-timer-pushes";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
+import { takeDueTimerPushes } from "@/lib/push/push-store";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -87,6 +88,17 @@ describe("syncTimerPushes", () => {
         await syncTimerPushes([timer(3)]);
 
         expect((await storedPushes()).map((push) => push.timerId)).toEqual([3]);
+    });
+
+    it("keeps a push that is due within the next few seconds", async () => {
+        await signIn("Telefon");
+        await syncTimerPushes([timer(1, { remainingMs: 60_000 })]);
+        vi.advanceTimersByTime(59_000);
+
+        await syncTimerPushes([]);
+
+        vi.advanceTimersByTime(2_000);
+        expect((await takeDueTimerPushes(new Date())).map((push) => push.timerId)).toEqual([1]);
     });
 
     it("ignores input with more than 20 timers", async () => {

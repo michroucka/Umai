@@ -12,6 +12,9 @@ export type TimerToNotify = {
 };
 
 const MAX_TIMERS = 20;
+// A timer finishing on the client syncs slightly before its server-side sendAt, so rows due soon must survive.
+// Dismissing or pausing in the last 5 s may still send the push, which is fine.
+const FINISHING_GRACE_MS = 5_000;
 const MAX_REMAINING_MS = 86_400_000;
 
 const timersSchema = z
@@ -41,5 +44,5 @@ export async function syncTimerPushes(timers: TimerToNotify[]): Promise<void> {
         url: `/recipes/${timer.recipe.id}`,
     }));
 
-    await replaceTimerPushes(device.id, pushes, new Date(now));
+    await replaceTimerPushes(device.id, pushes, new Date(now + FINISHING_GRACE_MS));
 }
