@@ -14,7 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `npm run dev` – dev server (listens on 0.0.0.0)
 - `npm run format` (Prettier, `npm run format:check` in CI) / `npm run lint` / `npm run typecheck` / `npm test` (Vitest, `npm run test:watch` for watch mode, `npm run test:coverage` for a coverage report) / `npm run build`
-- `npm run test:e2e` – Playwright smoke test in `e2e/` (phone viewport). Locally it builds the app first; it runs `next start` on port 3100 with an empty database in the OS temp folder and creates pairing codes with `scripts/create-pairing-code.mjs`.
+- `npm run test:e2e` – Playwright tests in `e2e/` (phone viewport): pairing, recipe create/edit/delete, import. Locally it builds the app first; it runs `next start` on port 3100 (`E2E_PORT` overrides it when another dev server has 3100) with an empty database in the OS temp folder and creates pairing codes with `scripts/create-pairing-code.mjs`. The import talks to `e2e/fake-anthropic-api.mjs` (port 3190) through `ANTHROPIC_BASE_URL`. All specs share one database and one worker, so every spec deletes the recipes it creates (`smoke.spec.ts` expects an empty list).
+- Pages that read data call `requireDevice()` themselves: the proxy only checks that the cookie exists, so a revoked device still has one.
 - CI (`.github/workflows/ci.yml`) runs all of them on PRs. Every push to `main` runs `deploy.yml`, which calls CI and deploys to the NAS only when it passes. Changes go through branches and PRs.
 - `npm run pairing-code -- --admin` creates a one-time pairing code (on the NAS: `docker compose exec umai node scripts/create-pairing-code.mjs --admin`).
 - `npm run seed` fills the local dev database with sample recipes (`-- --reset` deletes all recipes first, `-- --clear` only deletes them; devices stay). Dev only, not copied into the production image.

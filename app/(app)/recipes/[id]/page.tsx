@@ -5,8 +5,10 @@ import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { Recipe } from "@/components/recipes/recipe";
 import { PageTransition } from "@/components/layout/page-transition";
 import { notFound } from "next/navigation";
+import { requireDevice } from "@/lib/auth/session";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
+    await requireDevice();
     const { id } = await params;
     const recipe = await db.query.recipes.findFirst({
         where: eq(recipes.id, Number(id)),

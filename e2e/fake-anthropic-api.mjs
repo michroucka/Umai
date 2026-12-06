@@ -1,0 +1,60 @@
+// Stands in for the Anthropic API during the E2E tests: the recipe import runs on the server,
+// so the browser cannot mock it. playwright.config.ts starts it on the port given as the first
+// argument and points ANTHROPIC_BASE_URL here.
+//
+// POST /v1/messages     answers with FAKE_RECIPE as structured output, or a 400 when the text contains "CHYBA"
+// GET  /last-request    returns the body of the last POST, so a test can check what the app sent
+
+import { createServer } from "node:http";
+
+const FAKE_RECIPE = {
+    name: "Guacamole",
+    description: null,
+    portions: 2,
+    prepTimeMinutes: 10,
+    imageUrl: null,
+    ingredients: [
+        { name: "Avokádo", amount: 2, unit: "ks", note: "zralé" },
+        { name: "Limetka", amount: 1, unit: "ks", note: null },
+    ],
+    steps: ["Rozmačkej {2} avokáda vidličkou a zakápni limetkou."],
+};
+
+let lastRequestBody = null;
+
+function sendJson(response, status, body) {
+    response.writeHead(status, { "content-type": "application/json" });
+    response.end(JSON.stringify(body));
+}
+
+const server = createServer(async (request, response) => {
+    if (request.method === "GET" && request.url === "/last-request") {
+        sendJson(response, 200, lastRequestBody);
+        return;
+    }
+
+    let rawBody = "";
+    for await (const chunk of request) rawBody += chunk;
+    lastRequestBody = JSON.parse(rawBody);
+
+    if (rawBody.includes("CHYBA")) {
+        sendJson(response, 400, {
+            type: "error",
+            error: { type: "invalid_request_error", message: "Testovací chyba" },
+        });
+        return;
+    }
+
+    sendJson(response, 200, {
+        id: "msg_e2e",
+        type: "message",
+        role: "assistant",
+        model: lastRequestBody.model,
+        content: [{ type: "text", text: JSON.stringify(FAKE_RECIPE) }],
+        stop_reason: "end_turn",
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 },
+    });
+});
+
+server.listen(Number(process.argv[2]), "127.0.0.1");

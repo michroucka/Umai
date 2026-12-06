@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { recipes } from "@/db/schema";
+import { requireDevice } from "@/lib/auth/session";
 import RecipePage from "@/app/(app)/recipes/[id]/page";
 import EditRecipePage from "@/app/(app)/recipes/[id]/edit/page";
 
@@ -17,6 +18,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/actions/get-recipe-details", () => ({
     getRecipeDetails: vi.fn(async () => ({ ingredients: [], steps: [] })),
 }));
+vi.mock("@/lib/auth/session", () => ({ requireDevice: vi.fn() }));
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
 vi.mock("@/lib/actions/create-recipe", () => ({ createRecipe: vi.fn() }));
 vi.mock("@/lib/actions/update-recipe", () => ({ updateRecipe: vi.fn() }));
@@ -38,6 +40,14 @@ function paramsFor(id: string) {
 }
 
 describe.each(pages)("%s", (_, Page) => {
+    it("redirects a device that is not paired (any more) before reading the recipe", async () => {
+        const [recipe] = await db.insert(recipes).values({ name: "Guláš", portions: 4 }).returning();
+        vi.mocked(requireDevice).mockRejectedValueOnce(new Error("NEXT_REDIRECT;/pair"));
+
+        await expect(Page(paramsFor(String(recipe.id)))).rejects.toThrow("NEXT_REDIRECT;/pair");
+        expect(notFound).not.toHaveBeenCalled();
+    });
+
     it("calls notFound() for an id that is not in the database", async () => {
         await expect(Page(paramsFor("999"))).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
         expect(notFound).toHaveBeenCalledOnce();
