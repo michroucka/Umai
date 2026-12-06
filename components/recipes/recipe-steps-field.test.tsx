@@ -20,7 +20,9 @@ function stepTextareas() {
 }
 
 function stepNumbers() {
-    return Array.from(document.querySelectorAll('label[for^="steps."]')).map((label) => label.textContent);
+    return Array.from(document.querySelectorAll("label"), (label) => label.textContent).filter((text) =>
+        /^\d+$/.test(text ?? ""),
+    );
 }
 
 describe("RecipeStepsField", () => {
