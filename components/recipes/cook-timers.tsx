@@ -104,7 +104,7 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                     </div>
                 </CookSheetContent>
             </Dialog>
-            <EnablePushButton withLabel />
+            <EnablePushButton withLabel className="shrink-0" />
         </div>
     );
 }

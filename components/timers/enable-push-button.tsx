@@ -35,10 +35,11 @@ export function EnablePushButton({ className, withLabel = false }: { className?:
 
     // iOS only shows the permission prompt for a call made synchronously in the tap, so nothing is awaited before it.
     function handleClick() {
+        if (pushPublicKey === null) return;
         setFailed(false);
         void Notification.requestPermission()
             .then(async (permission) => {
-                if (permission === "granted") await subscribeToPush(pushPublicKey!);
+                if (permission === "granted") await subscribeToPush(pushPublicKey);
                 setState("hidden");
             })
             .catch((error) => {
@@ -62,7 +63,7 @@ export function EnablePushButton({ className, withLabel = false }: { className?:
                 {withLabel && "Upozornit i na pozadí"}
             </Button>
             {failed && (
-                <p role="alert" className="text-[.8rem] text-destructive">
+                <p role="alert" className="shrink-0 self-center text-sm whitespace-nowrap text-danger">
                     Upozornění se nepovedlo zapnout.
                 </p>
             )}
