@@ -1,4 +1,4 @@
-import { sqliteTable, integer, text, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, integer, text, real, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const recipes = sqliteTable("recipes", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -56,3 +56,32 @@ export const pairingCodes = sqliteTable("pairing_codes", {
     isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+export const pushSubscriptions = sqliteTable("push_subscriptions", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    deviceId: integer("device_id")
+        .notNull()
+        .references(() => devices.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").unique().notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+        .notNull()
+        .$defaultFn(() => new Date()),
+});
+
+export const timerPushes = sqliteTable(
+    "timer_pushes",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        deviceId: integer("device_id")
+            .notNull()
+            .references(() => devices.id, { onDelete: "cascade" }),
+        timerId: integer("timer_id").notNull(),
+        sendAt: integer("send_at", { mode: "timestamp_ms" }).notNull(),
+        title: text("title").notNull(),
+        body: text("body").notNull(),
+        url: text("url").notNull(),
+    },
+    (table) => [uniqueIndex("timer_pushes_device_timer_idx").on(table.deviceId, table.timerId)],
+);
