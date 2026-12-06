@@ -70,5 +70,9 @@ describe("RecipeForm label linkage", () => {
         const ids = Array.from(rowInputs, (element) => element.id).filter(Boolean);
         expect(ids.length).toBeGreaterThan(0);
         expect(new Set(ids).size).toBe(ids.length);
+
+        const tagsLabelIds = screen.getAllByText("Štítky").map((label) => label.id);
+        expect(tagsLabelIds).toHaveLength(2);
+        expect(new Set(tagsLabelIds).size).toBe(2);
     });
 });

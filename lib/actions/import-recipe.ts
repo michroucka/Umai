@@ -6,7 +6,8 @@ import * as z from "zod";
 import { UNITS } from "@/lib/units";
 import { capitalize, fetchRecipeSource, parseUrl } from "@/lib/import/recipe-source";
 import { requireDevice } from "@/lib/auth/session";
-import { buildImportMessage, matchExistingTags } from "@/lib/import/import-prompt";
+import { buildImportMessage } from "@/lib/import/import-prompt";
+import { withExistingSpelling } from "@/lib/recipes/tag-names";
 import { listTagNames } from "@/lib/recipes/tags";
 
 const importedRecipeSchema = z.object({
@@ -136,7 +137,7 @@ export async function importRecipe(input: string, instructions?: string): Promis
             ok: true,
             recipe: {
                 ...recipe,
-                tags: matchExistingTags(recipe.tags, existingTags),
+                tags: withExistingSpelling(recipe.tags, existingTags),
                 ingredients: recipe.ingredients.map((i) => ({ ...i, name: capitalize(i.name.trim()) })),
             },
         };

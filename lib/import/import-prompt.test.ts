@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildImportMessage, matchExistingTags } from "@/lib/import/import-prompt";
+import { buildImportMessage } from "@/lib/import/import-prompt";
 
 describe("buildImportMessage", () => {
     it("lists the existing tags after the source", () => {
@@ -20,15 +20,5 @@ describe("buildImportMessage", () => {
 
     it("ignores blank instructions", () => {
         expect(buildImportMessage("Recept", "   ", [])).toBe("Recept\n\nExistující štítky: žádné");
-    });
-});
-
-describe("matchExistingTags", () => {
-    it("reuses the spelling of an existing tag", () => {
-        expect(matchExistingTags(["ceska", "Nové"], ["Česká"])).toEqual(["Česká", "Nové"]);
-    });
-
-    it("normalizes and deduplicates the suggestions", () => {
-        expect(matchExistingTags(["  polévka ", "POLÉVKA", "", "rychlovka"], [])).toEqual(["Polévka", "Rychlovka"]);
     });
 });

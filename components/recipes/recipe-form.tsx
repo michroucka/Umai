@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +16,8 @@ import { createRecipe } from "@/lib/actions/create-recipe";
 import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
 import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
-import { RecipeTagsField, withTags } from "@/components/recipes/recipe-tags-field";
+import { RecipeTagsField } from "@/components/recipes/recipe-tags-field";
+import { withTags } from "@/lib/recipes/tag-names";
 import { RecipeWithDetails } from "@/lib/types";
 import { cn, parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
@@ -230,6 +231,7 @@ type RecipeFormProps = { existingTags: string[] } & (
 export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTags }: RecipeFormProps) {
     // Text typed into the tag input but not yet added with Enter or a comma still counts on save.
     const tagInputRef = useRef<HTMLInputElement>(null);
+    const tagsLabelId = useId();
     const form = useForm<z.input<typeof recipeSchema>, unknown, z.output<typeof recipeSchema>>({
         resolver: zodResolver(recipeSchema),
         defaultValues: defaultRecipe
@@ -390,8 +392,8 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTa
                         name="tags"
                         control={form.control}
                         render={({ field }) => (
-                            <Field aria-labelledby="tags-label" className="gap-0">
-                                <span id="tags-label" className={cn(fieldLabelClass, "block")}>
+                            <Field aria-labelledby={tagsLabelId} className="gap-0">
+                                <span id={tagsLabelId} className={cn(fieldLabelClass, "block")}>
                                     Štítky
                                 </span>
                                 <RecipeTagsField

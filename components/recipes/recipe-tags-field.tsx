@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent, type Ref } from "react";
 import { IconX } from "@tabler/icons-react";
 import { Input } from "@/components/ui/input";
-import { MAX_TAG_LENGTH, MAX_TAGS_PER_RECIPE, normalizeTagNames, tagKey } from "@/lib/recipes/tag-names";
+import { MAX_TAGS_PER_RECIPE, tagKey, withTags } from "@/lib/recipes/tag-names";
 
 const MAX_SUGGESTIONS = 8;
 
@@ -41,9 +41,11 @@ export function RecipeTagsField({
     }
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-        // Enter that confirms an IME composition (e.g. a phone keyboard's suggestion) must not add the tag yet.
-        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+        if (event.key === "Enter") {
+            // Enter must never submit the form; while it confirms an IME composition (e.g. a phone keyboard's
+            // suggestion) it must not add the tag yet either.
             event.preventDefault();
+            if (event.nativeEvent.isComposing) return;
             addTags([draft]);
             setDraft("");
         } else if (event.key === "Backspace" && draft === "" && value.length > 0) {
@@ -83,7 +85,6 @@ export function RecipeTagsField({
                         aria-label="Přidat štítek"
                         placeholder="Přidat štítek"
                         autoComplete="off"
-                        maxLength={MAX_TAG_LENGTH}
                         enterKeyHint="enter"
                         value={draft}
                         onChange={(event) => handleDraftChange(event.target.value)}
@@ -108,11 +109,4 @@ export function RecipeTagsField({
             )}
         </div>
     );
-}
-
-// Typed names take the spelling of an existing tag with the same key, so "polevka" becomes "Polévka".
-export function withTags(selected: string[], names: string[], existingTags: string[]) {
-    const existingByKey = new Map(existingTags.map((name) => [tagKey(name), name]));
-    const spelled = names.map((name) => existingByKey.get(tagKey(name)) ?? name);
-    return normalizeTagNames([...selected, ...spelled]);
 }

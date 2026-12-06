@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { useState } from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecipeTagsField } from "@/components/recipes/recipe-tags-field";
 import { MAX_TAGS_PER_RECIPE } from "@/lib/recipes/tag-names";
@@ -60,6 +60,28 @@ describe("RecipeTagsField", () => {
 
         expect(selectedTags()).toEqual(["Rychlovka"]);
         expect(tagInput()).toHaveProperty("value", "");
+    });
+
+    it("adds every tag of a pasted comma list, even when it is longer than one tag", async () => {
+        const user = renderField();
+
+        await user.click(tagInput());
+        await user.paste("Polévka, Česká, Rychlovka, Asie");
+        expect(selectedTags()).toEqual(["Polévka", "Česká", "Rychlovka"]);
+
+        await user.keyboard("{Enter}");
+        expect(selectedTags()).toEqual(["Polévka", "Česká", "Rychlovka", "Asie"]);
+    });
+
+    it("blocks the form submit on Enter that confirms a composition, without adding the tag", async () => {
+        const user = renderField();
+        await user.type(tagInput(), "Česká");
+
+        const notPrevented = fireEvent.keyDown(tagInput(), { key: "Enter", isComposing: true });
+
+        expect(notPrevented).toBe(false);
+        expect(selectedTags()).toEqual([]);
+        expect(tagInput()).toHaveProperty("value", "Česká");
     });
 
     it("adds nothing when the typed tag differs from a selected one only in case and accents", async () => {

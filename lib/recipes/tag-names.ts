@@ -22,6 +22,16 @@ export function normalizeTagNames(names: unknown): string[] {
     return [...tagNamesByKey.values()].slice(0, MAX_TAGS_PER_RECIPE);
 }
 
+// Names take the spelling of an existing tag with the same key, so "polevka" becomes "Polévka".
+export function withExistingSpelling(names: unknown, existingTags: string[]) {
+    const existingByKey = new Map(existingTags.map((name) => [tagKey(name), name]));
+    return normalizeTagNames(names).map((name) => existingByKey.get(tagKey(name)) ?? name);
+}
+
+export function withTags(selected: string[], names: string[], existingTags: string[]) {
+    return normalizeTagNames([...selected, ...withExistingSpelling(names, existingTags)]);
+}
+
 export function parseTagsField(value: FormDataEntryValue | null): string[] {
     if (typeof value !== "string") return [];
     try {

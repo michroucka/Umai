@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MAX_TAGS_PER_RECIPE, normalizeTagNames, parseTagsField, tagKey } from "@/lib/recipes/tag-names";
+import {
+    MAX_TAGS_PER_RECIPE,
+    normalizeTagNames,
+    parseTagsField,
+    tagKey,
+    withExistingSpelling,
+    withTags,
+} from "@/lib/recipes/tag-names";
 
 describe("tagKey", () => {
     it("ignores case, diacritics and surrounding spaces", () => {
@@ -39,5 +46,25 @@ describe("parseTagsField", () => {
         expect(parseTagsField(null)).toEqual([]);
         expect(parseTagsField("[not json")).toEqual([]);
         expect(parseTagsField(new File([""], "tags.json"))).toEqual([]);
+    });
+});
+
+describe("withExistingSpelling", () => {
+    it("reuses the spelling of an existing tag", () => {
+        expect(withExistingSpelling(["ceska", "Nové"], ["Česká"])).toEqual(["Česká", "Nové"]);
+    });
+
+    it("normalizes and deduplicates the names", () => {
+        expect(withExistingSpelling(["  polévka ", "POLÉVKA", "", "rychlovka"], [])).toEqual(["Polévka", "Rychlovka"]);
+    });
+
+    it("matches an existing tag even when the name has extra spaces", () => {
+        expect(withExistingSpelling(["rychla   vecere"], ["Rychlá večeře"])).toEqual(["Rychlá večeře"]);
+    });
+});
+
+describe("withTags", () => {
+    it("appends the new names in the existing spelling and keeps the selected ones", () => {
+        expect(withTags(["Asie"], ["polevka", "asie"], ["Polévka"])).toEqual(["Asie", "Polévka"]);
     });
 });
