@@ -2,6 +2,7 @@ import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { Button } from "@/components/ui/button";
 import { IconChevronLeft, IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
+import { useHomeListHref } from "@/components/recipes/home-list-href";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function RecipeHero({ image, id, onDelete }: { image: string | null; id: number; onDelete: () => void }) {
+    const homeListHref = useHomeListHref();
+
     return (
         <div className="-mx-5 md:mx-0 relative isolate">
             {/* A blurred copy of the photo glows in its own colours; box-shadow can only take one colour. */}
@@ -25,7 +28,7 @@ export function RecipeHero({ image, id, onDelete }: { image: string | null; id: 
             </div>
             <div className="absolute top-4 inset-x-4 flex justify-between z-10">
                 <Button variant="glass" size="icon" asChild aria-label="Zpět">
-                    <Link href="/" transitionTypes={["nav-back"]}>
+                    <Link href={homeListHref} transitionTypes={["nav-back"]}>
                         <IconChevronLeft />
                     </Link>
                 </Button>

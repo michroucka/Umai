@@ -31,6 +31,10 @@ Umai is a personal recipe-keeping web app, for single-user use on the owner's ho
 
 The project has not been scaffolded yet — this file will need to be updated with real commands and architecture notes once the codebase exists.
 
+## Recipe tags
+
+- Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`), updated with `window.history.replaceState`.
+
 ## Timer push notifications
 
 - Timers live in the browser (`components/timers/timers-provider.tsx`, `localStorage`). The provider syncs the running ones to the server with `syncTimerPushes`; the server stores one pending push per timer in `timer_pushes` (send time = server time + `remainingMs`), per device.

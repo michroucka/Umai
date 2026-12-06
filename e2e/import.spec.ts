@@ -13,6 +13,7 @@ test("import a recipe from text, review it in the form and save it", async ({ pa
 
     await expect(page.getByLabel("Název receptu")).toHaveValue("Guacamole");
     await expect(page.locator('[name="ingredients.0.name"]')).toHaveValue("Avokádo");
+    await expect(page.getByRole("button", { name: "Odebrat štítek Polévka" })).toBeVisible();
     const sentRequest = await (await request.get(`${FAKE_ANTHROPIC_URL}/last-request`)).json();
     const sentText = JSON.stringify(sentRequest.messages);
     expect(sentText).toContain("2 avokáda, 1 limetka");

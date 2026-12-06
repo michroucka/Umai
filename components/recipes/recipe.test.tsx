@@ -17,6 +17,7 @@ const pancakes: RecipeWithDetails = {
     prepTime: 30,
     image: null,
     portions: 4,
+    tags: [],
     ingredients: [
         { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },
         { id: 2, recipeId: 1, name: "Mléko", amount: 0.5, unit: "l", note: "nebo {100 ml} smetany" },

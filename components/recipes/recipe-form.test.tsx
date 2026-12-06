@@ -26,6 +26,7 @@ const importedPancakes: ImportedRecipe = {
     imageUrl: null,
     ingredients: [{ name: "Mouka", amount: 500, unit: "g", note: null }],
     steps: ["Smíchej mouku s mlékem."],
+    tags: [],
 };
 
 const savedPancakes = {
@@ -37,7 +38,10 @@ const savedPancakes = {
     image: null,
     ingredients: [{ id: 1, recipeId: 7, position: 0, name: "Mouka", amount: 500, unit: "g", note: null }],
     steps: [{ id: 1, recipeId: 7, position: 0, content: "Smíchej mouku s mlékem." }],
+    tags: ["Sladké"],
 } as unknown as RecipeWithDetails;
+
+const existingTags = ["Sladké", "Polévka"];
 
 beforeEach(() => {
     createRecipeMock.mockReset();
@@ -48,7 +52,14 @@ afterEach(cleanup);
 
 function renderNewForm(importedRecipe: ImportedRecipe | null = null) {
     const user = userEvent.setup();
-    render(<RecipeForm defaultRecipe={null} importedRecipe={importedRecipe} onCancel={() => {}} />);
+    render(
+        <RecipeForm
+            defaultRecipe={null}
+            importedRecipe={importedRecipe}
+            onCancel={() => {}}
+            existingTags={existingTags}
+        />,
+    );
     return user;
 }
 
@@ -128,7 +139,28 @@ describe("RecipeForm", () => {
             { name: "", unit: "" },
         ]);
         expect(JSON.parse(formData.get("steps") as string)).toEqual([{ content: "Smíchej mouku s mlékem." }]);
+        expect(JSON.parse(formData.get("tags") as string)).toEqual([]);
         expect(updateRecipeMock).not.toHaveBeenCalled();
+    });
+
+    it("adds a tag on Enter without submitting the form", async () => {
+        const user = renderNewForm(importedPancakes);
+
+        await user.type(screen.getByRole("textbox", { name: "Přidat štítek" }), "Česká{Enter}");
+
+        expect(screen.getByRole("button", { name: "Odebrat štítek Česká" })).toBeTruthy();
+        expect(createRecipeMock).not.toHaveBeenCalled();
+    });
+
+    it("submits the tag typed but not yet added with the others", async () => {
+        const user = renderNewForm(importedPancakes);
+        await user.click(screen.getByRole("button", { name: "Polévka" }));
+
+        await user.type(screen.getByRole("textbox", { name: "Přidat štítek" }), "rychlovka");
+        await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+        await waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(1));
+        expect(JSON.parse(submittedFormData(createRecipeMock).get("tags") as string)).toEqual(["Polévka", "Rychlovka"]);
     });
 
     it("submits the portions changed with the stepper without submitting on each click", async () => {
@@ -146,7 +178,7 @@ describe("RecipeForm", () => {
 
     it("updates the edited recipe by its id", async () => {
         const user = userEvent.setup();
-        render(<RecipeForm defaultRecipe={savedPancakes} />);
+        render(<RecipeForm defaultRecipe={savedPancakes} existingTags={existingTags} />);
 
         await user.click(screen.getByRole("button", { name: "Uložit" }));
 
@@ -156,6 +188,7 @@ describe("RecipeForm", () => {
         expect(formData.get("name")).toBe("Palačinky");
         expect(formData.get("hours")).toBe("1");
         expect(formData.get("minutes")).toBe("30");
+        expect(JSON.parse(formData.get("tags") as string)).toEqual(["Sladké"]);
         expect(createRecipeMock).not.toHaveBeenCalled();
     });
 
@@ -266,7 +299,7 @@ describe("RecipeForm", () => {
             const save = deferred();
             updateRecipeMock.mockReturnValue(save.promise);
             const user = userEvent.setup();
-            render(<RecipeForm defaultRecipe={savedPancakes} />);
+            render(<RecipeForm defaultRecipe={savedPancakes} existingTags={existingTags} />);
             expect(screen.getByRole("link", { name: "Zrušit" }).getAttribute("href")).toBe("/recipes/7");
 
             await user.click(screen.getByRole("button", { name: "Uložit" }));

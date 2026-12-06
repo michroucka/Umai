@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +16,8 @@ import { createRecipe } from "@/lib/actions/create-recipe";
 import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
 import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
+import { RecipeTagsField } from "@/components/recipes/recipe-tags-field";
+import { withTags } from "@/lib/recipes/tag-names";
 import { RecipeWithDetails } from "@/lib/types";
 import { cn, parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
@@ -68,6 +70,8 @@ const recipeSchema = z.object({
             }),
         )
         .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidej alespoň jeden krok" }),
+
+    tags: z.array(z.string()),
 });
 
 function mapToFormValues(recipe: RecipeWithDetails) {
@@ -91,6 +95,7 @@ function mapToFormValues(recipe: RecipeWithDetails) {
             { name: "", note: undefined, amount: undefined, unit: "" },
         ],
         steps: recipe.steps.map(({ content }) => ({ content })),
+        tags: recipe.tags,
     };
 }
 
@@ -118,6 +123,7 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
             { name: "", note: undefined, amount: undefined, unit: "" },
         ],
         steps: steps.length > 0 ? steps : [{ content: "" }],
+        tags: recipe.tags,
     };
 }
 
@@ -129,6 +135,7 @@ const emptyFormValues: RecipeFormValues = {
     minutes: 0,
     ingredients: [{ name: "", unit: "", amount: undefined }],
     steps: [{ content: "" }],
+    tags: [],
 };
 
 const fieldLabelClass = "text-[.85rem] font-normal text-rice-dim mb-2";
@@ -216,11 +223,15 @@ function SaveBar({
     );
 }
 
-type RecipeFormProps =
+type RecipeFormProps = { existingTags: string[] } & (
     | { defaultRecipe: RecipeWithDetails; importedRecipe?: never; onCancel?: never }
-    | { defaultRecipe: null; importedRecipe: ImportedRecipe | null; onCancel: () => void };
+    | { defaultRecipe: null; importedRecipe: ImportedRecipe | null; onCancel: () => void }
+);
 
-export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFormProps) {
+export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTags }: RecipeFormProps) {
+    // Text typed into the tag input but not yet added with Enter or a comma still counts on save.
+    const tagInputRef = useRef<HTMLInputElement>(null);
+    const tagsLabelId = useId();
     const form = useForm<z.input<typeof recipeSchema>, unknown, z.output<typeof recipeSchema>>({
         resolver: zodResolver(recipeSchema),
         defaultValues: defaultRecipe
@@ -241,6 +252,8 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
 
         formData.append("ingredients", JSON.stringify(data.ingredients));
         formData.append("steps", JSON.stringify(data.steps));
+        const pendingTag = tagInputRef.current?.value ?? "";
+        formData.append("tags", JSON.stringify(withTags(data.tags, [pendingTag], existingTags)));
 
         try {
             if (defaultRecipe) {
@@ -256,7 +269,8 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
     }
 
     return (
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        // handleSubmit runs inside the handler, so the React Compiler lint sees that onSubmit reads tagInputRef only on submit.
+        <form onSubmit={(event) => form.handleSubmit(onSubmit)(event)}>
             <FormSection title="Základ">
                 <div className="flex flex-col gap-5">
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />
@@ -371,6 +385,23 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
                                     />
                                 </div>
                                 {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                            </Field>
+                        )}
+                    />
+                    <Controller
+                        name="tags"
+                        control={form.control}
+                        render={({ field }) => (
+                            <Field aria-labelledby={tagsLabelId} className="gap-0">
+                                <span id={tagsLabelId} className={cn(fieldLabelClass, "block")}>
+                                    Štítky
+                                </span>
+                                <RecipeTagsField
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    suggestions={existingTags}
+                                    inputRef={tagInputRef}
+                                />
                             </Field>
                         )}
                     />

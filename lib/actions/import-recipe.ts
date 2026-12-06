@@ -6,6 +6,9 @@ import * as z from "zod";
 import { UNITS } from "@/lib/units";
 import { capitalize, fetchRecipeSource, parseUrl } from "@/lib/import/recipe-source";
 import { requireDevice } from "@/lib/auth/session";
+import { buildImportMessage } from "@/lib/import/import-prompt";
+import { withExistingSpelling } from "@/lib/recipes/tag-names";
+import { listTagNames } from "@/lib/recipes/tags";
 
 const importedRecipeSchema = z.object({
     name: z.string(),
@@ -29,6 +32,9 @@ const importedRecipeSchema = z.object({
             .string()
             .describe('Text kroku; každé množství suroviny ve {složených závorkách}, např. "Nakrájejte {1} cibuli"'),
     ),
+    tags: z
+        .array(z.string())
+        .describe("1–4 krátké štítky; přednostně přesné znění z existujících štítků, nový jen když žádný nesedí"),
 });
 
 export type ImportedRecipe = z.infer<typeof importedRecipeSchema>;
@@ -48,6 +54,7 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - prepTimeMinutes je celkový čas přípravy v minutách, nebo null, pokud není znám.
 - imageUrl je absolutní URL hlavního obrázku receptu, pokud je v podkladech, jinak null.
 - description je krátký popis (1–2 věty), nebo null.
+- tags: 1–4 krátké štítky (kategorie, kuchyně, typ jídla, např. Polévka, Česká, Rychlovka). Přednostně vyber ze seznamu existujících štítků v přesném znění; nový navrhni jen, když žádný existující nesedí.
 - Nic si nevymýšlej – pokud nějaká informace v podkladech není, použij null.
 
 ## Přepočítávaná množství (POVINNÉ)
@@ -99,6 +106,8 @@ export async function importRecipe(input: string, instructions?: string): Promis
         source = trimmed;
     }
 
+    const existingTags = await listTagNames();
+
     try {
         const client = new Anthropic();
         const response = await client.beta.messages.parse({
@@ -114,9 +123,7 @@ export async function importRecipe(input: string, instructions?: string): Promis
             messages: [
                 {
                     role: "user",
-                    content: instructions?.trim()
-                        ? `${source}\n\nDoplňující pokyny uživatele:\n${instructions.trim()}`
-                        : source,
+                    content: buildImportMessage(source, instructions, existingTags),
                 },
             ],
         });
@@ -130,6 +137,7 @@ export async function importRecipe(input: string, instructions?: string): Promis
             ok: true,
             recipe: {
                 ...recipe,
+                tags: withExistingSpelling(recipe.tags, existingTags),
                 ingredients: recipe.ingredients.map((i) => ({ ...i, name: capitalize(i.name.trim()) })),
             },
         };

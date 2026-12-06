@@ -1,20 +1,29 @@
 "use client";
 
 import { IconPlus, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipes/recipe-card";
-import { Recipe } from "@/lib/types";
+import { TagFilter } from "@/components/recipes/tag-filter";
+import { RecipeWithTags } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { removeDiacritics } from "@/lib/utils";
+import { filterRecipes } from "@/lib/recipes/filter-recipes";
+import { tagKey } from "@/lib/recipes/tag-names";
+import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
 
-export function RecipeList({ recipes }: { recipes: Recipe[] }) {
+export function RecipeList({ recipes, tags }: { recipes: RecipeWithTags[]; tags: string[] }) {
     const [nameFilter, setNameFilter] = useState<string>("");
+    const searchParams = useSearchParams();
+    const search = searchParams.toString();
 
-    const searchQuery = removeDiacritics(nameFilter.trim().toLowerCase());
-    const filteredRecipes = recipes.filter((recipe) =>
-        removeDiacritics(recipe.name.toLowerCase()).includes(searchQuery),
-    );
+    useEffect(() => {
+        rememberHomeListSearch(search ? `?${search}` : "");
+    }, [search]);
+
+    const selectedTags = knownTags(searchParams.getAll("tag"), tags);
+    const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags });
+    const isFiltering = nameFilter.trim() !== "" || selectedTags.length > 0;
 
     return (
         <>
@@ -29,9 +38,10 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
                     onChange={(e) => setNameFilter(e.target.value)}
                 />
             </label>
+            {tags.length > 0 && <TagFilter tags={tags} selected={selectedTags} onChange={writeSelectedTags} />}
             {recipes.length > 0 && (
                 <div className="flex items-baseline justify-between mt-7 mb-3">
-                    <h2 className="font-serif text-[1.5625rem]">{searchQuery ? "Výsledky" : "Všechny recepty"}</h2>
+                    <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
                     <p className="text-rice-dim">{filteredRecipes.length}</p>
                 </div>
             )}
@@ -44,10 +54,10 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
             ) : (
                 <div className="text-center py-14 px-3 text-rice-dim">
                     <h3 className="font-serif text-[1.5625rem] text-rice mb-1.5">
-                        {searchQuery ? "Nic takového" : "Zatím žádné recepty"}
+                        {isFiltering ? "Nic takového" : "Zatím žádné recepty"}
                     </h3>
-                    <p>{searchQuery ? "Zkus jiný název." : "Zkus nějaký vytvořit."}</p>
-                    {searchQuery ? null : (
+                    <p>{isFiltering ? "Zkus jiný název nebo štítek." : "Zkus nějaký vytvořit."}</p>
+                    {isFiltering ? null : (
                         <Button asChild className="mt-4">
                             <Link href="/recipes/new">
                                 <IconPlus data-icon="inline-start" />
@@ -59,4 +69,18 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
             )}
         </>
     );
+}
+
+// Keeps the URL tags that still exist, in their stored spelling, so a stale or retyped link cannot hide every recipe.
+function knownTags(urlTags: string[], tags: string[]) {
+    const tagsByKey = new Map(tags.map((name) => [tagKey(name), name]));
+    const known = urlTags.map((name) => tagsByKey.get(tagKey(name))).filter((name) => name !== undefined);
+    return [...new Set(known)];
+}
+
+function writeSelectedTags(selected: string[]) {
+    const params = new URLSearchParams(window.location.search);
+    params.delete("tag");
+    for (const name of selected) params.append("tag", name);
+    window.history.replaceState(null, "", params.size > 0 ? `?${params}` : window.location.pathname);
 }

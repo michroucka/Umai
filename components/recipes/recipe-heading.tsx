@@ -1,6 +1,7 @@
 import { RecipeWithDetails } from "@/lib/types";
 import { Icon, IconClock, IconList } from "@tabler/icons-react";
 import { formatPrepTime, pluralize } from "@/lib/utils";
+import Link from "next/link";
 
 const ingredientPluralForms = { one: "surovina", few: "suroviny", other: "surovin" };
 
@@ -25,6 +26,21 @@ export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
                 {!!recipe.prepTime && <MetaItem Icon={IconClock} label={formatPrepTime(recipe.prepTime)} />}
                 <MetaItem Icon={IconList} label={ingredientLabel} />
             </div>
+            {recipe.tags.length > 0 && (
+                <ul aria-label="Štítky" className="flex flex-wrap gap-1.5 mt-3">
+                    {recipe.tags.map((name) => (
+                        <li key={name}>
+                            <Link
+                                href={"/?tag=" + encodeURIComponent(name)}
+                                transitionTypes={["nav-back"]}
+                                className="inline-block bg-nori text-rice text-[.8rem] px-2.75 py-1.25 rounded-full"
+                            >
+                                {name}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }

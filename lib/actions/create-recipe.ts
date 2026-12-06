@@ -7,6 +7,8 @@ import { saveImage } from "@/lib/recipes/recipe-utils";
 import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { parsePrepTime } from "@/lib/utils";
 import { requireDevice } from "@/lib/auth/session";
+import { parseTagsField } from "@/lib/recipes/tag-names";
+import { setRecipeTags } from "@/lib/recipes/tags";
 
 export async function createRecipe(data: FormData) {
     await requireDevice();
@@ -17,6 +19,7 @@ export async function createRecipe(data: FormData) {
         (s) => s.content.trim() !== "",
     );
 
+    const tagNames = parseTagsField(data.get("tags"));
     const prepTime = parsePrepTime(Number(data.get("hours")), Number(data.get("minutes")));
     const date = new Date().toISOString();
     const imgPath = await saveImage(data.get("image"));
@@ -56,6 +59,8 @@ export async function createRecipe(data: FormData) {
                 })),
             )
             .run();
+
+        setRecipeTags(tx, recipe.id, tagNames);
     });
 
     redirect("/");

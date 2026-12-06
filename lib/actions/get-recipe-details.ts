@@ -4,10 +4,11 @@ import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { ingredients as i, steps as s } from "@/db/schema";
 import { requireDevice } from "@/lib/auth/session";
+import { getRecipeTagNames } from "@/lib/recipes/tags";
 
 export async function getRecipeDetails(recipeId: number) {
     await requireDevice();
-    const [ingredients, steps] = await Promise.all([
+    const [ingredients, steps, tags] = await Promise.all([
         db.query.ingredients.findMany({
             where: eq(i.recipeId, recipeId),
             orderBy: asc(i.id),
@@ -16,7 +17,8 @@ export async function getRecipeDetails(recipeId: number) {
             where: eq(s.recipeId, recipeId),
             orderBy: asc(s.stepOrder),
         }),
+        getRecipeTagNames(recipeId),
     ]);
 
-    return { ingredients, steps };
+    return { ingredients, steps, tags };
 }

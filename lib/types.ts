@@ -8,4 +8,7 @@ export type Step = InferSelectModel<typeof steps>;
 export type RecipeWithDetails = Recipe & {
     ingredients: Ingredient[];
     steps: Step[];
+    tags: string[];
 };
+
+export type RecipeWithTags = Recipe & { tags: string[] };

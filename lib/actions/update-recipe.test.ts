@@ -3,11 +3,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { devices, ingredients, pairingCodes, recipes, steps } from "@/db/schema";
+import { devices, ingredients, pairingCodes, recipes, steps, tags } from "@/db/schema";
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { updateRecipe } from "@/lib/actions/update-recipe";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
+import { setRecipeTags } from "@/lib/recipes/tags";
 import { parseHoursMinutes } from "@/lib/utils";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
@@ -28,6 +29,7 @@ type EditedRecipe = {
     image?: string;
     ingredients: IngredientRow[];
     steps: StepRow[];
+    tags?: string[];
 };
 
 async function insertRecipe(name: string, fields: { image?: string; prepTime?: number } = {}) {
@@ -79,6 +81,7 @@ async function editFormFor(recipeId: number): Promise<EditedRecipe> {
             unit,
         })),
         steps: recipe.steps.map(({ content }) => ({ content })),
+        tags: recipe.tags,
     };
 }
 
@@ -93,6 +96,7 @@ function recipeFormData(edited: EditedRecipe) {
     if (edited.image) formData.append("image", edited.image);
     formData.append("ingredients", JSON.stringify([...edited.ingredients, { name: "", unit: "" }]));
     formData.append("steps", JSON.stringify(edited.steps));
+    if (edited.tags) formData.append("tags", JSON.stringify(edited.tags));
     return formData;
 }
 
@@ -110,6 +114,7 @@ function stepRows(recipe: Awaited<ReturnType<typeof loadRecipe>>) {
 
 beforeEach(async () => {
     await db.delete(recipes);
+    await db.delete(tags);
     await db.delete(devices);
     await db.delete(pairingCodes);
 
@@ -174,6 +179,27 @@ describe("updateRecipe", () => {
             { stepOrder: 1, content: "Nech vykynout." },
         ]);
         expect(redirect).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    });
+
+    it("replaces the recipe's tags and deletes a tag no recipe uses any more", async () => {
+        const recipe = await insertRecipe("Palačinky");
+        setRecipeTags(db, recipe.id, ["A", "B"]);
+
+        await submitEdit(recipe.id, { ...(await editFormFor(recipe.id)), tags: ["B"] });
+
+        expect((await loadRecipe(recipe.id))?.tags).toEqual(["B"]);
+        expect((await db.select().from(tags)).map((tag) => tag.name)).toEqual(["B"]);
+    });
+
+    it("keeps a tag that another recipe still uses", async () => {
+        const edited = await insertRecipe("Palačinky");
+        const other = await insertRecipe("Lívance");
+        setRecipeTags(db, edited.id, ["Sladké"]);
+        setRecipeTags(db, other.id, ["Sladké"]);
+
+        await submitEdit(edited.id, { ...(await editFormFor(edited.id)), tags: [] });
+
+        expect((await loadRecipe(other.id))?.tags).toEqual(["Sladké"]);
     });
 
     it("keeps the creation date", async () => {

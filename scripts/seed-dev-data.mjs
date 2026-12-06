@@ -15,7 +15,7 @@ const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 /**
  * @typedef {{ name: string, amount: number | null, unit: string, note?: string }} SampleIngredient
  * @typedef {{ name: string, description: string | null, prepTime: number | null, portions: number,
- *             daysAgo: number, ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
+ *             daysAgo: number, tags: string[], ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
  */
 
 /** @type {SampleRecipe[]} */
@@ -25,6 +25,7 @@ export const SAMPLE_RECIPES = [
         description: "Krémový vývar z vepřových kostí, chašu bůček a marinované vejce. Na víkend, kdy je čas.",
         prepTime: 240,
         portions: 4,
+        tags: ["Asie", "Polévka"],
         daysAgo: 2,
         ingredients: [
             { name: "vepřové kosti", amount: 1.5, unit: "kg" },
@@ -50,6 +51,7 @@ export const SAMPLE_RECIPES = [
         description: "Hotová za čtvrt hodiny. Miso nikdy nevař, jen rozmíchej.",
         prepTime: 15,
         portions: 2,
+        tags: ["Asie", "Polévka", "Rychlovka", "Vegetariánské"],
         daysAgo: 5,
         ingredients: [
             { name: "dashi", amount: 600, unit: "ml", note: "nebo voda s instantním dashi" },
@@ -69,6 +71,7 @@ export const SAMPLE_RECIPES = [
         description: "Nedělní klasika. Maso je nejlepší přes noc v kořenové zelenině.",
         prepTime: 180,
         portions: 6,
+        tags: ["Česká"],
         daysAgo: 12,
         ingredients: [
             { name: "hovězí zadní", amount: 1, unit: "kg" },
@@ -95,6 +98,7 @@ export const SAMPLE_RECIPES = [
         description: null,
         prepTime: 45,
         portions: 4,
+        tags: ["Česká", "Vegetariánské"],
         daysAgo: 20,
         ingredients: [
             { name: "brambory", amount: 1, unit: "kg", note: "moučné" },
@@ -116,6 +120,7 @@ export const SAMPLE_RECIPES = [
         description: "Jemné kari s kokosovým mlékem, které zvládne i dítě.",
         prepTime: 40,
         portions: 4,
+        tags: ["Asie"],
         daysAgo: 1,
         ingredients: [
             { name: "kuřecí stehna", amount: 600, unit: "g", note: "vykostěná" },
@@ -139,6 +144,7 @@ export const SAMPLE_RECIPES = [
         description: "Na sladko i na slano.",
         prepTime: 30,
         portions: 4,
+        tags: ["Rychlovka", "Vegetariánské"],
         daysAgo: 30,
         ingredients: [
             { name: "hladká mouka", amount: 200, unit: "g" },
@@ -158,6 +164,7 @@ export const SAMPLE_RECIPES = [
         description: "Bez smetany, jen žloutky, pecorino a guanciale.",
         prepTime: 25,
         portions: 2,
+        tags: ["Rychlovka"],
         daysAgo: 8,
         ingredients: [
             { name: "spaghetti", amount: 200, unit: "g" },
@@ -178,6 +185,7 @@ export const SAMPLE_RECIPES = [
         description: "Japonská zelná placka z Ósaky s majonézou a okonomi omáčkou.",
         prepTime: 35,
         portions: 2,
+        tags: ["Asie"],
         daysAgo: 15,
         ingredients: [
             { name: "bílé zelí", amount: 300, unit: "g" },
@@ -201,6 +209,7 @@ export const SAMPLE_RECIPES = [
         description: "Na přezrálé banány, co nikdo nechce.",
         prepTime: 70,
         portions: 10,
+        tags: ["Pečení", "Vegetariánské"],
         daysAgo: 45,
         ingredients: [
             { name: "přezrálé banány", amount: 3, unit: "ks" },
@@ -223,6 +232,7 @@ export const SAMPLE_RECIPES = [
         description: null,
         prepTime: null,
         portions: 4,
+        tags: ["Rychlovka", "Vegetariánské"],
         daysAgo: 60,
         ingredients: [
             { name: "cizrna", amount: 400, unit: "g", note: "z konzervy, okapaná" },
@@ -242,6 +252,7 @@ export const SAMPLE_RECIPES = [
         description: "Podzimní salát. Dlouhý název na zkoušku, jak se zalamují karty.",
         prepTime: 50,
         portions: 3,
+        tags: ["Vegetariánské"],
         daysAgo: 3,
         ingredients: [
             { name: "dýně hokkaido", amount: 1, unit: "ks" },
@@ -277,14 +288,26 @@ export function parseOptions(args) {
     return options;
 }
 
+// Same rule as tagKey in lib/recipes/tag-names.ts; this script cannot import TypeScript.
+function tagKey(name) {
+    return name
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{Mark}/gu, "");
+}
+
 /**
- * Deletes every recipe; ingredients and steps go with them (ON DELETE CASCADE). Devices stay.
+ * Deletes every recipe and tag; ingredients, steps and tag links go with the recipes (ON DELETE CASCADE).
+ * Devices stay.
  *
  * @param {import("better-sqlite3").Database} sqlite
  * @returns {number} how many recipes were deleted
  */
 export function clearRecipes(sqlite) {
-    return sqlite.prepare("DELETE FROM recipes").run().changes;
+    const deletedCount = sqlite.prepare("DELETE FROM recipes").run().changes;
+    sqlite.prepare("DELETE FROM tags").run();
+    return deletedCount;
 }
 
 /**
@@ -309,6 +332,10 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     );
     const insertStep = sqlite.prepare("INSERT INTO steps (recipe_id, step_order, content) VALUES (?, ?, ?)");
 
+    const insertTag = sqlite.prepare("INSERT INTO tags (name, key) VALUES (?, ?) ON CONFLICT (key) DO NOTHING");
+    const findTagId = sqlite.prepare("SELECT id FROM tags WHERE key = ?");
+    const linkTag = sqlite.prepare("INSERT INTO recipe_tags (recipe_id, tag_id) VALUES (?, ?)");
+
     const seed = sqlite.transaction(() => {
         const deletedCount = reset ? clearRecipes(sqlite) : 0;
 
@@ -331,6 +358,11 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
                 );
             }
             recipe.steps.forEach((content, index) => insertStep.run(recipeId, index, content));
+            for (const tagName of recipe.tags) {
+                const key = tagKey(tagName);
+                insertTag.run(tagName, key);
+                linkTag.run(recipeId, findTagId.get(key).id);
+            }
         }
 
         return { recipeCount: SAMPLE_RECIPES.length, deletedCount };

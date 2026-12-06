@@ -9,6 +9,7 @@ import { PageTransition } from "@/components/layout/page-transition";
 import { PageHeader } from "@/components/layout/page-header";
 import { notFound } from "next/navigation";
 import { requireDevice } from "@/lib/auth/session";
+import { listTagNames } from "@/lib/recipes/tags";
 
 export default async function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
     await requireDevice();
@@ -20,11 +21,12 @@ export default async function EditRecipePage({ params }: { params: Promise<{ id:
     const data = recipe && details ? { ...recipe, ...details } : null;
 
     if (!data) notFound();
+    const existingTags = await listTagNames();
 
     return (
         <PageTransition>
             <RecipeEditorLayout header={<PageHeader eyebrow="Upravit recept" title={data.name} />} tips={<FormTips />}>
-                <RecipeForm defaultRecipe={data} />
+                <RecipeForm defaultRecipe={data} existingTags={existingTags} />
             </RecipeEditorLayout>
         </PageTransition>
     );

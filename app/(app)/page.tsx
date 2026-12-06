@@ -6,13 +6,19 @@ import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import Link from "next/link";
 import { requireDevice } from "@/lib/auth/session";
 import { PageTransition } from "@/components/layout/page-transition";
+import { getTagsByRecipe, listTagNames } from "@/lib/recipes/tags";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
     // The proxy only checks that a cookie exists; a revoked device still has one.
     const device = await requireDevice();
-    const allRecipes = await db.select().from(recipes);
+    const [allRecipes, tagsByRecipe, tagNames] = await Promise.all([
+        db.select().from(recipes),
+        getTagsByRecipe(),
+        listTagNames(),
+    ]);
+    const recipesWithTags = allRecipes.map((recipe) => ({ ...recipe, tags: tagsByRecipe.get(recipe.id) ?? [] }));
 
     return (
         <PageTransition>
@@ -39,7 +45,7 @@ export default async function Home() {
                 <h1 className="font-serif text-[2.441rem] leading-[1.05] mt-5.5 mb-4.5 md:mt-9 lg:text-5xl">
                     Co dnes uvaříme?
                 </h1>
-                <RecipeList recipes={allRecipes} />
+                <RecipeList recipes={recipesWithTags} tags={tagNames} />
             </div>
         </PageTransition>
     );
