@@ -38,6 +38,9 @@ export function CountdownChip({
     const { remainingMs, status, start, pause, snapshot } = useCountdown(durationMs, savedSnapshot);
     const isFinished = status === "finished";
     const clock = formatClock(remainingMs);
+    // DM Sans ignores tabular-nums (its "1" is narrower), so the clock reserves the width of its longest value,
+    // one ch per character, or the pill would twitch every second.
+    const clockMinWidth = `${formatClock(durationMs).length}ch`;
 
     // `snapshot` is a new object on every tick, so the effect follows its value, not its identity.
     const reportSnapshot = useEffectEvent(() => onSnapshotChange(snapshot));
@@ -111,6 +114,7 @@ export function CountdownChip({
                             "block text-[1.05rem] leading-tight font-bold tabular-nums",
                             status === "paused" && "text-rice-dim",
                         )}
+                        style={{ minWidth: clockMinWidth }}
                     >
                         {isFinished ? "Hotovo" : clock}
                     </span>
