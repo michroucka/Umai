@@ -26,6 +26,7 @@ test("pair, create a recipe, open it, change portions and delete it", async ({ p
     await expect(page).toHaveURL("/");
 
     await page.goto("/recipes/new");
+    await page.getByRole("button", { name: "Ručně" }).click();
     await page.getByLabel("Název receptu").fill("Palačinky");
     await page.getByLabel("Počet porcí").fill("4");
     await addIngredient(page, 0, { name: "Mouka", amount: "500", unit: "g" });

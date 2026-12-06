@@ -25,7 +25,6 @@ import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
 import { RecipeWithDetails } from "@/lib/types";
 import { parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
-import { RecipeImportDialog } from "@/components/recipes/recipe-import-dialog";
 import { ImportedRecipe } from "@/lib/actions/import-recipe";
 
 export type RecipeFormValues = z.input<typeof recipeSchema>;
@@ -126,22 +125,53 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
     };
 }
 
-export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails | null }) {
-    const cancelHref = defaultRecipe ? `/recipes/${defaultRecipe.id}` : "/";
+const emptyFormValues: RecipeFormValues = {
+    name: "",
+    description: "",
+    portions: 2,
+    hours: 0,
+    minutes: 0,
+    ingredients: [{ name: "", unit: "", amount: undefined }],
+    steps: [{ content: "" }],
+};
 
+function CancelButton({
+    variant,
+    onCancel,
+    recipeId,
+}: {
+    variant: "outline" | "secondary";
+    onCancel?: () => void;
+    recipeId?: number;
+}) {
+    if (onCancel) {
+        return (
+            <Button variant={variant} type="button" onClick={onCancel}>
+                <IconX /> Zrušit
+            </Button>
+        );
+    }
+    return (
+        <Button variant={variant} type="button" asChild>
+            <Link href={`/recipes/${recipeId}`}>
+                <IconX /> Zrušit
+            </Link>
+        </Button>
+    );
+}
+
+type RecipeFormProps =
+    | { defaultRecipe: RecipeWithDetails; importedRecipe?: never; onCancel?: never }
+    | { defaultRecipe: null; importedRecipe: ImportedRecipe | null; onCancel: () => void };
+
+export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFormProps) {
     const form = useForm<z.input<typeof recipeSchema>, unknown, z.output<typeof recipeSchema>>({
         resolver: zodResolver(recipeSchema),
         defaultValues: defaultRecipe
             ? mapToFormValues(defaultRecipe)
-            : {
-                  name: "",
-                  description: "",
-                  portions: 2,
-                  hours: 0,
-                  minutes: 0,
-                  ingredients: [{ name: "", unit: "", amount: undefined }],
-                  steps: [{ content: "" }],
-              },
+            : importedRecipe
+              ? mapImportedToFormValues(importedRecipe)
+              : emptyFormValues,
     });
 
     async function onSubmit(data: z.output<typeof recipeSchema>) {
@@ -172,9 +202,6 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
                 <FieldLegend>Základní informace</FieldLegend>
                 <FieldDescription>Název, popis a čas přípravy receptu.</FieldDescription>
                 <FieldGroup>
-                    {!defaultRecipe && (
-                        <RecipeImportDialog onImport={(recipe) => form.reset(mapImportedToFormValues(recipe))} />
-                    )}
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />
                     <Controller
                         name="name"
@@ -280,11 +307,7 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
                         />
                     </div>
                     <Field orientation="horizontal" className="max-xl:hidden justify-between">
-                        <Button variant="outline" type="button" asChild>
-                            <Link href={cancelHref}>
-                                <IconX /> Zrušit
-                            </Link>
-                        </Button>
+                        <CancelButton variant="outline" onCancel={onCancel} recipeId={defaultRecipe?.id} />
                         <Button type="submit">
                             <IconDeviceFloppy /> Uložit
                         </Button>
@@ -315,11 +338,7 @@ export function RecipeForm({ defaultRecipe }: { defaultRecipe: RecipeWithDetails
             </FieldSet>
 
             <div className="fixed inset-x-0 bottom-8 z-50 xl:hidden flex justify-between px-6">
-                <Button variant="secondary" type="button" asChild>
-                    <Link href={cancelHref}>
-                        <IconX /> Zrušit
-                    </Link>
-                </Button>
+                <CancelButton variant="secondary" onCancel={onCancel} recipeId={defaultRecipe?.id} />
                 <Button type="submit">
                     <IconDeviceFloppy /> Uložit
                 </Button>
