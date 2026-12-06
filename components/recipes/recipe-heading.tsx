@@ -32,6 +32,7 @@ export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
                         <li key={name}>
                             <Link
                                 href={"/?tag=" + encodeURIComponent(name)}
+                                transitionTypes={["nav-back"]}
                                 className="inline-block bg-nori text-rice text-[.8rem] px-2.75 py-1.25 rounded-full"
                             >
                                 {name}
