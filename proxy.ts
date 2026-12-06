@@ -23,6 +23,6 @@ export function proxy(request: NextRequest): NextResponse {
 
 export const config = {
     matcher: [
-        "/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon\\.png|icon-192\\.png|icon-512\\.png|maskable-512\\.png|manifest\\.webmanifest|brand/).*)",
+        "/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon\\.png|icon-192\\.png|icon-512\\.png|maskable-512\\.png|manifest\\.webmanifest|sw\\.js|brand/).*)",
     ],
 };

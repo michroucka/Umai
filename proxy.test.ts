@@ -34,8 +34,9 @@ describe("proxy matcher", () => {
         "/icon-512.png",
         "/maskable-512.png",
         "/manifest.webmanifest",
+        "/sw.js",
         "/brand/umai-horizontal.svg",
-    ])("skips %s, which the pairing page and app install need before pairing", (url) => {
+    ])("skips %s, which the pairing page, app install and push service worker need before pairing", (url) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
     });
 });
