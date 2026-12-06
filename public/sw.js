@@ -65,9 +65,9 @@ async function showInAppWindow(targetUrl) {
     });
     const appWindow = windows.find((window) => "focus" in window);
     if (appWindow) {
-        const focusedWindow = await appWindow.focus();
-        if (focusedWindow.url === targetUrl) return;
         try {
+            const focusedWindow = await appWindow.focus();
+            if (focusedWindow.url === targetUrl) return;
             await focusedWindow.navigate(targetUrl);
             return;
         } catch {}
