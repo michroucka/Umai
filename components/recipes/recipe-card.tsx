@@ -1,11 +1,11 @@
-import { Recipe } from "@/lib/types";
+import { RecipeWithTags } from "@/lib/types";
 import { formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 import { CSSProperties } from "react";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 
-export function RecipeCard({ recipe, index }: { recipe: Recipe; index: number }) {
+export function RecipeCard({ recipe, index }: { recipe: RecipeWithTags; index: number }) {
     return (
         <Link
             href={`/recipes/${recipe.id}`}
