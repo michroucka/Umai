@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { WebPushError } from "web-push";
+import { generateVAPIDKeys, WebPushError } from "web-push";
 import { db } from "@/db";
 import { devices, pairingCodes, pushSubscriptions, timerPushes } from "@/db/schema";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
@@ -17,6 +17,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+    Reflect.deleteProperty(globalThis, Symbol.for("umai.pushSchedulerStarted"));
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.useRealTimers();
@@ -139,5 +140,34 @@ describe("startPushScheduler", () => {
         await vi.advanceTimersByTimeAsync(100);
 
         expect(setInterval).not.toHaveBeenCalled();
+    });
+
+    it("does not throw on malformed VAPID keys", async () => {
+        vi.stubEnv("VAPID_SUBJECT", "mailto:test@example.com");
+        vi.stubEnv("VAPID_PUBLIC_KEY", "too-short");
+        vi.stubEnv("VAPID_PRIVATE_KEY", "too-short");
+        vi.useFakeTimers();
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+        const setInterval = vi.spyOn(globalThis, "setInterval");
+
+        expect(() => startPushScheduler(10)).not.toThrow();
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(setInterval).not.toHaveBeenCalled();
+        expect(consoleError).toHaveBeenCalledTimes(1);
+    });
+
+    it("starts only once", () => {
+        const keys = generateVAPIDKeys();
+        vi.stubEnv("VAPID_SUBJECT", "mailto:test@example.com");
+        vi.stubEnv("VAPID_PUBLIC_KEY", keys.publicKey);
+        vi.stubEnv("VAPID_PRIVATE_KEY", keys.privateKey);
+        vi.useFakeTimers();
+        const setInterval = vi.spyOn(globalThis, "setInterval");
+
+        startPushScheduler(10);
+        startPushScheduler(10);
+
+        expect(setInterval).toHaveBeenCalledTimes(1);
     });
 });

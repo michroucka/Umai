@@ -13,8 +13,13 @@ export function startPushScheduler(intervalMs = 2000): void {
     const vapid = getVapidConfig();
     if (!vapid) return;
 
+    try {
+        setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+    } catch (error) {
+        console.error("Push scheduler not started, VAPID configuration is invalid:", (error as Error).message);
+        return;
+    }
     globalWithFlag[startedFlag] = true;
-    setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
 
     let tickRunning = false;
     const tick = async () => {
