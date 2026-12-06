@@ -12,6 +12,11 @@ export function isPushSupported() {
     return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 }
 
+/** With notifications on, the push announces a finished timer, so the app stays silent instead of ringing too. */
+export function areNotificationsEnabled() {
+    return isPushSupported() && Notification.permission === "granted";
+}
+
 export async function registerServiceWorker() {
     if (!isPushSupported()) return null;
     try {
