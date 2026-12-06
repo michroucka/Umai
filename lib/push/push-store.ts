@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lte, not, notInArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { pushSubscriptions, timerPushes } from "@/db/schema";
 
@@ -59,12 +59,12 @@ export async function replaceTimerPushes(deviceId: number, pushes: TimerPushInpu
     const incomingTimerIds = pushes.map((push) => push.timerId);
 
     db.transaction((tx) => {
-        const keepDueRows = and(
-            lte(timerPushes.sendAt, cutoff),
-            incomingTimerIds.length > 0 ? notInArray(timerPushes.timerId, incomingTimerIds) : undefined,
-        );
+        const notKeptDueRow =
+            incomingTimerIds.length > 0
+                ? or(gt(timerPushes.sendAt, cutoff), inArray(timerPushes.timerId, incomingTimerIds))
+                : gt(timerPushes.sendAt, cutoff);
         tx.delete(timerPushes)
-            .where(and(eq(timerPushes.deviceId, deviceId), not(keepDueRows)))
+            .where(and(eq(timerPushes.deviceId, deviceId), notKeptDueRow))
             .run();
 
         for (const push of pushes) {
