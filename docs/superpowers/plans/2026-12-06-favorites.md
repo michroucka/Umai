@@ -50,11 +50,11 @@
 - Produces (DB-free, `lib/recipes/last-cooked.ts`): `formatLastCooked(cookedAt: string, now: Date): string` – calendar days in the `Europe/Prague` time zone (via `Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague" })` date strings), so server and client agree.
 - `getRecipeDetails` also returns `lastCookedAt: string | null`; `RecipeWithDetails` gains `lastCookedAt: string | null`.
 
-- [ ] **Step 1: Failing tests.** `cooks.test.ts` (DB setup like `lib/actions/delete-recipe.test.ts`): recipes A, B, C; cooks A (day 1), B (day 2), A (day 3) -> `listRecentlyCookedRecipeIds()` is `[A, B]`; with 8 cooked recipes it returns 6; deleting A leaves `[B]` and no cook rows for A; `getLastCookedAt(A)` is the day-3 ISO string, for C `null`. `last-cooked.test.ts` with `now = new Date("2026-12-06T10:00:00Z")`: same day -> `"Naposledy vařeno dnes"`; `"2026-12-05T22:30:00Z"` (23:30 Prague, previous day) -> `"Naposledy vařeno včera"`; `"2026-12-05T23:30:00Z"` (00:30 Prague on Dec 6) -> `"dnes"`; 3 days back -> `"Naposledy vařeno před 3 dny"`; 40 days back -> `"před 40 dny"`. `get-recipe-details.test.ts`: `lastCookedAt` is `null` without cooks, the latest ISO string with two.
-- [ ] **Step 2:** `npm test -- lib/recipes/cooks lib/recipes/last-cooked lib/actions/get-recipe-details` fails.
-- [ ] **Step 3:** Schema changes, `npx drizzle-kit generate`, implement both modules and the details change. Fix any type errors from the new `favorite` / `lastCookedAt` fields in existing test fixtures.
-- [ ] **Step 4:** `npm test`, `npm run typecheck` pass.
-- [ ] **Step 5:** Commit "Add favorites column and cooks table".
+- [x] **Step 1: Failing tests.** `cooks.test.ts` (DB setup like `lib/actions/delete-recipe.test.ts`): recipes A, B, C; cooks A (day 1), B (day 2), A (day 3) -> `listRecentlyCookedRecipeIds()` is `[A, B]`; with 8 cooked recipes it returns 6; deleting A leaves `[B]` and no cook rows for A; `getLastCookedAt(A)` is the day-3 ISO string, for C `null`. `last-cooked.test.ts` with `now = new Date("2026-12-06T10:00:00Z")`: same day -> `"Naposledy vařeno dnes"`; `"2026-12-05T22:30:00Z"` (23:30 Prague, previous day) -> `"Naposledy vařeno včera"`; `"2026-12-05T23:30:00Z"` (00:30 Prague on Dec 6) -> `"dnes"`; 3 days back -> `"Naposledy vařeno před 3 dny"`; 40 days back -> `"před 40 dny"`. `get-recipe-details.test.ts`: `lastCookedAt` is `null` without cooks, the latest ISO string with two.
+- [x] **Step 2:** `npm test -- lib/recipes/cooks lib/recipes/last-cooked lib/actions/get-recipe-details` fails.
+- [x] **Step 3:** Schema changes, `npx drizzle-kit generate`, implement both modules and the details change. Fix any type errors from the new `favorite` / `lastCookedAt` fields in existing test fixtures.
+- [x] **Step 4:** `npm test`, `npm run typecheck` pass.
+- [x] **Step 5:** Commit "Add favorites column and cooks table".
 
 ### Task 2: Record a cook, show it on the detail
 
@@ -69,11 +69,11 @@
 - Consumes: `insertCook`, `formatLastCooked` (Task 1).
 - Produces: `recordCook(recipeId: number): Promise<void>` (`"use server"`) – `requireDevice()`, `insertCook`, `revalidatePath("/")` and `revalidatePath(`/recipes/${recipeId}`)`.
 
-- [ ] **Step 1: Failing tests.** `record-cook.test.ts`: inserts one cook row for the recipe and revalidates both paths; without a device cookie it throws (redirect) and inserts nothing. `cook-mode.test.tsx` (mock `@/lib/actions/record-cook`): stepping to "Dobrou chuť!" calls `recordCook(recipe.id)` once; going back to the last step and forward again keeps the call count at 1; a rejected `recordCook` still shows "Dobrou chuť!". `recipe-heading.test.tsx`: with `lastCookedAt` yesterday shows "Naposledy vařeno včera"; with `null` no "Naposledy vařeno" text.
-- [ ] **Step 2:** Run, see failures.
-- [ ] **Step 3:** Implement. In `CookMode` an effect on `isDone` guarded by a `useRef` flag calls `recordCook(recipe.id).catch(() => {})`. The heading line sits under the meta row in `text-rice-dim text-[.92rem]`; `now` is `new Date()` at render.
-- [ ] **Step 4:** `npm test`, typecheck, `npm run build`.
-- [ ] **Step 5:** Commit "Record finished cooks and show the last one".
+- [x] **Step 1: Failing tests.** `record-cook.test.ts`: inserts one cook row for the recipe and revalidates both paths; without a device cookie it throws (redirect) and inserts nothing. `cook-mode.test.tsx` (mock `@/lib/actions/record-cook`): stepping to "Dobrou chuť!" calls `recordCook(recipe.id)` once; going back to the last step and forward again keeps the call count at 1; a rejected `recordCook` still shows "Dobrou chuť!". `recipe-heading.test.tsx`: with `lastCookedAt` yesterday shows "Naposledy vařeno včera"; with `null` no "Naposledy vařeno" text.
+- [x] **Step 2:** Run, see failures.
+- [x] **Step 3:** Implement. In `CookMode` an effect on `isDone` guarded by a `useRef` flag calls `recordCook(recipe.id).catch(() => {})`. The heading line sits under the meta row in `text-rice-dim text-[.92rem]`; `now` is `new Date()` at render.
+- [x] **Step 4:** `npm test`, typecheck, `npm run build`.
+- [x] **Step 5:** Commit "Record finished cooks and show the last one".
 
 ### Task 3: Home page – favorites chip and recently cooked strip
 
@@ -93,11 +93,11 @@
   - `RecentlyCooked({ recipes }: { recipes: RecipeWithTags[] })`: `<section aria-label="Naposledy vařené">` with heading "Naposledy vařené" and a horizontally scrolling row of `RecipeCard`s, each `w-38 shrink-0` (scroll like the tag row on phones, `-mx-5 px-5`).
   - `RecipeCard` gains an optional `className` for the strip width.
 
-- [ ] **Step 1: Failing tests.** `filterRecipes`: `favoritesOnly` keeps only favorites; combined with a tag is AND; `favoritesOnly: false` keeps all. `recipe-list.test.tsx`: clicking "Oblíbené" calls `replaceState` with `?fav=1` and keeps an existing `tag`; `?fav=1` with no favorite recipe shows "Nic takového" and no "Vytvořit recept"; `?fav=1&tag=Asie` where no favorite has Asie shows "Nic takového"; "Vše" clears both; the strip lists recipes in `recentlyCookedIds` order, is absent when the list is empty, when a search is typed and when `?fav=1` or `?tag=` is set; an id not in `recipes` is skipped.
-- [ ] **Step 2:** Run, see failures.
-- [ ] **Step 3:** Implement. `writeSelectedTags` becomes a writer for both params (`tag` repeated, `fav=1` or absent). The home page loads `listRecentlyCookedRecipeIds()` in its `Promise.all`.
-- [ ] **Step 4:** `npm test`, typecheck, lint.
-- [ ] **Step 5:** Commit "Filter favorites and show recently cooked on the home page".
+- [x] **Step 1: Failing tests.** `filterRecipes`: `favoritesOnly` keeps only favorites; combined with a tag is AND; `favoritesOnly: false` keeps all. `recipe-list.test.tsx`: clicking "Oblíbené" calls `replaceState` with `?fav=1` and keeps an existing `tag`; `?fav=1` with no favorite recipe shows "Nic takového" and no "Vytvořit recept"; `?fav=1&tag=Asie` where no favorite has Asie shows "Nic takového"; "Vše" clears both; the strip lists recipes in `recentlyCookedIds` order, is absent when the list is empty, when a search is typed and when `?fav=1` or `?tag=` is set; an id not in `recipes` is skipped.
+- [x] **Step 2:** Run, see failures.
+- [x] **Step 3:** Implement. `writeSelectedTags` becomes a writer for both params (`tag` repeated, `fav=1` or absent). The home page loads `listRecentlyCookedRecipeIds()` in its `Promise.all`.
+- [x] **Step 4:** `npm test`, typecheck, lint.
+- [x] **Step 5:** Commit "Filter favorites and show recently cooked on the home page".
 
 ### Task 4 (user): Favorite toggle action and button
 
@@ -114,8 +114,8 @@ Claude writes the tests and skeletons, explains `useOptimistic`, `useTransition`
   - `toggleFavorite(recipeId: number, favorite: boolean): Promise<void>` (`"use server"`) – `requireDevice()`, sets `recipes.favorite`, `revalidatePath("/")` and `revalidatePath(`/recipes/${recipeId}`)`.
   - `FavoriteButton({ recipeId, favorite, className }: { recipeId: number; favorite: boolean; className?: string })` (`"use client"`) – `Button variant="glass" size="icon"`, `aria-pressed`, `aria-label` "Přidat do oblíbených" / "Odebrat z oblíbených", `IconHeart` / `IconHeartFilled`.
 
-- [ ] **Step 1 (Claude):** Tests. Action: sets `true` then `false`, revalidates both paths, without a device throws and changes nothing. Button (mock the action): shows the pressed state right after the click while the action promise is still pending; the label flips to "Odebrat z oblíbených"; when the action rejects, `aria-pressed` returns to `false` and nothing is thrown to the test; the action is called with `(recipeId, true)`.
-- [ ] **Step 2 (Claude):** Skeletons with the exact signatures and `throw new Error("Not implemented")`; tests fail. Commit "Add favorite toggle tests and skeleton".
+- [x] **Step 1 (Claude):** Tests. Action: sets `true` then `false`, revalidates both paths, without a device throws and changes nothing. Button (mock the action): shows the pressed state right after the click while the action promise is still pending; the label flips to "Odebrat z oblíbených"; when the action rejects, `aria-pressed` returns to `false` and nothing is thrown to the test; the action is called with `(recipeId, true)`.
+- [x] **Step 2 (Claude):** Skeletons with the exact signatures and `throw new Error("Not implemented")`; tests fail. Commit "Add favorite toggle tests and skeleton".
 - [ ] **Step 3 (user):** Implement both. Hint for the failure test: an error thrown inside `startTransition` reaches the error boundary, so catch it.
 - [ ] **Step 4:** `npm test`, typecheck; Claude reviews.
 - [ ] **Step 5:** Commit "Toggle favorites with an optimistic heart".
