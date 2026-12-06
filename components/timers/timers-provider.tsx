@@ -2,6 +2,8 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CountdownSnapshot } from "@/hooks/use-countdown";
+import { useTimerPushSync } from "@/hooks/use-timer-push-sync";
+import { closeTimerNotification, healPushSubscription, registerServiceWorker } from "@/lib/push/push-client";
 import { playAlarmChime } from "@/lib/timers/alarm-chime";
 import { readStoredTimers, sameSnapshot, type Timer, writeStoredTimers } from "@/lib/timers/timer-storage";
 
@@ -14,6 +16,7 @@ type TimersContextValue = {
     saveSnapshot: (id: number, snapshot: CountdownSnapshot) => void;
     cookModeOpen: boolean;
     setCookModeOpen: (open: boolean) => void;
+    pushPublicKey: string | null;
 };
 
 const TimersContext = createContext<TimersContextValue | null>(null);
@@ -39,7 +42,13 @@ function loadTimers() {
 
 // Timers live here, above the pages, so they keep running when cook mode closes or the page changes. Each chip
 // owns its countdown and reports its snapshot back; the list is saved to localStorage so a killed app resumes it.
-export function TimersProvider({ children }: { children: ReactNode }) {
+export function TimersProvider({
+    children,
+    pushPublicKey = null,
+}: {
+    children: ReactNode;
+    pushPublicKey?: string | null;
+}) {
     const [timers, setTimers] = useState<Timer[]>(loadTimers);
     const [cookModeOpen, setCookModeOpen] = useState(false);
     // The server renders no timers, so the restored ones may only show after hydration.
@@ -69,6 +78,13 @@ export function TimersProvider({ children }: { children: ReactNode }) {
         };
     }, []);
 
+    useEffect(() => {
+        if (pushPublicKey === null) return;
+        void registerServiceWorker().then(() => healPushSubscription(pushPublicKey));
+    }, [pushPublicKey]);
+
+    useTimerPushSync(timers, pushPublicKey !== null);
+
     function addTimer(timer: NewTimer) {
         setTimers((current) => {
             const id = Math.max(0, ...current.map((existing) => existing.id)) + 1;
@@ -80,6 +96,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
     function removeTimer(id: number) {
         stopAlarmById.current.get(id)?.();
         stopAlarmById.current.delete(id);
+        if (pushPublicKey !== null) void closeTimerNotification(id);
         setTimers((current) => current.filter((timer) => timer.id !== id));
     }
 
@@ -98,6 +115,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
         saveSnapshot,
         cookModeOpen,
         setCookModeOpen,
+        pushPublicKey,
     };
 
     return <TimersContext.Provider value={value}>{children}</TimersContext.Provider>;
