@@ -26,7 +26,7 @@
 
 1. A timer paused or dismissed before its end must not send a push later, but a timer that finishes on its own must still send one, even when the page JS is alive and syncs the change. The sync sends only running timers and replaces the device's set, except rows already due, which stay for the scheduler (Task 1 test `keeps pushes that are already due`, Task 5 test `syncs again when a timer is paused`).
 2. A browser subscription the server no longer knows (device re-paired, 410 cleanup, restored DB) or one iOS dropped silently must heal on the next app open, because the button is hidden while the browser has a subscription (Task 5 test `re-saves an existing subscription on mount`).
-3. A timer ending while the app is visible still shows the system notification next to the in-app chime. Closing it was dropped after the phone test: on iOS the service worker did not detect the open app as focused.
+3. A timer ending while the app is visible still shows the system notification. Closing it was dropped after the phone test: on iOS the service worker did not detect the open app as focused. With notifications on, the app skips its own chime, so the user gets either the notification or the chime, not both.
 4. A server restart between start and end must still send the push: pending pushes live in the DB and the first tick after start sends overdue ones (Task 3 test `sends pushes that became due while the server was down`).
 5. A dead subscription (404/410 from the push service) must be deleted, other errors must not stop the loop or other sends (Task 3 tests).
 6. A revoked device stops getting pushes: subscriptions and pending pushes cascade on device delete (Task 1 test).

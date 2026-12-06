@@ -3,7 +3,12 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CountdownSnapshot } from "@/hooks/use-countdown";
 import { useTimerPushSync } from "@/hooks/use-timer-push-sync";
-import { closeTimerNotification, healPushSubscription, registerServiceWorker } from "@/lib/push/push-client";
+import {
+    areNotificationsEnabled,
+    closeTimerNotification,
+    healPushSubscription,
+    registerServiceWorker,
+} from "@/lib/push/push-client";
 import { playAlarmChime } from "@/lib/timers/alarm-chime";
 import { readStoredTimers, sameSnapshot, type Timer, writeStoredTimers } from "@/lib/timers/timer-storage";
 
@@ -63,12 +68,13 @@ export function TimersProvider({
 
     useEffect(() => {
         writeStoredTimers(window.localStorage, timers);
+        const notificationRings = pushPublicKey !== null && areNotificationsEnabled();
         for (const timer of timers) {
             if (timer.snapshot.status === "finished" && !stopAlarmById.current.has(timer.id)) {
-                stopAlarmById.current.set(timer.id, playAlarmChime());
+                stopAlarmById.current.set(timer.id, notificationRings ? () => {} : playAlarmChime());
             }
         }
-    }, [timers]);
+    }, [timers, pushPublicKey]);
 
     useEffect(() => {
         const alarms = stopAlarmById.current;
