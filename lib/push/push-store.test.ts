@@ -55,6 +55,16 @@ describe("push subscriptions", () => {
         expect(await listSubscriptions(tablet.id)).toHaveLength(1);
     });
 
+    it("keeps at most 5 subscriptions per device", async () => {
+        const phone = await pairNewDevice("Telefon");
+        for (let index = 1; index <= 7; index++) {
+            await saveSubscription(phone.id, keysFor(`https://push.example/${index}`));
+        }
+
+        const endpoints = (await listSubscriptions(phone.id)).map((subscription) => subscription.endpoint);
+        expect(endpoints.sort()).toEqual([3, 4, 5, 6, 7].map((index) => `https://push.example/${index}`));
+    });
+
     it("deleteSubscription leaves other devices' subscriptions alone", async () => {
         const phone = await pairNewDevice("Telefon");
         const tablet = await pairNewDevice("Tablet");
@@ -97,6 +107,19 @@ describe("timer pushes", () => {
 
         const taken = await takeDueTimerPushes(now);
         expect(taken.map((push) => push.timerId)).toEqual([1]);
+    });
+
+    it("an incoming push replaces a due row with the same timer id", async () => {
+        const phone = await pairNewDevice("Telefon");
+        const cutoff = new Date(now.getTime() + 5000);
+        await replaceTimerPushes(phone.id, [pushFor(1, new Date(now.getTime() + 1000))], cutoff);
+
+        const restartedAt = new Date(now.getTime() + 600_000);
+        await replaceTimerPushes(phone.id, [pushFor(1, restartedAt)], cutoff);
+
+        expect(await takeDueTimerPushes(new Date(now.getTime() + 2000))).toEqual([]);
+        const taken = await takeDueTimerPushes(new Date(now.getTime() + 601_000));
+        expect(taken).toEqual([{ ...pushFor(1, restartedAt), deviceId: phone.id }]);
     });
 
     it("takes only due pushes and deletes them", async () => {
