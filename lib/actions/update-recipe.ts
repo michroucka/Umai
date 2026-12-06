@@ -8,6 +8,8 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { parsePrepTime } from "@/lib/utils";
 import { requireDevice } from "@/lib/auth/session";
+import { parseTagsField } from "@/lib/recipes/tag-names";
+import { deleteUnusedTags, setRecipeTags } from "@/lib/recipes/tags";
 
 export async function updateRecipe(recipeId: number, data: FormData) {
     await requireDevice();
@@ -17,6 +19,7 @@ export async function updateRecipe(recipeId: number, data: FormData) {
     const stp = (JSON.parse(data.get("steps") as string) as RecipeFormValues["steps"]).filter(
         (s) => s.content.trim() !== "",
     );
+    const tagNames = parseTagsField(data.get("tags"));
     const prepTime = parsePrepTime(Number(data.get("hours")), Number(data.get("minutes")));
     const imgPath = await saveImage(data.get("image"));
 
@@ -56,6 +59,9 @@ export async function updateRecipe(recipeId: number, data: FormData) {
                 })),
             )
             .run();
+
+        setRecipeTags(tx, recipeId, tagNames);
+        deleteUnusedTags(tx);
     });
 
     redirect(`/recipes/${recipeId}`);

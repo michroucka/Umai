@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { devices, ingredients, pairingCodes, recipes, steps } from "@/db/schema";
+import { devices, ingredients, pairingCodes, recipes, steps, tags } from "@/db/schema";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
+import { setRecipeTags } from "@/lib/recipes/tags";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -24,6 +25,7 @@ async function insertRecipe(name: string) {
 
 beforeEach(async () => {
     await db.delete(recipes);
+    await db.delete(tags);
     await db.delete(devices);
     await db.delete(pairingCodes);
 
@@ -47,6 +49,17 @@ describe("deleteRecipe", () => {
         expect(await db.query.ingredients.findMany()).toEqual([]);
         expect(await db.query.steps.findMany()).toEqual([]);
         expect(revalidatePath).toHaveBeenCalledWith("/");
+    });
+
+    it("removes a tag only the deleted recipe used and keeps a shared one", async () => {
+        const deleted = await insertRecipe("Vajíčka natvrdo");
+        const kept = await insertRecipe("Míchaná vejce");
+        setRecipeTags(db, deleted.id, ["X", "Snídaně"]);
+        setRecipeTags(db, kept.id, ["Snídaně"]);
+
+        await deleteRecipe(deleted.id);
+
+        expect((await db.select().from(tags)).map((tag) => tag.name)).toEqual(["Snídaně"]);
     });
 
     it("leaves other recipes untouched", async () => {

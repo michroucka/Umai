@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cookies } from "next/headers";
 import { db } from "@/db";
-import { devices, ingredients, pairingCodes, recipes, steps } from "@/db/schema";
+import { devices, ingredients, pairingCodes, recipes, steps, tags } from "@/db/schema";
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
+import { setRecipeTags } from "@/lib/recipes/tags";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -15,6 +16,7 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(async () => {
     await db.delete(recipes);
+    await db.delete(tags);
     await db.delete(devices);
     await db.delete(pairingCodes);
 
@@ -54,7 +56,16 @@ describe("getRecipeDetails", () => {
         ]);
     });
 
+    it("returns the recipe's tags sorted by name", async () => {
+        const [recipe] = await db.insert(recipes).values({ name: "Guláš", portions: 4 }).returning();
+        const [other] = await db.insert(recipes).values({ name: "Knedlíky", portions: 4 }).returning();
+        setRecipeTags(db, recipe.id, ["Maso", "Česká", "Víkend"]);
+        setRecipeTags(db, other.id, ["Příloha"]);
+
+        expect((await getRecipeDetails(recipe.id)).tags).toEqual(["Česká", "Maso", "Víkend"]);
+    });
+
     it("returns empty lists for a recipe that does not exist", async () => {
-        expect(await getRecipeDetails(999)).toEqual({ ingredients: [], steps: [] });
+        expect(await getRecipeDetails(999)).toEqual({ ingredients: [], steps: [], tags: [] });
     });
 });

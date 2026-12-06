@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { devices, pairingCodes, recipes } from "@/db/schema";
+import { devices, pairingCodes, recipes, tags } from "@/db/schema";
 import { createRecipe } from "@/lib/actions/create-recipe";
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
@@ -28,6 +28,7 @@ function recipeFormData(fields: {
     image?: string;
     ingredients: IngredientRow[];
     steps: StepRow[];
+    tags?: string[];
 }) {
     const formData = new FormData();
     formData.append("name", fields.name);
@@ -38,6 +39,7 @@ function recipeFormData(fields: {
     if (fields.image) formData.append("image", fields.image);
     formData.append("ingredients", JSON.stringify([...fields.ingredients, { name: "", unit: "" }]));
     formData.append("steps", JSON.stringify(fields.steps));
+    if (fields.tags) formData.append("tags", JSON.stringify(fields.tags));
     return formData;
 }
 
@@ -53,6 +55,7 @@ async function onlySavedRecipe() {
 
 beforeEach(async () => {
     await db.delete(recipes);
+    await db.delete(tags);
     await db.delete(devices);
     await db.delete(pairingCodes);
 
@@ -103,6 +106,31 @@ describe("createRecipe", () => {
             { stepOrder: 2, content: "Přidej vejce." },
         ]);
         expect(redirect).toHaveBeenCalledWith("/");
+    });
+
+    it("saves tags without duplicates, capitalized and trimmed", async () => {
+        await submitNewRecipe(
+            recipeFormData({
+                name: "Hrachovka",
+                ingredients: [{ name: "Hrách", amount: 200, unit: "g" }],
+                steps: [{ content: "Uvař." }],
+                tags: ["polévka", "Polévka", " Rychlovka "],
+            }),
+        );
+
+        expect((await onlySavedRecipe()).tags).toEqual(["Polévka", "Rychlovka"]);
+    });
+
+    it("saves a recipe without a tags field as untagged", async () => {
+        await submitNewRecipe(
+            recipeFormData({
+                name: "Toast",
+                ingredients: [{ name: "Chleba", unit: "ks" }],
+                steps: [{ content: "Opeč." }],
+            }),
+        );
+
+        expect((await onlySavedRecipe()).tags).toEqual([]);
     });
 
     it("skips blank ingredient rows and blank steps", async () => {

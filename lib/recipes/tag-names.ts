@@ -21,3 +21,12 @@ export function normalizeTagNames(names: unknown): string[] {
     }
     return [...tagNamesByKey.values()].slice(0, MAX_TAGS_PER_RECIPE);
 }
+
+export function parseTagsField(value: FormDataEntryValue | null): string[] {
+    if (typeof value !== "string") return [];
+    try {
+        return normalizeTagNames(JSON.parse(value));
+    } catch {
+        return [];
+    }
+}
