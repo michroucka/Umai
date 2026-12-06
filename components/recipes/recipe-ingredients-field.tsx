@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Control, Controller, FieldErrors, useFieldArray, UseFormGetValues, UseFormTrigger } from "react-hook-form";
 import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { Input } from "@/components/ui/input";
@@ -34,7 +35,7 @@ export function RecipeIngredientsField({
     isSubmitted: boolean;
 }) {
     const { fields, append, remove, move } = useFieldArray({ control, name: "ingredients" });
-    // TODO(user): one base id for the whole list (useId), see recipe-form-labels.test.tsx
+    const baseId = useId();
 
     return (
         <FieldGroup className="gap-3">
@@ -57,8 +58,7 @@ export function RecipeIngredientsField({
                             <Field className="gap-0">
                                 <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
                                     <FieldLabel
-                                        // TODO(user): point to the name input's id
-                                        htmlFor={`ingredients.${index}.name`}
+                                        htmlFor={`${baseId}-ingredient-name-${item.id}`}
                                         className={ingredientLabelClass}
                                     >
                                         {isLast ? "Nová ingredience" : "Název"}
@@ -107,7 +107,7 @@ export function RecipeIngredientsField({
                                     render={({ field, fieldState }) => (
                                         <>
                                             <Input
-                                                // TODO(user): id unique per row, stable when rows move
+                                                id={`${baseId}-ingredient-name-${item.id}`}
                                                 {...field}
                                                 className={ingredientInputClass}
                                                 aria-invalid={isSubmitted && !isLast && fieldState.invalid}
@@ -144,8 +144,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0">
                                 <FieldLabel
-                                    // TODO(user): point to the amount input's id
-                                    htmlFor={`ingredients.${index}.amount`}
+                                    htmlFor={`${baseId}-ingredient-amount-${item.id}`}
                                     className={`${ingredientLabelClass} mb-2 md:min-h-8`}
                                 >
                                     Množství
@@ -156,7 +155,7 @@ export function RecipeIngredientsField({
                                         control={control}
                                         render={({ field, fieldState }) => (
                                             <InputGroupInput
-                                                // TODO(user): id for the amount label
+                                                id={`${baseId}-ingredient-amount-${item.id}`}
                                                 type="text"
                                                 inputMode="decimal"
                                                 name={field.name}
@@ -212,8 +211,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0 md:col-span-2">
                                 <FieldLabel
-                                    // TODO(user): point to the note input's id
-                                    htmlFor={`ingredients.${index}.note`}
+                                    htmlFor={`${baseId}-ingredient-note-${item.id}`}
                                     className={`${ingredientLabelClass} mb-2`}
                                 >
                                     Poznámka
@@ -222,8 +220,11 @@ export function RecipeIngredientsField({
                                     name={`ingredients.${index}.note`}
                                     control={control}
                                     render={({ field }) => (
-                                        // TODO(user): id for the note label
-                                        <Input {...field} className={ingredientInputClass} />
+                                        <Input
+                                            id={`${baseId}-ingredient-note-${item.id}`}
+                                            {...field}
+                                            className={ingredientInputClass}
+                                        />
                                     )}
                                 />
                             </Field>

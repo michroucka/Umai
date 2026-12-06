@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { Control, Controller, FieldErrors, useFieldArray, UseFormTrigger } from "react-hook-form";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -19,7 +20,7 @@ export function RecipeStepsField({
     trigger: UseFormTrigger<RecipeFormValues>;
 }) {
     const { fields, append, remove } = useFieldArray({ control, name: "steps" });
-    // TODO(user): one base id for the whole list (useId), see recipe-form-labels.test.tsx
+    const baseId = useId();
 
     return (
         <FieldGroup className="gap-4">
@@ -38,8 +39,7 @@ export function RecipeStepsField({
                         >
                             <FieldLabel
                                 className="pt-2 font-serif text-[1.5625rem] font-normal leading-[1.1] text-yuzu"
-                                // TODO(user): point to the step textarea's id
-                                htmlFor={`steps.${index}.content`}
+                                htmlFor={`${baseId}-step-${item.id}`}
                             >
                                 {index + 1}
                             </FieldLabel>
@@ -49,7 +49,7 @@ export function RecipeStepsField({
                                 render={({ field, fieldState }) => (
                                     <div className="min-w-0">
                                         <Textarea
-                                            // TODO(user): id unique per row, stable when rows move
+                                            id={`${baseId}-step-${item.id}`}
                                             {...field}
                                             aria-invalid={fieldState.invalid}
                                             className={stepTextareaClass}

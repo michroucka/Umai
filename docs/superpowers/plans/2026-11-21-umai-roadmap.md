@@ -139,7 +139,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
   - [x] Edit page in the new look with the same form
   - [x] Tips column from `xl` (sticky, right of the import and of the form; at `lg` the form column would be under 300px)
-  - [ ] **(user)** Link ingredient and step labels to their inputs with `useId` (the `htmlFor` bug below)
+  - [x] **(user)** Link ingredient and step labels to their inputs with `useId` (the `htmlFor` bug below)
   - [ ] Tests and the E2E smoke test still pass (the smoke test now clicks "Ručně")
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
 
@@ -152,7 +152,7 @@ Found by the tests in section 5, left for the redesign:
 - [x] The portions field accepts decimals ("2.5"); decide whether only whole portions are allowed
 - [x] The delete recipe button is icon-only and has no accessible name (`components/recipes/recipe.tsx`)
 - [x] iOS/iPadOS 26+ blurs the top ~40pt of the installed web app ("scroll edge effect"), over whatever sits under the status bar. Fixed in pedicure-web PR #43 (commits `1299366`, `4c3385c`, `7830445`): WebKit skips the blur when an opaque, full-width sticky element touches the top edge, so the layout gets a `sticky top-0` strip in the background colour with `pt-[env(safe-area-inset-top)]`, the document scrolls (not an inner `main`), and sticky headers sit below the strip. pedicure-web also switched `viewportFit` to `"auto"`; Umai uses `"cover"` in `app/layout.tsx`, so check both on a device. Own branch from `main` after cook mode
-- [ ] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
+- [x] Ingredient and step labels are not linked to their inputs: `FieldLabel htmlFor` points to `ingredients.0.name` etc., but the inputs have no `id` (name, amount, note, minutes, step text; `components/recipes/recipe-ingredients-field.tsx`)
 - [x] The recipe card on the home page is not a link, so a recipe cannot be opened in a new tab (check keyboard access too)
 
 Features to add:
