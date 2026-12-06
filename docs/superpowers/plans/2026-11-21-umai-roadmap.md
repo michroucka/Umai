@@ -176,4 +176,4 @@ Features to add:
 
 ## 8. E2E tests
 
-- [ ] Playwright in CI (pairing flow, recipe CRUD, import)
+- [x] Playwright in CI (pairing flow, recipe CRUD, import); the import uses a fake Anthropic API. Found: pages only checked the cookie exists, so a revoked device could still read recipes; the recipe pages now call `requireDevice()`
