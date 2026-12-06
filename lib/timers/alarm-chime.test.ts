@@ -142,6 +142,51 @@ describe("playAlarmChime", () => {
         for (const oscillator of secondChime) expect(oscillator.stop).toHaveBeenCalledOnce();
     });
 
+    it("suspends the context once the chime has rung out, so iOS stops showing it as playing", () => {
+        vi.useFakeTimers();
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+        playAlarmChime();
+
+        vi.advanceTimersByTime(4000);
+        expect(contexts[0].suspend).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(2000);
+        expect(contexts[0].suspend).toHaveBeenCalledOnce();
+    });
+
+    it("suspends the context only after the last of several chimes is stopped", () => {
+        vi.useFakeTimers();
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+        const stopFirstChime = playAlarmChime();
+        const stopSecondChime = playAlarmChime();
+
+        stopFirstChime();
+        vi.advanceTimersByTime(500);
+        expect(contexts[0].suspend).not.toHaveBeenCalled();
+        stopSecondChime();
+        vi.advanceTimersByTime(500);
+        expect(contexts[0].suspend).toHaveBeenCalledOnce();
+
+        vi.advanceTimersByTime(10_000);
+        expect(contexts[0].suspend).toHaveBeenCalledOnce();
+    });
+
+    it("resumes a context suspended after an earlier chime", () => {
+        vi.useFakeTimers();
+        const contexts = stubAudioContext();
+        unlockAlarmChime();
+        contexts[0].state = "running";
+        playAlarmChime();
+        vi.advanceTimersByTime(10_000);
+
+        playAlarmChime();
+
+        expect(contexts[0].resume).toHaveBeenCalledTimes(2);
+    });
+
     it("does nothing and does not throw without Web Audio", () => {
         vi.stubGlobal("AudioContext", undefined);
 
