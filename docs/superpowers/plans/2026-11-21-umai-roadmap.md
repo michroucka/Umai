@@ -138,7 +138,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Photo field in the new look
   - [x] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
   - [x] Edit page in the new look with the same form
-  - [ ] Tips column from `lg` (sticky, right of the import and of the form)
+  - [x] Tips column from `xl` (sticky, right of the import and of the form; at `lg` the form column would be under 300px)
   - [ ] **(user)** Link ingredient and step labels to their inputs with `useId` (the `htmlFor` bug below)
   - [ ] Tests and the E2E smoke test still pass (the smoke test now clicks "Ručně")
 - [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item

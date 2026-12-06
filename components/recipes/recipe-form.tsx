@@ -232,7 +232,7 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel }: RecipeFo
     }
 
     return (
-        <form className="max-w-[760px] mx-auto" onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
             <FormSection title="Základ">
                 <div className="flex flex-col gap-5">
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />

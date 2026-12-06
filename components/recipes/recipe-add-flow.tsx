@@ -4,7 +4,9 @@ import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { IconFileText, IconLink, IconPencil, type Icon } from "@tabler/icons-react";
 import { PageHeader } from "@/components/layout/page-header";
+import { RecipeEditorLayout } from "@/components/recipes/recipe-editor-layout";
 import { RecipeForm } from "@/components/recipes/recipe-form";
+import { FormTips, ImportTips } from "@/components/recipes/recipe-form-tips";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -43,15 +45,14 @@ export function RecipeAddFlow() {
 
     if (isFormView) {
         return (
-            <div className="max-w-[760px] mx-auto">
-                <PageHeader eyebrow="Přidat" title="Nový recept" />
+            <RecipeEditorLayout header={<PageHeader eyebrow="Přidat" title="Nový recept" />} tips={<FormTips />}>
                 <RecipeForm
                     key={formKey}
                     defaultRecipe={null}
                     importedRecipe={importedRecipe}
                     onCancel={backToImport}
                 />
-            </div>
+            </RecipeEditorLayout>
         );
     }
 
@@ -96,23 +97,26 @@ function RecipeImportView({
     }
 
     return (
-        <div className="max-w-[760px] mx-auto">
-            <PageHeader
-                eyebrow="Nový recept"
-                title="Přidat"
-                action={
-                    <Button
-                        variant="slate"
-                        type="button"
-                        className="h-10 px-4 text-[.88rem] [&_svg:not([class*='size-'])]:size-4.5"
-                        onClick={onManual}
-                        disabled={isPending}
-                    >
-                        <IconPencil /> Ručně
-                    </Button>
-                }
-            />
-
+        <RecipeEditorLayout
+            header={
+                <PageHeader
+                    eyebrow="Nový recept"
+                    title="Přidat"
+                    action={
+                        <Button
+                            variant="slate"
+                            type="button"
+                            className="h-10 px-4 text-[.88rem] [&_svg:not([class*='size-'])]:size-4.5"
+                            onClick={onManual}
+                            disabled={isPending}
+                        >
+                            <IconPencil /> Ručně
+                        </Button>
+                    }
+                />
+            }
+            tips={<ImportTips source={source} />}
+        >
             <form onSubmit={handleImport}>
                 <SourceSwitch
                     value={source}
@@ -171,7 +175,7 @@ function RecipeImportView({
                 </Button>
                 {error && <FieldError className="mt-3">{error}</FieldError>}
             </form>
-        </div>
+        </RecipeEditorLayout>
     );
 }
 

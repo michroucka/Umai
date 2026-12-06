@@ -1,4 +1,6 @@
 import { RecipeForm } from "@/components/recipes/recipe-form";
+import { RecipeEditorLayout } from "@/components/recipes/recipe-editor-layout";
+import { FormTips } from "@/components/recipes/recipe-form-tips";
 import { db } from "@/db";
 import { recipes } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -19,10 +21,9 @@ export default async function EditRecipePage({ params }: { params: Promise<{ id:
 
     return (
         <PageTransition>
-            <div className="max-w-[760px] mx-auto">
-                <PageHeader eyebrow="Upravit recept" title={data.name} />
+            <RecipeEditorLayout header={<PageHeader eyebrow="Upravit recept" title={data.name} />} tips={<FormTips />}>
                 <RecipeForm defaultRecipe={data} />
-            </div>
+            </RecipeEditorLayout>
         </PageTransition>
     );
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecipeAddFlow } from "@/components/recipes/recipe-add-flow";
 import { importRecipe, type ImportedRecipe, type ImportResult } from "@/lib/actions/import-recipe";
@@ -191,5 +191,26 @@ describe("RecipeAddFlow", () => {
 
         expect(window.location.search).toBe("");
         expect(screen.getByLabelText("Odkaz na recept")).toBeTruthy();
+    });
+
+    it("switches the import tips with the Odkaz/Text tab", async () => {
+        const user = renderFlow();
+        const tips = () => within(screen.getByRole("complementary", { name: "Tipy" }));
+
+        expect(tips().getByRole("heading", { name: "Které odkazy fungují" })).toBeTruthy();
+
+        await user.click(screen.getByRole("button", { name: "Text" }));
+
+        expect(tips().getByRole("heading", { name: "Jakýkoli text" })).toBeTruthy();
+        expect(tips().queryByRole("heading", { name: "Které odkazy fungují" })).toBeNull();
+    });
+
+    it("shows the form tips in the form view", async () => {
+        const user = renderFlow();
+
+        await user.click(screen.getByRole("button", { name: "Ručně" }));
+
+        const tips = within(screen.getByRole("complementary", { name: "Tipy" }));
+        expect(tips.getByRole("heading", { name: "Množství, která se přepočítají" })).toBeTruthy();
     });
 });
