@@ -23,6 +23,13 @@ test("tag a recipe, filter the home page by the tag and lose the chip with the r
     await page.getByText("Štítkovaný recept").click();
     await expect(page.getByRole("list", { name: "Štítky" })).toContainText("Testovací");
 
+    await page.getByRole("link", { name: "Zpět" }).click();
+    await expect(page).toHaveURL(/\/\?tag=Testovac/);
+    await expect(filter.getByRole("button", { name: "Testovací" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.getByText("Štítkovaný recept").click();
+    await expect(page.getByRole("list", { name: "Štítky" })).toContainText("Testovací");
+
     await deleteOpenRecipe(page);
     await expect(page.getByRole("group", { name: "Filtr štítků" })).toBeHidden();
 });

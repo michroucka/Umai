@@ -1,7 +1,7 @@
 "use client";
 
 import { IconPlus, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { TagFilter } from "@/components/recipes/tag-filter";
@@ -10,10 +10,16 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { filterRecipes } from "@/lib/recipes/filter-recipes";
 import { tagKey } from "@/lib/recipes/tag-names";
+import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
 
 export function RecipeList({ recipes, tags }: { recipes: RecipeWithTags[]; tags: string[] }) {
     const [nameFilter, setNameFilter] = useState<string>("");
     const searchParams = useSearchParams();
+    const search = searchParams.toString();
+
+    useEffect(() => {
+        rememberHomeListSearch(search ? `?${search}` : "");
+    }, [search]);
 
     const selectedTags = knownTags(searchParams.getAll("tag"), tags);
     const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags });
