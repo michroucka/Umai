@@ -135,7 +135,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Form layout: one readable column (`max-w-[760px]`) on every width instead of the `xl` three-column grid; sections Základ (photo, name, description, time, portions), Ingredience, Postup in the new look
   - [x] Ingredient rows in the new look; reorder and delete buttons get accessible names
   - [x] Steps in the new look (serif yuzu numbers); add and delete buttons get accessible names
-  - [ ] Photo field in the new look
+  - [x] Photo field in the new look
   - [x] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
   - [x] Edit page in the new look with the same form
   - [ ] Tips column from `lg` (sticky, right of the import and of the form)
