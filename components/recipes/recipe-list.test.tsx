@@ -139,6 +139,17 @@ describe("RecipeList favorites filter", () => {
         expect(favoriteChip().getAttribute("aria-pressed")).toBe("false");
     });
 
+    it("keeps the chip row with fav=1 when there are no tags and no favorites", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, "", "/?fav=1");
+        const replaceState = vi.spyOn(window.history, "replaceState");
+        render(<RecipeList recipes={recipes} tags={[]} recentlyCookedIds={[]} />);
+
+        await user.click(chip("Vše"));
+
+        expect(replaceState).toHaveBeenLastCalledWith(null, "", "/");
+    });
+
     it("shows the chip row for a favorite even without tags", () => {
         render(<RecipeList recipes={favoriteRecipes} tags={[]} recentlyCookedIds={[]} />);
         expect(favoriteChip()).toBeTruthy();

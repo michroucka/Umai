@@ -50,7 +50,7 @@ export function RecipeList({
                     onChange={(e) => setNameFilter(e.target.value)}
                 />
             </label>
-            {(tags.length > 0 || hasFavorites) && (
+            {(tags.length > 0 || hasFavorites || favoritesOnly) && (
                 <TagFilter
                     tags={tags}
                     selected={selectedTags}
