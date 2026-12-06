@@ -33,11 +33,13 @@
 ### Task 1: Schema, migration, tag helpers
 
 **Files:**
+
 - Modify: `db/schema.ts`
 - Create: `drizzle/0005_*.sql` (generated), `lib/recipes/tags.ts`, `lib/recipes/tag-names.ts`
 - Test: `lib/recipes/tags.test.ts`, `lib/recipes/tag-names.test.ts`
 
 **Interfaces:**
+
 - Produces (DB-free, `lib/recipes/tag-names.ts`, safe for client components):
   - `MAX_TAG_LENGTH = 30`, `MAX_TAGS_PER_RECIPE = 10`
   - `tagKey(name: string): string` – `removeDiacritics(name.trim().toLowerCase())`
@@ -58,10 +60,12 @@
 ### Task 2: Save and read tags in the recipe actions
 
 **Files:**
+
 - Modify: `lib/actions/create-recipe.ts`, `lib/actions/update-recipe.ts`, `lib/actions/delete-recipe.ts`, `lib/actions/get-recipe-details.ts`, `lib/types.ts`
 - Test: `lib/actions/create-recipe.test.ts`, `update-recipe.test.ts`, `delete-recipe.test.ts`, `get-recipe-details.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 helpers.
 - Produces: the form sends `formData.append("tags", JSON.stringify(string[]))`; a missing or invalid `tags` field means no tags. `RecipeWithDetails` gains `tags: string[]`; new type `RecipeWithTags = Recipe & { tags: string[] }`. `getRecipeDetails` returns `{ ingredients, steps, tags }`.
 
@@ -74,10 +78,12 @@
 ### Task 3: Tags field in the recipe form
 
 **Files:**
+
 - Create: `components/recipes/recipe-tags-field.tsx`, test `components/recipes/recipe-tags-field.test.tsx`
 - Modify: `components/recipes/recipe-form.tsx`, `components/recipes/recipe-add-flow.tsx`, `app/(app)/recipes/new/page.tsx`, `app/(app)/recipes/[id]/edit/page.tsx`, `components/recipes/recipe-form.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `normalizeTagNames`, `tagKey`, `MAX_TAGS_PER_RECIPE` from `lib/recipes/tag-names.ts`; `RecipeWithDetails.tags`.
 - Produces: `RecipeTagsField({ value: string[], onChange(tags: string[]), suggestions: string[] })`. `RecipeForm` props gain `existingTags: string[]`; `RecipeAddFlow({ existingTags })`. Form schema field `tags: z.array(z.string())`, default `[]` / recipe tags / imported tags.
 
@@ -94,10 +100,12 @@ The new-recipe page calls `requireDevice()` and `listTagNames()` and passes them
 ### Task 4: Tag filter on the home page, tags on the detail
 
 **Files:**
+
 - Create: `components/recipes/tag-filter.tsx`, `lib/recipes/filter-recipes.ts` + test `lib/recipes/filter-recipes.test.ts`, `components/recipes/recipe-list.test.tsx`
 - Modify: `app/(app)/page.tsx`, `components/recipes/recipe-list.tsx`, `components/recipes/recipe-card.tsx` (type only), `components/recipes/recipe-heading.tsx`
 
 **Interfaces:**
+
 - Consumes: `getTagsByRecipe`, `listTagNames`, `RecipeWithTags`, `tagKey`.
 - Produces: `filterRecipes(recipes: RecipeWithTags[], { query: string, tags: string[] }): RecipeWithTags[]` (name search as today, AND on tags compared by `tagKey`). `RecipeList({ recipes: RecipeWithTags[], tags: string[] })`. `TagFilter({ tags: string[], selected: string[], onChange(selected: string[]) })`.
 
@@ -114,10 +122,12 @@ Detail: `RecipeHeading` shows the tags under the meta line as links `href={"/?ta
 ### Task 5: AI import suggests tags
 
 **Files:**
+
 - Modify: `lib/actions/import-recipe.ts`, `components/recipes/recipe-form.tsx` (`mapImportedToFormValues`), `e2e/fake-anthropic-api.mjs` (`FAKE_RECIPE.tags`)
 - Create if useful: `lib/import/import-prompt.ts` + test (plain module building the user message)
 
 **Interfaces:**
+
 - Consumes: `listTagNames`, `normalizeTagNames`.
 - Produces: `importedRecipeSchema.tags: z.array(z.string())` with a Czech `.describe`; `ImportedRecipe.tags: string[]`.
 
@@ -132,6 +142,7 @@ Prompt rule (system prompt, new bullet): "tags: 1–4 krátké štítky (kategor
 ### Task 6: Seed data, E2E, docs
 
 **Files:**
+
 - Modify: `scripts/seed-dev-data.mjs`, `scripts/seed-dev-data.test.ts`, `e2e/recipes.spec.ts` (or new `e2e/tags.spec.ts`), `e2e/import.spec.ts` if it asserts the form, `CLAUDE.md`, roadmap
 
 - [ ] **Step 1:** Seed: `SampleRecipe.tags: string[]` on most samples (e.g. Asie, Polévka, Rychlovka, Česká, Pečení, Vegetariánské); insert into `tags`/`recipe_tags` with the same key rule (duplicate `tagKey` logic in the `.mjs`, it cannot import TS); `clearRecipes` also deletes all tags. Extend the seed test (tags inserted, cleared by `--clear`).
