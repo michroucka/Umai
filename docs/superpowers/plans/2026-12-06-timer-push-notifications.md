@@ -155,7 +155,7 @@
   - `subscribeToPush(publicKey: string): Promise<void>` – waits for `navigator.serviceWorker.ready` (a fresh registration may not be active on the first tap), `pushManager.getSubscription()` or `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`, then `savePushSubscription`.
   - `healPushSubscription(publicKey: string): Promise<void>` – from pedicure-web's `push-resubscribe.tsx`: only when `Notification.permission === "granted"`; calls `subscribeToPush` (re-saves an existing subscription via the upsert, or subscribes again when iOS dropped it). Never asks for permission. Errors are logged.
   - `closeTimerNotification(timerId: number): Promise<void>` – closes notifications with tag `timer-${timerId}`.
-  - `timersToNotify(timers: Timer[], now: number): TimerToNotify[]` – only `running`, `remainingMs = max(0, endsAt - now)`.
+  - `timersToNotify(timers: Timer[], now: number): TimerToNotify[]` – only `running` with `endsAt > now` (a timer restored after it ended would send a second push), `remainingMs = endsAt - now`.
   - `useTimerPushSync(timers: Timer[], enabled: boolean): void` – calls `syncTimerPushes` on mount and whenever the set of running timers or their `endsAt` changes (key from ids + endsAt, not on every render); errors are swallowed (offline -> next change retries).
   - `TimersProvider` gets an optional prop `pushPublicKey?: string | null` (default `null`, so existing tests need no change), adds `pushPublicKey` to the context value, registers the service worker and calls `healPushSubscription` once on mount when the key is set, calls `useTimerPushSync(timers, pushPublicKey !== null)`, and `removeTimer` also calls `closeTimerNotification(id)`.
 

@@ -30,10 +30,10 @@ describe("timersToNotify", () => {
         expect(timersToNotify(timers, 10_000)).toEqual([{ id: 1, label: "10 min", recipe, remainingMs: 5_000 }]);
     });
 
-    it("remainingMs is never negative", () => {
-        const [notified] = timersToNotify([timer(1, { status: "running", endsAt: 1_000 })], 10_000);
+    it("leaves out a running timer whose end time has passed", () => {
+        const notified = timersToNotify([timer(1, { status: "running", endsAt: 1_000 })], 10_000);
 
-        expect(notified.remainingMs).toBe(0);
+        expect(notified).toEqual([]);
     });
 });
 

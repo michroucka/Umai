@@ -28,6 +28,17 @@ describe("useTimerPushSync", () => {
         expect(vi.mocked(syncTimerPushes).mock.calls[0][0]).toMatchObject([{ id: 1, label: "10 min", recipe }]);
     });
 
+    it("does not send a timer that ended while the app was closed", () => {
+        const endedWhileClosed: Timer = {
+            ...runningTimer,
+            snapshot: { status: "running", endsAt: Date.now() - 60_000 },
+        };
+
+        renderHook(() => useTimerPushSync([endedWhileClosed], true));
+
+        expect(syncTimerPushes).toHaveBeenCalledWith([]);
+    });
+
     it("does not sync again when nothing changed", () => {
         const { rerender } = renderHook(({ timers }) => useTimerPushSync(timers, true), {
             initialProps: { timers: [runningTimer] },

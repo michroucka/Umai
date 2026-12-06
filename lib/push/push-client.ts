@@ -64,15 +64,18 @@ export async function closeTimerNotification(timerId: number) {
     }
 }
 
+// A timer restored from storage after the app was closed can still say "running" with its end in
+// the past. Its push was already sent (or is still kept as due on the server), so syncing it again
+// would send a second notification.
 export function timersToNotify(timers: Timer[], now: number): TimerToNotify[] {
     return timers.flatMap((timer) =>
-        timer.snapshot.status === "running"
+        timer.snapshot.status === "running" && timer.snapshot.endsAt > now
             ? [
                   {
                       id: timer.id,
                       label: timer.label,
                       recipe: timer.recipe,
-                      remainingMs: Math.max(0, timer.snapshot.endsAt - now),
+                      remainingMs: timer.snapshot.endsAt - now,
                   },
               ]
             : [],
