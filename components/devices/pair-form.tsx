@@ -5,11 +5,15 @@ import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 import { pairDevice, type PairDeviceState } from "@/lib/actions/pair-device";
 import { MAX_DEVICE_NAME_LENGTH } from "@/lib/auth/device-name";
 
 const CODE_LENGTH = 8;
+
+const codeSlotClass =
+    "size-10 border-line bg-slate font-mono text-lg font-semibold first:rounded-l-xl last:rounded-r-xl data-[active=true]:border-nori-light data-[active=true]:ring-nori-light/30 sm:size-11 dark:bg-slate";
 
 type PairFormProps = {
     next: string;
@@ -56,6 +60,7 @@ export function PairForm({ next, suggestedName }: PairFormProps) {
                     <FieldLabel htmlFor="device-name">Název zařízení</FieldLabel>
                     <Input
                         id="device-name"
+                        className="h-12 rounded-2xl border-transparent bg-slate px-3.5 focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate"
                         name="name"
                         required
                         maxLength={MAX_DEVICE_NAME_LENGTH}
@@ -85,20 +90,31 @@ export function PairForm({ next, suggestedName }: PairFormProps) {
                     >
                         <InputOTPGroup>
                             {[0, 1, 2, 3].map((index) => (
-                                <InputOTPSlot key={index} index={index} aria-invalid={isCodeInvalid} />
+                                <InputOTPSlot
+                                    key={index}
+                                    index={index}
+                                    aria-invalid={isCodeInvalid}
+                                    className={codeSlotClass}
+                                />
                             ))}
                         </InputOTPGroup>
                         <InputOTPSeparator />
                         <InputOTPGroup>
                             {[4, 5, 6, 7].map((index) => (
-                                <InputOTPSlot key={index} index={index} aria-invalid={isCodeInvalid} />
+                                <InputOTPSlot
+                                    key={index}
+                                    index={index}
+                                    aria-invalid={isCodeInvalid}
+                                    className={codeSlotClass}
+                                />
                             ))}
                         </InputOTPGroup>
                     </InputOTP>
                     {state.error && <FieldError>{state.error}</FieldError>}
                 </Field>
                 <input type="hidden" name="next" value={next} />
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit" disabled={isPending} className="mt-2 w-full">
+                    {isPending && <Spinner />}
                     Spárovat
                 </Button>
             </FieldGroup>

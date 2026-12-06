@@ -1,12 +1,11 @@
 "use client";
 
 import type { Device } from "@/lib/auth/devices";
-import { Badge } from "@/components/ui/badge";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { IconDevices } from "@tabler/icons-react";
 import { revokePairedDevice } from "@/lib/actions/revoke-paired-device";
 import { useState, useTransition } from "react";
 import { RevokeDeviceButton } from "@/components/devices/revoke-device-button";
+import { settingsRowClass } from "@/components/layout/settings-group";
 
 export type DeviceListItem = Device & { lastSeenLabel: string };
 
@@ -14,6 +13,8 @@ type DeviceListProps = {
     devices: DeviceListItem[];
     currentDeviceId: number;
 };
+
+const tagClass = "rounded-full px-2 py-0.5 text-[0.72rem] font-bold";
 
 function DeviceRow({ device, isCurrent }: { device: DeviceListItem; isCurrent: boolean }) {
     const [isPending, startTransition] = useTransition();
@@ -27,42 +28,38 @@ function DeviceRow({ device, isCurrent }: { device: DeviceListItem; isCurrent: b
     }
 
     return (
-        <Item variant="outline">
-            <ItemContent>
-                <ItemTitle>
-                    <div className="flex gap-2 items-center text-base font-semibold">
-                        <IconDevices />
-                        {device.name}
-                    </div>
-                    <div className="flex gap-2">
-                        {device.isAdmin && <Badge variant="secondary">Správce</Badge>}
-                        {isCurrent && <Badge variant="outline">Toto zařízení</Badge>}
-                    </div>
-                </ItemTitle>
-                <ItemDescription className="flex flex-col gap-1">
-                    <span>Naposledy: {device.lastSeenLabel}</span>
-                    {error && <span className="text-destructive">{error}</span>}
-                </ItemDescription>
-            </ItemContent>
+        <li className={settingsRowClass}>
+            <IconDevices size={22} />
+            <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-medium wrap-break-word">{device.name}</span>
+                    {device.isAdmin && <span className={`${tagClass} bg-yuzu-soft text-yuzu`}>Správce</span>}
+                    {isCurrent && <span className={`${tagClass} bg-nori text-rice`}>Toto zařízení</span>}
+                </p>
+                <p className="mt-0.5 text-[0.8rem] leading-[1.4] text-rice-dim">Naposledy: {device.lastSeenLabel}</p>
+                {error && (
+                    <p role="alert" className="mt-1 text-[0.8rem] text-danger">
+                        {error}
+                    </p>
+                )}
+            </div>
             {!isCurrent && (
-                <ItemActions>
-                    <RevokeDeviceButton
-                        deviceName={device.name}
-                        isPending={isPending}
-                        onConfirm={() => handleRevoke(device.id)}
-                    />
-                </ItemActions>
+                <RevokeDeviceButton
+                    deviceName={device.name}
+                    isPending={isPending}
+                    onConfirm={() => handleRevoke(device.id)}
+                />
             )}
-        </Item>
+        </li>
     );
 }
 
 export function DeviceList({ devices, currentDeviceId }: DeviceListProps) {
     return (
-        <div className="flex w-full max-w-md flex-col gap-6">
+        <ul>
             {devices.map((device) => (
                 <DeviceRow key={device.id} device={device} isCurrent={currentDeviceId === device.id} />
             ))}
-        </div>
+        </ul>
     );
 }

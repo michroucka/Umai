@@ -141,7 +141,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Tips column from `xl` (sticky, right of the import and of the form; at `lg` the form column would be under 300px)
   - [x] **(user)** Link ingredient and step labels to their inputs with `useId` (the `htmlFor` bug below)
   - [x] Tests and the E2E smoke test still pass (the smoke test now clicks "Ručně")
-- [ ] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item
+- [x] Settings, devices, pairing: one readable column on every width; on desktop settings is a sidebar item (branch `redesign-settings`). The devices page is the settings page: groups "Spárovaná zařízení" and "Nové zařízení" like the mockup, a back button on phones; `/pair` gets the logo, a heading and a short explanation
 
 Dialogs and toasts by width: bottom sheet and bottom toast on phones; centered dialog and top-right toast from `md`. Running timers dock above the tab bar on phones and to the bottom right on wider screens.
 
