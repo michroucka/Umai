@@ -22,6 +22,7 @@ const savedPancakes = {
         { id: 1, recipeId: 7, position: 0, content: "Smíchej mouku s mlékem." },
         { id: 2, recipeId: 7, position: 1, content: "Peč dozlatova." },
     ],
+    tags: [],
 } as unknown as RecipeWithDetails;
 
 afterEach(cleanup);
@@ -32,26 +33,26 @@ function values(elements: HTMLElement[]) {
 
 describe("RecipeForm label linkage", () => {
     it("links each ingredient name label to its own input", () => {
-        render(<RecipeForm defaultRecipe={savedPancakes} />);
+        render(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
 
         expect(values(screen.getAllByLabelText("Název"))).toEqual(["Mouka", "Mléko"]);
         expect(values(screen.getAllByLabelText("Nová ingredience"))).toEqual([""]);
     });
 
     it("links each amount label to its amount input", () => {
-        render(<RecipeForm defaultRecipe={savedPancakes} />);
+        render(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
 
         expect(values(screen.getAllByLabelText("Množství"))).toEqual(["500", "250", ""]);
     });
 
     it("links each note label to its note input", () => {
-        render(<RecipeForm defaultRecipe={savedPancakes} />);
+        render(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
 
         expect(values(screen.getAllByLabelText("Poznámka"))).toEqual(["hladká", "", ""]);
     });
 
     it("links each step number to its step text", () => {
-        render(<RecipeForm defaultRecipe={savedPancakes} />);
+        render(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
 
         expect(values([screen.getByLabelText("1")])).toEqual(["Smíchej mouku s mlékem."]);
         expect(values([screen.getByLabelText("2")])).toEqual(["Peč dozlatova."]);
@@ -60,8 +61,8 @@ describe("RecipeForm label linkage", () => {
     it("keeps the ids unique when two forms are on one page", () => {
         render(
             <>
-                <RecipeForm defaultRecipe={savedPancakes} />
-                <RecipeForm defaultRecipe={savedPancakes} />
+                <RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />
+                <RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />
             </>,
         );
 

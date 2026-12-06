@@ -25,7 +25,7 @@ const fieldLabelClass = "block text-[.85rem] text-rice-dim mt-5.5 mb-2";
 const textareaClass =
     "rounded-[14px] border-transparent bg-slate px-3.5 py-3 focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate dark:disabled:bg-slate";
 
-export function RecipeAddFlow() {
+export function RecipeAddFlow({ existingTags }: { existingTags: string[] }) {
     const isFormView = useSearchParams().has(FORM_VIEW_PARAM);
     const [importedRecipe, setImportedRecipe] = useState<ImportedRecipe | null>(null);
     // Kept here so going back from the form shows what was entered, ready to tweak and import again.
@@ -51,6 +51,7 @@ export function RecipeAddFlow() {
                     defaultRecipe={null}
                     importedRecipe={importedRecipe}
                     onCancel={backToImport}
+                    existingTags={existingTags}
                 />
             </RecipeEditorLayout>
         );

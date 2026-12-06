@@ -62,7 +62,7 @@ afterEach(cleanup);
 
 function renderFlow() {
     const user = userEvent.setup();
-    render(<RecipeAddFlow />);
+    render(<RecipeAddFlow existingTags={[]} />);
     return user;
 }
 

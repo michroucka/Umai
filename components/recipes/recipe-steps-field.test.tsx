@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 function renderNewForm() {
     const user = userEvent.setup();
-    render(<RecipeForm defaultRecipe={null} importedRecipe={null} onCancel={() => {}} />);
+    render(<RecipeForm defaultRecipe={null} importedRecipe={null} onCancel={() => {}} existingTags={[]} />);
     return user;
 }
 

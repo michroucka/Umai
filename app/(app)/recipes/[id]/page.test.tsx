@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
     usePathname: vi.fn(() => "/"),
 }));
 vi.mock("@/lib/actions/get-recipe-details", () => ({
-    getRecipeDetails: vi.fn(async () => ({ ingredients: [], steps: [] })),
+    getRecipeDetails: vi.fn(async () => ({ ingredients: [], steps: [], tags: [] })),
 }));
 vi.mock("@/lib/auth/session", () => ({ requireDevice: vi.fn() }));
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));

@@ -21,13 +21,14 @@ const savedPancakes = {
         { id: 3, recipeId: 7, position: 2, name: "Vejce", amount: 2, unit: "ks", note: null },
     ],
     steps: [{ id: 1, recipeId: 7, position: 0, content: "Smíchej mouku s mlékem." }],
+    tags: [],
 } as unknown as RecipeWithDetails;
 
 afterEach(cleanup);
 
 function renderEditForm() {
     const user = userEvent.setup();
-    render(<RecipeForm defaultRecipe={savedPancakes} />);
+    render(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
     return user;
 }
 

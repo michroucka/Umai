@@ -20,6 +20,7 @@ const pancakesWithPhoto = {
     image: "/uploads/palacinky.jpg",
     ingredients: [{ id: 1, recipeId: 7, position: 0, name: "Mouka", amount: 500, unit: "g", note: null }],
     steps: [{ id: 1, recipeId: 7, position: 0, content: "Smíchej mouku s mlékem." }],
+    tags: [],
 } as unknown as RecipeWithDetails;
 
 beforeEach(() => {
@@ -33,9 +34,9 @@ function renderForm(defaultRecipe: RecipeWithDetails | null = null) {
     const user = userEvent.setup();
     render(
         defaultRecipe ? (
-            <RecipeForm defaultRecipe={defaultRecipe} />
+            <RecipeForm defaultRecipe={defaultRecipe} existingTags={[]} />
         ) : (
-            <RecipeForm defaultRecipe={null} importedRecipe={null} onCancel={() => {}} />
+            <RecipeForm defaultRecipe={null} importedRecipe={null} onCancel={() => {}} existingTags={[]} />
         ),
     );
     return user;
