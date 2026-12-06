@@ -6,6 +6,9 @@ import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "motion/react";
 
+const stepTextareaClass =
+    "min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
+
 export function RecipeStepsField({
     control,
     errors,
@@ -18,64 +21,66 @@ export function RecipeStepsField({
     const { fields, append, remove } = useFieldArray({ control, name: "steps" });
 
     return (
-        <FieldGroup>
+        <FieldGroup className="gap-4">
             <AnimatePresence initial={false}>
                 {fields.map((item, index) => (
                     <motion.div
                         key={item.id}
-                        className="flex gap-2"
                         layout
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, x: -100 }}
                     >
-                        <Field orientation="horizontal" className="min-w-0">
-                            <FieldLabel className="mb-auto" htmlFor={`steps.${index}.content`}>
-                                {index + 1}.
+                        <Field
+                            orientation="horizontal"
+                            className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3"
+                        >
+                            <FieldLabel
+                                className="pt-2 font-serif text-[1.5625rem] font-normal leading-[1.1] text-yuzu"
+                                htmlFor={`steps.${index}.content`}
+                            >
+                                {index + 1}
                             </FieldLabel>
                             <Controller
                                 name={`steps.${index}.content`}
                                 control={control}
                                 render={({ field, fieldState }) => (
-                                    <>
+                                    <div className="min-w-0">
                                         <Textarea
                                             {...field}
                                             aria-invalid={fieldState.invalid}
+                                            className={stepTextareaClass}
                                             onChange={(e) => {
                                                 field.onChange(e);
                                                 void trigger("steps");
                                             }}
                                         />
-                                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                                    </>
+                                        {fieldState.invalid && (
+                                            <FieldError className="mt-2" errors={[fieldState.error]} />
+                                        )}
+                                    </div>
                                 )}
                             />
-                        </Field>
-                        <div>
                             <Button
                                 size="icon-sm"
-                                variant="destructive"
+                                variant="ghost"
                                 type="button"
-                                className="h-full"
+                                aria-label={`Smazat krok ${index + 1}`}
+                                className="mt-2 rounded-full text-rice-dim hover:text-danger"
                                 onClick={() => remove(index)}
                                 disabled={fields.length === 1}
                             >
-                                <IconTrash />
+                                <IconTrash className="size-4.5" />
                             </Button>
-                        </div>
+                        </Field>
                     </motion.div>
                 ))}
             </AnimatePresence>
-            <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="w-full mb-6"
-                onClick={() => append({ content: "" })}
-            >
-                <IconPlus className="size-3.5" /> Přidat krok
+            <Button type="button" variant="slate" className="w-full" onClick={() => append({ content: "" })}>
+                <IconPlus className="text-yuzu" /> Přidat krok
             </Button>
             {errors.steps?.root && <FieldError errors={[errors.steps.root]} />}
+            <p className="text-[.85rem] text-rice-dim">Množství jako {"{500 g}"} se přepočítá podle porcí.</p>
         </FieldGroup>
     );
 }

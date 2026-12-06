@@ -134,7 +134,7 @@ Screens, one branch and PR each, in this order. Each rebuilds existing functiona
   - [x] Add page: header "Nový recept / Přidat" with "Ručně", Odkaz / Text switch, link field with a source badge, text field, optional instructions, "Importovat" with pending and error states; switches to the form after an import or "Ručně"
   - [x] Form layout: one readable column (`max-w-[760px]`) on every width instead of the `xl` three-column grid; sections Základ (photo, name, description, time, portions), Ingredience, Postup in the new look
   - [ ] Ingredient rows in the new look; reorder and delete buttons get accessible names
-  - [ ] Steps in the new look (serif yuzu numbers); add and delete buttons get accessible names
+  - [x] Steps in the new look (serif yuzu numbers); add and delete buttons get accessible names
   - [ ] Photo field in the new look
   - [ ] Sticky Zrušit / Uložit bar (above the tab bar on phones), pending state while saving
   - [ ] Edit page in the new look with the same form
