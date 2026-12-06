@@ -28,7 +28,9 @@ test("pair, create a recipe, open it, change portions and delete it", async ({ p
     await page.goto("/recipes/new");
     await page.getByRole("button", { name: "Ručně" }).click();
     await page.getByLabel("Název receptu").fill("Palačinky");
-    await page.getByLabel("Počet porcí").fill("4");
+    const portions = page.getByRole("group", { name: "Počet porcí" });
+    await portions.getByRole("button", { name: "Přidat porci" }).click();
+    await portions.getByRole("button", { name: "Přidat porci" }).click();
     await addIngredient(page, 0, { name: "Mouka", amount: "500", unit: "g" });
     await addIngredient(page, 1, { name: "Mléko", amount: "250", unit: "ml" });
     await page.locator('[name="steps.0.content"]').fill("Smíchej {500 g} mouky s mlékem.");

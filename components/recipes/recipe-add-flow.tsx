@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/layout/page-header";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { importRecipe, type ImportedRecipe } from "@/lib/actions/import-recipe";
@@ -45,11 +44,8 @@ export function RecipeAddFlow() {
 
     if (isFormView) {
         return (
-            <div className="xl:flex xl:h-full xl:min-h-0 xl:flex-col">
-                <div className="pb-4 xl:shrink-0">
-                    <h1>Nový recept</h1>
-                    <Separator className="max-w-2/3 sm:max-w-1/3 mx-auto mt-2" />
-                </div>
+            <div className="max-w-[760px] mx-auto">
+                <PageHeader eyebrow="Přidat" title="Nový recept" />
                 <RecipeForm
                     key={formKey}
                     defaultRecipe={null}

@@ -18,7 +18,7 @@ export function RecipeStepsField({
     const { fields, append, remove } = useFieldArray({ control, name: "steps" });
 
     return (
-        <FieldGroup className="max-xl:mb-16 xl:flex-1 xl:min-h-0 xl:overflow-y-auto">
+        <FieldGroup>
             <AnimatePresence initial={false}>
                 {fields.map((item, index) => (
                     <motion.div

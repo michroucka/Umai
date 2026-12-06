@@ -7,6 +7,7 @@ export function PortionStepper({ value, onChange }: { value: number; onChange: (
     return (
         <div className="bg-ink rounded-full p-1 flex items-center gap-1">
             <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"
@@ -23,6 +24,7 @@ export function PortionStepper({ value, onChange }: { value: number; onChange: (
                 </span>
             </output>
             <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"

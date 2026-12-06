@@ -32,7 +32,7 @@ export function RecipeIngredientsField({
     const { fields, append, remove, move } = useFieldArray({ control, name: "ingredients" });
 
     return (
-        <FieldGroup className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto xl:pb-6">
+        <FieldGroup>
             <AnimatePresence mode="popLayout" initial={false}>
                 {fields.map((item, index) => {
                     const isFirst = index === 0;
