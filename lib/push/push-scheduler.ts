@@ -6,6 +6,10 @@ import { getVapidConfig } from "@/lib/push/vapid";
 const startedFlag = Symbol.for("umai.pushSchedulerStarted");
 const globalWithFlag = globalThis as typeof globalThis & { [startedFlag]?: boolean };
 
+// Android can delay normal-urgency pushes in doze, and a push delivered long after the timer
+// ended would only confuse.
+export const TIMER_PUSH_OPTIONS = { urgency: "high", TTL: 600 } as const;
+
 export function startPushScheduler(intervalMs = 2000): void {
     if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return;
     if (globalWithFlag[startedFlag]) return;
@@ -26,7 +30,9 @@ export function startPushScheduler(intervalMs = 2000): void {
         if (tickRunning) return;
         tickRunning = true;
         try {
-            await sendDueTimerPushes(new Date(), (subscription, payload) => sendNotification(subscription, payload));
+            await sendDueTimerPushes(new Date(), (subscription, payload) =>
+                sendNotification(subscription, payload, TIMER_PUSH_OPTIONS),
+            );
         } catch (error) {
             console.error("Push scheduler tick failed", error);
         } finally {
