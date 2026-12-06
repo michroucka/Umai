@@ -1,16 +1,24 @@
 import { RecipeWithTags } from "@/lib/types";
-import { formatPrepTime, pluralize } from "@/lib/utils";
+import { cn, formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 import { CSSProperties } from "react";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 
-export function RecipeCard({ recipe, index }: { recipe: RecipeWithTags; index: number }) {
+export function RecipeCard({
+    recipe,
+    index,
+    className,
+}: {
+    recipe: RecipeWithTags;
+    index: number;
+    className?: string;
+}) {
     return (
         <Link
             href={`/recipes/${recipe.id}`}
             transitionTypes={["nav-forward"]}
-            className="group block animate-rise [animation-delay:calc(var(--i)*45ms)]"
+            className={cn("group block animate-rise [animation-delay:calc(var(--i)*45ms)]", className)}
             style={{ "--i": index } as CSSProperties}
         >
             <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover:-translate-y-0.75 lg:will-change-transform">
