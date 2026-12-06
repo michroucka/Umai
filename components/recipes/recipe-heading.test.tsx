@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import type { RecipeWithDetails } from "@/lib/types";
@@ -12,6 +12,7 @@ const recipe = {
     prepTime: null,
     ingredients: [],
     tags: ["Česká", "Polévka"],
+    lastCookedAt: null,
 } as unknown as RecipeWithDetails;
 
 describe("RecipeHeading", () => {
@@ -23,5 +24,23 @@ describe("RecipeHeading", () => {
             "/?tag=" + encodeURIComponent("Česká"),
             "/?tag=Pol%C3%A9vka",
         ]);
+    });
+
+    it("shows when the recipe was last cooked", () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-12-06T12:00:00Z"));
+        try {
+            render(<RecipeHeading recipe={{ ...recipe, lastCookedAt: "2026-12-05T12:00:00.000Z" }} />);
+
+            expect(screen.getByText("Naposledy vařeno včera")).toBeTruthy();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("shows no last-cooked line for a recipe that was never cooked", () => {
+        render(<RecipeHeading recipe={recipe} />);
+
+        expect(screen.queryByText(/Naposledy vařeno/)).toBeNull();
     });
 });

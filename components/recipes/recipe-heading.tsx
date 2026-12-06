@@ -1,5 +1,6 @@
 import { RecipeWithDetails } from "@/lib/types";
 import { Icon, IconClock, IconList } from "@tabler/icons-react";
+import { formatLastCooked } from "@/lib/recipes/last-cooked";
 import { formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 
@@ -26,6 +27,11 @@ export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
                 {!!recipe.prepTime && <MetaItem Icon={IconClock} label={formatPrepTime(recipe.prepTime)} />}
                 <MetaItem Icon={IconList} label={ingredientLabel} />
             </div>
+            {recipe.lastCookedAt && (
+                <p className="mt-1.5 text-rice-dim text-[.92rem]">
+                    {formatLastCooked(recipe.lastCookedAt, new Date())}
+                </p>
+            )}
             {recipe.tags.length > 0 && (
                 <ul aria-label="Štítky" className="flex flex-wrap gap-1.5 mt-3">
                     {recipe.tags.map((name) => (
