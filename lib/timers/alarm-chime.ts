@@ -14,6 +14,11 @@ export const BELL_PARTIALS = [
 ];
 const SILENT_GAIN = 0.0001;
 const STOP_FADE_S = 0.05;
+const CHIME_LENGTH_S =
+    RING_START_TIMES_S.at(-1)! +
+    (CHIME_NOTES_HZ.length - 1) * NOTE_SPACING_S +
+    ATTACK_S +
+    Math.max(...BELL_PARTIALS.map((partial) => partial.decayS));
 
 type AudioContextConstructor = typeof AudioContext;
 type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
@@ -21,6 +26,7 @@ type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
 let sharedContext: AudioContext | null = null;
 let pageHiddenSinceContextCreated = false;
 let watchingPageVisibility = false;
+const ringingChimeCounts = new WeakMap<AudioContext, number>();
 
 function findAudioContextClass(): AudioContextConstructor | undefined {
     if (typeof window === "undefined") return undefined;
@@ -117,10 +123,25 @@ export function playAlarmChime(): () => void {
         ),
     );
 
+    ringingChimeCounts.set(context, (ringingChimeCounts.get(context) ?? 0) + 1);
+    let finished = false;
+    const chimeContext = context;
+    function finishChime() {
+        if (finished) return;
+        finished = true;
+        const stillRinging = ringingChimeCounts.get(chimeContext)! - 1;
+        ringingChimeCounts.set(chimeContext, stillRinging);
+        // A running context keeps iOS showing "now playing" in the Dynamic Island after the chime ends.
+        // A context once resumed by a tap can be resumed later without one, so the next chime still rings.
+        if (stillRinging === 0 && chimeContext.state === "running") chimeContext.suspend().catch(() => {});
+    }
+    const finishTimeout = setTimeout(finishChime, CHIME_LENGTH_S * 1000);
+
     let stopped = false;
     return () => {
         if (stopped) return;
         stopped = true;
+        clearTimeout(finishTimeout);
         const stopTime = context.currentTime;
         volume.gain.setValueAtTime(volume.gain.value, stopTime);
         volume.gain.linearRampToValueAtTime(0, stopTime + STOP_FADE_S);
@@ -131,6 +152,12 @@ export function playAlarmChime(): () => void {
                 // Already stopped or never started; nothing left to silence.
             }
         }
-        setTimeout(() => compressor.disconnect(), (STOP_FADE_S + 0.05) * 1000);
+        setTimeout(
+            () => {
+                compressor.disconnect();
+                finishChime();
+            },
+            (STOP_FADE_S + 0.05) * 1000,
+        );
     };
 }
