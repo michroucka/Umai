@@ -206,7 +206,10 @@ export function CookMode({
                                 </AnimatePresence>
                             </div>
 
-                            <CookTimers className="overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] lg:[grid-area:timers] lg:mt-4.5 lg:flex-wrap lg:overflow-visible lg:rounded-tl-3xl lg:bg-ink lg:px-6 lg:pt-6 lg:pb-0" />
+                            <CookTimers
+                                recipe={recipe}
+                                className="overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] lg:[grid-area:timers] lg:mt-4.5 lg:flex-wrap lg:overflow-visible lg:rounded-tl-3xl lg:bg-ink lg:px-6 lg:pt-6 lg:pb-0"
+                            />
 
                             <aside
                                 aria-label="Suroviny"

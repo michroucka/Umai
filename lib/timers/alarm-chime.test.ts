@@ -67,6 +67,7 @@ describe("playAlarmChime", () => {
     it("stops only its own oscillators", () => {
         vi.useFakeTimers();
         const contexts = stubAudioContext();
+        unlockAlarmChime();
         const stopFirstChime = playAlarmChime();
         playAlarmChime();
         const [firstChime, secondChime] = [

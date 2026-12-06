@@ -72,7 +72,10 @@ function scheduleBellNote(context: AudioContext, output: AudioNode, frequencyHz:
 
 /** Rings the chime and returns a function that stops this chime only (other timers may be ringing too). */
 export function playAlarmChime(): () => void {
-    const context = getAudioContext();
+    // Only a context unlocked by a tap can play. Creating one here (e.g. for a timer that finished while the app
+    // was closed) cannot make a sound and only fills the console with autoplay warnings.
+    const ContextClass = findAudioContextClass();
+    const context = ContextClass && sharedContext instanceof ContextClass ? sharedContext : null;
     if (!context) return () => {};
     resumeIfNotRunning(context);
 
