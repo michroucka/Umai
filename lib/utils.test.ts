@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-    formatAmount,
     formatPrepTime,
     parseHoursMinutes,
     parsePrepTime,
@@ -57,33 +56,6 @@ describe("pluralize", () => {
     it("looks at the whole number, not the last digit", () => {
         expect(pluralize(21, recipes)).toBe("receptů");
         expect(pluralize(22, recipes)).toBe("receptů");
-    });
-});
-
-describe("formatAmount", () => {
-    it("rounds amounts of 10 and more to whole numbers", () => {
-        expect(formatAmount(12.5)).toBe("13");
-        expect(formatAmount(150)).toBe("150");
-    });
-
-    it("groups thousands with a no-break space (cs-CZ)", () => {
-        expect(formatAmount(1500)).toBe("1 500");
-    });
-
-    it("keeps one decimal place with a comma for amounts from 1 to 10", () => {
-        expect(formatAmount(1.25)).toBe("1,3");
-        expect(formatAmount(2.5)).toBe("2,5");
-        expect(formatAmount(2)).toBe("2");
-    });
-
-    it("keeps two decimal places for amounts below 1", () => {
-        expect(formatAmount(0.5)).toBe("0,5");
-        expect(formatAmount(1 / 3)).toBe("0,33");
-    });
-
-    it("hides floating point noise from portion scaling", () => {
-        expect(formatAmount(0.1 * 3)).toBe("0,3");
-        expect(formatAmount(200 * (3 / 4))).toBe("150");
     });
 });
 

@@ -59,7 +59,7 @@ describe("Recipe portions", () => {
 
         expect(shownPortions()).toBe("4porce");
         expect(ingredientQuantity("Mouka")).toBe("500 g");
-        expect(ingredientQuantity("Mléko")).toBe("0,5 l");
+        expect(ingredientQuantity("Mléko")).toBe("500 ml");
         expect(ingredientQuantity("Sůl")).toBe("dle chuti");
     });
 
@@ -70,7 +70,7 @@ describe("Recipe portions", () => {
 
         expect(shownPortions()).toBe("5porcí");
         expect(ingredientQuantity("Mouka")).toBe("625 g");
-        expect(ingredientQuantity("Mléko")).toBe("0,63 l");
+        expect(ingredientQuantity("Mléko")).toBe("625 ml");
         expect(ingredientNote("nebo 125 ml smetany")).toBeTruthy();
         expect(screen.getByText((_, element) => element?.textContent === "Smíchej 625 g mouky s mlékem.")).toBeTruthy();
     });

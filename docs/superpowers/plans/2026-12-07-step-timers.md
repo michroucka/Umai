@@ -47,7 +47,7 @@
   - `type StepTextPart = { type: "text"; value: string } | { type: "time"; value: string; durationMs: number }`
   - `splitStepTimes(text: string): StepTextPart[]` – `value` of a time part is the original text it covers; adjacent parts concatenated give back `text`; no empty text parts.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `durations.test.ts`: `formatClock(300_000) === "5:00"`, `formatClock(3_900_000) === "1:05:00"`, `formatClock(1) === "0:01"`; `formatDurationLabel` for 900_000 / 390_000 / 30_000 / 7_200_000 / 5_400_000 / 3_930_000 -> the six strings above.
 
@@ -62,21 +62,21 @@
 - several: `"Peč 5 min, obrať a peč dalších 5 min."` -> two times
 - round trip: for each input above, `parts.map(p => p.value).join("") === input`
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run lib/timers/durations.test.ts lib/timers/step-times.test.ts`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Implement `durations.ts` and `step-times.ts`; switch `countdown-chip.tsx` to the shared `formatClock`**
+- [x] **Step 3: Implement `durations.ts` and `step-times.ts`; switch `countdown-chip.tsx` to the shared `formatClock`**
 
 One regex with the `u` flag. A chunk is `number (range)? \s* unit`, number `\d+(?:[.,]\d+)?`, range `\s*[–-]\s*number` (the duration uses the first number), unit alternatives longest first: `hodin[auy]?|hod|h|minut[auy]?|min|sekund[auy]?|sek|s`, guarded by `(?<![\p{L}\d])` before and `(?!\p{L})` after. A time is one chunk followed by up to two more chunks (no range) separated by whitespace, each with a smaller unit than the one before (h > min > s); a chunk that is not smaller ends the time.
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npx vitest run lib/timers components/recipes/cook-timers.test.tsx`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add lib/timers/durations.ts lib/timers/durations.test.ts lib/timers/step-times.ts lib/timers/step-times.test.ts components/recipes/countdown-chip.tsx
@@ -101,7 +101,7 @@ git commit -m "Find times in step text and format durations"
   - `CookStepText({ text, factor, stepId, stepNumber, recipe }: { text: string; factor: number; stepId: number; stepNumber: number; recipe: { id: number; name: string } })`
   - `StepTimeButton({ text, durationMs, stepId, stepNumber, recipe })`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `timer-storage.test.ts`: "loads timers saved without a source" (stored JSON without `source` reads back with `source` undefined); "keeps the source" (round trip).
 
@@ -113,21 +113,21 @@ git commit -m "Find times in step text and format durations"
 - "lets the same time start again after its timer finished": stored timer with that source and snapshot `{ status: "finished" }` -> click adds a new timer.
 - "scales amounts and leaves times inside scalable braces alone": text `"Přidej {200 g} mouky a vař {10 min}."`, factor 2 -> text `400 g` shown, `20 min` shown as plain text, no time button.
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run lib/timers/timer-storage.test.ts components/recipes/cook-step-text.test.tsx`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `CookStepText`: `parseScalable(text)`; amount segments render exactly like `ScalableText` does (semibold scaled amount); text segments go through `splitStepTimes`, time parts become `StepTimeButton`. `StepTimeButton` (`"use client"`): label `` `Krok ${stepNumber} · ${formatDurationLabel(durationMs)}` ``; active = some timer with the same `source` whose `snapshot.status !== "finished"`; on click when not active: `unlockAlarmChime()` then `addTimer`. Look: inline button, semibold, `text-yuzu`-colored underline (`underline decoration-yuzu decoration-2 underline-offset-4`), `IconAlarm` at `size-[.8em]` before the text, active state `text-yuzu`. Keep it inline so the step text wraps normally.
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npx vitest run components lib`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add lib/timers/timer-storage.ts lib/timers/timer-storage.test.ts components/timers/timers-provider.tsx components/recipes/cook-step-text.tsx components/recipes/cook-step-text.test.tsx components/recipes/step-time-button.tsx components/recipes/cook-step.tsx components/recipes/cook-mode.tsx
@@ -151,7 +151,7 @@ git commit -m "Start a timer by tapping a time in a cook mode step"
   - `stepCustomSeconds(current: number, direction: 1 | -1, stepSeconds: number): number` – up: `floor(current/step)*step + step`; down: `ceil(current/step)*step - step`; clamped to the range
   - `useHoldRepeat(onRepeat: (repeatIndex: number) => void, onTap: () => void, disabled: boolean)` returning props for a button: `onPointerDown`, `onPointerUp`, `onPointerLeave`, `onPointerCancel`, `onClick`, `onContextMenu` (prevent the long-press menu)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `custom-duration.test.ts`: `holdStepSeconds` at 0, 3, 4, 9, 10, 50; `stepCustomSeconds(390, 1, 30) === 420`, `(390, 1, 300) === 600`, `(390, -1, 300) === 300`, `(390, 1, 60) === 420`, `(30, -1, 30) === 30`, `(10_700, 1, 600) === 10_800`.
 
@@ -163,21 +163,21 @@ git commit -m "Start a timer by tapping a time in a cook mode step"
 - "a hold does not add a tap step on release": pointerDown, advance 400 ms, pointerUp, then `fireEvent.click` -> value stays `6:00`.
 - keyboard: focus `Přidat čas`, press Enter -> `5:30`.
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run lib/timers/custom-duration.test.ts components/recipes/cook-timers.test.tsx`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Custom value state in seconds (default 300). Presets keep `${minutes} min` labels; custom start uses `formatDurationLabel`. The `<output>` shows `formatClock(seconds * 1000)` with no "min" caption. `useHoldRepeat`: pointerdown starts a 400 ms timeout, then an interval of 150 ms calling `onRepeat(index++)` (the first repeat fires at 400 ms with index 0); pointerup/leave/cancel clears both; a ref remembers that a repeat fired so the following `onClick` is swallowed once; `onClick` without a hold calls `onTap` (this also covers Enter/Space). Stop repeating when `disabled` turns true (clear in an effect).
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npx vitest run components lib hooks`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add lib/timers/custom-duration.ts lib/timers/custom-duration.test.ts hooks/use-hold-repeat.ts components/recipes/cook-timers.tsx components/recipes/cook-timers.test.tsx
@@ -192,18 +192,18 @@ git commit -m "Set the manual timer in half minutes and speed up while held"
 - Modify: `docs/superpowers/plans/2026-11-21-umai-roadmap.md` (tick "Tap-to-start timers in steps", add sub-item `- [x] Manual timer in half minutes, hold +/− to move faster`)
 - Modify: `CLAUDE.md` (in "Timer push notifications": one line that times in step text are found by `lib/timers/step-times.ts` and are buttons only in cook mode; `Timer.source` stops a second timer for the same step time)
 
-- [ ] **Step 1: Fix the seed**
+- [x] **Step 1: Fix the seed**
 
 Check: `grep -nE "\{[0-9,.]+ ?(min|h|s)\}" scripts/seed-dev-data.mjs` prints nothing; `npx vitest run scripts` passes.
 
-- [ ] **Step 2: Update the roadmap and CLAUDE.md** as listed above.
+- [x] **Step 2: Update the roadmap and CLAUDE.md** as listed above.
 
-- [ ] **Step 3: Run all checks**
+- [x] **Step 3: Run all checks**
 
 Run: `npm run format && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 Expected: all pass.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add scripts/seed-dev-data.mjs docs/superpowers/plans/2026-11-21-umai-roadmap.md CLAUDE.md

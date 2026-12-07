@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { ConvertibleAmount } from "@/components/recipes/convertible-amount";
+import { ScalableText, textAfterAmount } from "@/components/recipes/scalable-text";
+import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
+import { CookIngredientChecklist } from "@/components/recipes/cook-ingredient-checklist";
+import { CookStepIngredients } from "@/components/recipes/cook-step-ingredients";
+import { CookStepText } from "@/components/recipes/cook-step-text";
+import { TimersProvider } from "@/components/timers/timers-provider";
+import { parseScalable } from "@/lib/utils";
+import type { Ingredient } from "@/lib/types";
+
+afterEach(cleanup);
+
+const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 1, unit: "lžíce", note: null };
+
+describe("ConvertibleAmount", () => {
+    it("opens the conversion of a spoon amount", async () => {
+        render(<ConvertibleAmount amount={2} unit="lžíce" ingredientText="Hladká mouka" />);
+
+        await userEvent.click(screen.getByRole("button", { name: "2 lžíce, převést" }));
+
+        expect(await screen.findByText("2 lžíce ≈ 20 g · 30 ml")).toBeTruthy();
+    });
+
+    it("shows other units as plain text", () => {
+        const { container } = render(<ConvertibleAmount amount={250} unit="g" ingredientText="Hladká mouka" />);
+
+        expect(screen.queryByRole("button")).toBeNull();
+        expect(container.textContent).toBe("250 g");
+    });
+});
+
+describe("ignoring the tap that ends a swipe in cook mode", () => {
+    it("CookStepText does not open the conversion while a swipe is ending", async () => {
+        render(
+            <TimersProvider>
+                <CookStepText
+                    text="Přidej {2 lžíce} mouky."
+                    factor={1}
+                    stepId={1}
+                    stepNumber={1}
+                    recipe={{ id: 1, name: "Bramboráky" }}
+                    shouldIgnoreTap={() => true}
+                />
+            </TimersProvider>,
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "2 lžíce, převést" }));
+
+        expect(screen.queryByText("2 lžíce ≈ 20 g · 30 ml")).toBeNull();
+    });
+
+    it("CookStepIngredients does not open the conversion while a swipe is ending", async () => {
+        render(<CookStepIngredients ingredients={[oil]} portionsFactor={1} shouldIgnoreTap={() => true} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "1 lžíce, převést" }));
+
+        expect(screen.queryByText(/1 lžíce ≈/)).toBeNull();
+    });
+});
+
+describe("ScalableText conversions", () => {
+    it("takes the ingredient name from the text after the amount", async () => {
+        render(<ScalableText text="Přidej {2 lžíce} mouky." factor={1} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "2 lžíce, převést" }));
+
+        expect(await screen.findByText("2 lžíce ≈ 20 g · 30 ml")).toBeTruthy();
+    });
+
+    it("shows only millilitres for an unknown ingredient", async () => {
+        render(<ScalableText text="Přidej {2 lžíce} dračího ovoce." factor={1} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "2 lžíce, převést" }));
+
+        expect(await screen.findByText("2 lžíce = 30 ml")).toBeTruthy();
+    });
+});
+
+describe("textAfterAmount", () => {
+    it("returns the words of the next text segment up to the first punctuation", () => {
+        const segments = parseScalable("Přidej {2 lžíce} hladké mouky, cukru a soli.");
+
+        expect(textAfterAmount(segments, 1)).toBe("hladké mouky");
+    });
+
+    it("returns at most four words", () => {
+        const segments = parseScalable("Přidej {2 lžíce} jemně mleté hladké pšeničné mouky.");
+
+        expect(textAfterAmount(segments, 1)).toBe("jemně mleté hladké pšeničné");
+    });
+
+    it("returns an empty string when no text follows", () => {
+        const segments = parseScalable("Přidej {2 lžíce}");
+
+        expect(textAfterAmount(segments, 1)).toBe("");
+    });
+});
+
+describe("ingredient lists", () => {
+    it("RecipeIngredientList offers the conversion of a scaled spoon amount", () => {
+        render(<RecipeIngredientList ingredients={[oil]} portionsFactor={2} />);
+
+        expect(screen.getByRole("button", { name: "2 lžíce, převést" })).toBeTruthy();
+    });
+
+    it("CookStepIngredients offers the conversion of a spoon amount", () => {
+        render(<CookStepIngredients ingredients={[oil]} portionsFactor={1} />);
+
+        expect(screen.getByRole("button", { name: "1 lžíce, převést" })).toBeTruthy();
+    });
+
+    it("the cook checklist shows no conversion button", () => {
+        render(
+            <CookIngredientChecklist
+                ingredients={[{ ...oil, note: "nebo {1 lžičku} másla" }]}
+                portionsFactor={1}
+                checkedIds={new Set()}
+                onToggle={vi.fn()}
+            />,
+        );
+
+        expect(screen.queryByRole("button", { name: /převést/ })).toBeNull();
+        expect(screen.getByRole("checkbox").textContent).toContain("1 lžíce");
+    });
+});

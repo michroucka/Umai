@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-type Segment = { type: "text"; value: string } | { type: "amount"; value: number; unit: string };
+export type Segment = { type: "text"; value: string } | { type: "amount"; value: number; unit: string };
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -24,12 +24,6 @@ const czechPluralRules = new Intl.PluralRules("cs-CZ");
 export function pluralize(count: number, forms: PluralForms): string {
     const category = czechPluralRules.select(count);
     return category === "one" || category === "few" ? forms[category] : forms.other;
-}
-
-export function formatAmount(amount: number): string {
-    if (amount >= 10) return Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 }).format(amount);
-    if (amount >= 1) return Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 }).format(amount);
-    return Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 }).format(amount);
 }
 
 export function parseScalable(text: string): Segment[] {

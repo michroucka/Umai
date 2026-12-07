@@ -28,11 +28,11 @@ describe("ScalableText", () => {
     });
 
     it("scales fractions and decimal commas and shows them with a decimal comma", () => {
-        expect(renderedText("{1/2 lžičky} soli a {0,5 l} mléka", 3)).toBe("1,5 lžičky soli a 1,5 l mléka");
+        expect(renderedText("{1/2 lžičky} soli a {0,5 l} mléka", 3)).toBe("1½ lžičky soli a 1,5 l mléka");
     });
 
     it("rounds the scaled amount like the ingredient list does", () => {
-        expect(renderedText("{1/3 hrnku}", 1)).toBe("0,33 hrnku");
+        expect(renderedText("{1/3 hrnku}", 1)).toBe("¼ hrnku");
         expect(renderedText("{100 g}", 1 / 3)).toBe("33 g");
     });
 
