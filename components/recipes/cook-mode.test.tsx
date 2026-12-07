@@ -12,6 +12,7 @@ import type { RecipeWithDetails } from "@/lib/types";
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
 vi.mock("@/lib/actions/shopping", () => ({ addRecipeToShopping: vi.fn() }));
 vi.mock("@/lib/actions/record-cook", () => ({ recordCook: vi.fn() }));
+vi.mock("@/lib/actions/cook-notes", () => ({ saveCookNote: vi.fn() }));
 
 beforeAll(() => {
     MotionGlobalConfig.skipAnimations = true;

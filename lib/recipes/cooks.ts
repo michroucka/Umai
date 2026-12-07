@@ -1,9 +1,11 @@
 import { desc, eq, gte, isNotNull, and, max } from "drizzle-orm";
 import { db } from "@/db";
 import { cooks } from "@/db/schema";
+import { COOK_NOTE_MAX_LENGTH } from "@/lib/recipes/cook-note";
+
+export { COOK_NOTE_MAX_LENGTH };
 
 export const RECENT_COOK_DAYS = 7;
-export const COOK_NOTE_MAX_LENGTH = 1000;
 
 export type CookNote = { cookId: number; cookedAt: string; note: string };
 

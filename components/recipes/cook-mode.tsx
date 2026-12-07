@@ -64,6 +64,7 @@ export function CookMode({
 }) {
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
+    const [cookId, setCookId] = useState<number | null>(null);
     const [slide, setSlide] = useState<StepSlide>({ direction: 1, releasedAtX: 0 });
     // One past the last step is the "hotovo" screen.
     const isDone = stepIndex === stepCount;
@@ -129,7 +130,7 @@ export function CookMode({
     useEffect(() => {
         if (!isDone || cookRecorded.current) return;
         cookRecorded.current = true;
-        recordCook(recipe.id).catch(() => {});
+        recordCook(recipe.id).then(setCookId, () => {});
         onCookFinished();
     }, [isDone, recipe.id, onCookFinished]);
 
@@ -212,7 +213,7 @@ export function CookMode({
                                         className="grow touch-pan-y"
                                     >
                                         {isDone ? (
-                                            <CookDone />
+                                            <CookDone cookId={cookId} />
                                         ) : (
                                             <CookStep
                                                 step={recipe.steps[stepIndex]}
