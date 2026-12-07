@@ -12,3 +12,14 @@ export function formatLastCooked(cookedAt: string, now: Date) {
     if (daysAgo === 1) return "Naposledy vařeno včera";
     return `Naposledy vařeno před ${daysAgo} dny`;
 }
+
+const PRAGUE_UTC_OFFSETS_HOURS_LARGEST_FIRST = [2, 1];
+
+export function startOfPragueDayDaysAgo(now: Date, days: number) {
+    const targetDate = pragueDate.format(new Date(Date.parse(pragueDate.format(now)) - days * MS_PER_DAY));
+    for (const offsetHours of PRAGUE_UTC_OFFSETS_HOURS_LARGEST_FIRST) {
+        const candidate = new Date(Date.parse(targetDate) - offsetHours * 60 * 60 * 1000);
+        if (pragueDate.format(candidate) === targetDate) return candidate;
+    }
+    throw new Error(`No Prague midnight found for ${targetDate}`);
+}

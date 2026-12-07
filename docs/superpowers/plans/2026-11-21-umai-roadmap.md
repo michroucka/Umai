@@ -161,7 +161,7 @@ Features to add:
 - [x] Switch icons from Lucide to Tabler (`@tabler/icons-react`, `iconLibrary` in `components.json`, replace `lucide-react` imports incl. `components/ui`)
 - [x] Tags and filters (tags in the recipe form and AI import, tag chips filter the home page via `?tag=`)
 - [x] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
-- [ ] "Co dneska?" (what to cook today)
+- [x] "Co dneska?" (what to cook today)
 - [ ] Search by ingredient
 - [ ] Ingredients shown per step
 - [ ] Tap-to-start timers in steps

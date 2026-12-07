@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, startTransition, useOptimistic } from "react";
+import { type ReactNode, startTransition, useOptimistic, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
 import { toggleFavorite } from "@/lib/actions/toggle-favorite";
@@ -15,8 +15,10 @@ export function FavoriteButton({
     className?: string;
 }): ReactNode {
     const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(favorite);
+    const [clickCount, setClickCount] = useState(0);
 
     function handleClick() {
+        setClickCount((count) => count + 1);
         startTransition(async () => {
             try {
                 const newFavoriteState = !optimisticFavorite;
@@ -37,7 +39,13 @@ export function FavoriteButton({
             onClick={handleClick}
             className={className}
         >
-            {optimisticFavorite ? <IconHeartFilled /> : <IconHeart />}
+            {/* A new key remounts the icon, so the pop plays again on every click but not on page load. */}
+            <span
+                key={clickCount}
+                className={clickCount > 0 ? "grid place-items-center animate-pop" : "grid place-items-center"}
+            >
+                {optimisticFavorite ? <IconHeartFilled className="text-yuzu" /> : <IconHeart />}
+            </span>
         </Button>
     );
 }
