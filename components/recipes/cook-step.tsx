@@ -1,16 +1,18 @@
 import { Step } from "@/lib/types";
-import { ScalableText } from "@/components/recipes/scalable-text";
+import { CookStepText } from "@/components/recipes/cook-step-text";
 
 export function CookStep({
     step,
     stepNumber,
     stepCount,
     portionsFactor,
+    recipe,
 }: {
     step: Step;
     stepNumber: number;
     stepCount: number;
     portionsFactor: number;
+    recipe: { id: number; name: string };
 }) {
     return (
         <>
@@ -24,7 +26,13 @@ export function CookStep({
                 Krok {stepNumber} z {stepCount}
             </p>
             <p className="mt-3.5 text-2xl leading-normal font-medium whitespace-pre-wrap wrap-break-word md:text-[1.75rem] lg:max-w-[30em] lg:text-[1.95rem]">
-                <ScalableText text={step.content} factor={portionsFactor} />
+                <CookStepText
+                    text={step.content}
+                    factor={portionsFactor}
+                    stepId={step.id}
+                    stepNumber={stepNumber}
+                    recipe={recipe}
+                />
             </p>
         </>
     );

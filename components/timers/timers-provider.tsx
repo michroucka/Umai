@@ -12,7 +12,7 @@ import {
 import { playAlarmChime } from "@/lib/timers/alarm-chime";
 import { readStoredTimers, sameSnapshot, type Timer, writeStoredTimers } from "@/lib/timers/timer-storage";
 
-export type NewTimer = Pick<Timer, "durationMs" | "label" | "recipe">;
+export type NewTimer = Pick<Timer, "durationMs" | "label" | "recipe" | "source">;
 
 type TimersContextValue = {
     timers: Timer[];

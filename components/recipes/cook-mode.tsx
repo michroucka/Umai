@@ -199,6 +199,7 @@ export function CookMode({
                                                 stepNumber={stepIndex + 1}
                                                 stepCount={stepCount}
                                                 portionsFactor={portionsFactor}
+                                                recipe={{ id: recipe.id, name: recipe.name }}
                                             />
                                         )}
                                         {stepIngredients.length > 0 && (
