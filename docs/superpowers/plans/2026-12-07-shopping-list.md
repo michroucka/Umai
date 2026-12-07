@@ -201,11 +201,11 @@ Ticking and adding an own item are optimistic with `useOptimistic` over `items` 
 
 Button states (secondary variant, `IconShoppingCart`, same height as "Vařit"):
 
-| `shoppingPortions` | label | tap |
-| --- | --- | --- |
-| `null` | "Do nákupu" | `addRecipeToShopping(recipeId, portions)` |
-| equals `portions` | "V nákupu" with `IconCheck`, `aria-disabled` | nothing |
-| differs | "Upravit nákup" | `addRecipeToShopping(recipeId, portions)` |
+| `shoppingPortions` | label                                        | tap                                       |
+| ------------------ | -------------------------------------------- | ----------------------------------------- |
+| `null`             | "Do nákupu"                                  | `addRecipeToShopping(recipeId, portions)` |
+| equals `portions`  | "V nákupu" with `IconCheck`, `aria-disabled` | nothing                                   |
+| differs            | "Upravit nákup"                              | `addRecipeToShopping(recipeId, portions)` |
 
 While the action runs the button is disabled. The new state arrives through `revalidatePath` (no optimistic state needed).
 
