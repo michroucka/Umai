@@ -4,15 +4,8 @@ import { useEffect, useEffectEvent } from "react";
 import { IconX } from "@tabler/icons-react";
 import { type CountdownSnapshot, useCountdown } from "@/hooks/use-countdown";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
+import { formatClock } from "@/lib/timers/durations";
 import { cn } from "@/lib/utils";
-
-function formatClock(ms: number): string {
-    const totalSeconds = Math.ceil(ms / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = String(totalSeconds % 60).padStart(2, "0");
-    return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
-}
 
 function snapshotKey(snapshot: CountdownSnapshot) {
     if (snapshot.status === "running") return `running:${snapshot.endsAt}`;
