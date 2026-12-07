@@ -8,37 +8,55 @@ import { CookSheetContent } from "@/components/recipes/cook-sheet";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
 import { EnablePushButton } from "@/components/timers/enable-push-button";
 import { timerLabel, useTimers } from "@/components/timers/timers-provider";
+import { useHoldRepeat } from "@/hooks/use-hold-repeat";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
+import {
+    MAX_CUSTOM_SECONDS,
+    MIN_CUSTOM_SECONDS,
+    TAP_STEP_SECONDS,
+    holdStepSeconds,
+    stepCustomSeconds,
+} from "@/lib/timers/custom-duration";
+import { formatClock, formatDurationLabel } from "@/lib/timers/durations";
 import { cn } from "@/lib/utils";
 
 const PRESET_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
-const MIN_CUSTOM_MINUTES = 1;
-const MAX_CUSTOM_MINUTES = 180;
 
 // Cook mode shows every running timer here (also those from other recipes), so the dock hides meanwhile.
 export function CookTimers({ recipe, className }: { recipe: { id: number; name: string }; className?: string }) {
     const { timers, addTimer, removeTimer, saveSnapshot, setCookModeOpen } = useTimers();
     const [pickerOpen, setPickerOpen] = useState(false);
-    const [customMinutes, setCustomMinutes] = useState(5);
+    const [customSeconds, setCustomSeconds] = useState(300);
 
     useEffect(() => {
         setCookModeOpen(true);
         return () => setCookModeOpen(false);
     }, [setCookModeOpen]);
 
-    function startTimer(minutes: number) {
+    function startTimer(durationMs: number, label: string) {
         unlockAlarmChime();
         addTimer({
-            durationMs: minutes * 60_000,
-            label: `${minutes} min`,
+            durationMs,
+            label,
             recipe: { id: recipe.id, name: recipe.name },
         });
         setPickerOpen(false);
     }
 
-    function changeCustomMinutes(minutes: number) {
-        setCustomMinutes(Math.min(MAX_CUSTOM_MINUTES, Math.max(MIN_CUSTOM_MINUTES, minutes)));
+    function stepCustom(direction: 1 | -1, stepSeconds: number) {
+        setCustomSeconds((seconds) => stepCustomSeconds(seconds, direction, stepSeconds));
     }
+
+    const removeTimeHold = useHoldRepeat(
+        (repeatIndex) => stepCustom(-1, holdStepSeconds(repeatIndex)),
+        () => stepCustom(-1, TAP_STEP_SECONDS),
+        customSeconds <= MIN_CUSTOM_SECONDS,
+    );
+    const addTimeHold = useHoldRepeat(
+        (repeatIndex) => stepCustom(1, holdStepSeconds(repeatIndex)),
+        () => stepCustom(1, TAP_STEP_SECONDS),
+        customSeconds >= MAX_CUSTOM_SECONDS,
+    );
 
     return (
         <div className={cn("flex items-center gap-2", className)}>
@@ -66,7 +84,7 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                                 key={minutes}
                                 variant="slate"
                                 className="h-14 bg-ink text-lg tabular-nums hover:bg-slate-hi"
-                                onClick={() => startTimer(minutes)}
+                                onClick={() => startTimer(minutes * 60_000, `${minutes} min`)}
                             >
                                 {minutes} min
                             </Button>
@@ -78,27 +96,32 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => changeCustomMinutes(customMinutes - 1)}
-                                disabled={customMinutes <= MIN_CUSTOM_MINUTES}
-                                aria-label="Ubrat minutu"
+                                {...removeTimeHold}
+                                disabled={customSeconds <= MIN_CUSTOM_SECONDS}
+                                aria-label="Ubrat čas"
                             >
                                 <IconMinus className="size-5.5" />
                             </Button>
                             <output className="min-w-16 text-center text-xl font-bold tabular-nums">
-                                {customMinutes}
-                                <span className="block -mt-0.5 text-[.7rem] font-medium text-rice-dim">min</span>
+                                {formatClock(customSeconds * 1000)}
                             </output>
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => changeCustomMinutes(customMinutes + 1)}
-                                disabled={customMinutes >= MAX_CUSTOM_MINUTES}
-                                aria-label="Přidat minutu"
+                                {...addTimeHold}
+                                disabled={customSeconds >= MAX_CUSTOM_SECONDS}
+                                aria-label="Přidat čas"
                             >
                                 <IconPlus className="size-5.5" />
                             </Button>
                         </div>
-                        <Button className="h-14 flex-1" onClick={() => startTimer(customMinutes)}>
+                        <Button
+                            className="h-14 flex-1"
+                            onClick={() => {
+                                const durationMs = customSeconds * 1000;
+                                startTimer(durationMs, formatDurationLabel(durationMs));
+                            }}
+                        >
                             Spustit
                         </Button>
                     </div>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CookTimers } from "@/components/recipes/cook-timers";
 import { TimersProvider } from "@/components/timers/timers-provider";
@@ -87,17 +87,87 @@ describe("CookTimers", () => {
         expect(screen.getByText("5:00")).toBeTruthy();
     });
 
-    it("starts a custom number of minutes", async () => {
-        mockCountdown({ remainingMs: 360_000, status: "running" });
+    it("starts a custom duration in half minutes", async () => {
+        mockCountdown({ remainingMs: 330_000, status: "running" });
         const user = userEvent.setup();
         renderCookTimers();
 
         await user.click(screen.getByRole("button", { name: "Časovač" }));
-        await user.click(await screen.findByRole("button", { name: "Přidat minutu" }));
+        expect(await screen.findByText("5:00")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Přidat čas" }));
+        expect(screen.getByText("5:30")).toBeTruthy();
         await user.click(screen.getByRole("button", { name: "Spustit" }));
 
-        expect(vi.mocked(useCountdown).mock.lastCall?.[0]).toBe(360_000);
-        expect(screen.getByText("6:00")).toBeTruthy();
+        expect(vi.mocked(useCountdown).mock.lastCall?.[0]).toBe(330_000);
+        expect(screen.getByRole("button", { name: "Zrušit časovač 5 min 30 s" })).toBeTruthy();
+    });
+
+    it("disables the stepper at both ends of the range", async () => {
+        const user = userEvent.setup();
+        renderCookTimers();
+        await user.click(screen.getByRole("button", { name: "Časovač" }));
+        const remove = await screen.findByRole("button", { name: "Ubrat čas" });
+        const add = screen.getByRole("button", { name: "Přidat čas" });
+
+        for (let step = 0; step < 9; step++) await user.click(remove);
+        expect(screen.getByText("0:30")).toBeTruthy();
+        expect(remove.hasAttribute("disabled")).toBe(true);
+
+        for (let step = 0; step < 359; step++) await user.click(add);
+        expect(screen.getByText("3:00:00")).toBeTruthy();
+        expect(add.hasAttribute("disabled")).toBe(true);
+    });
+
+    it("adds a time step when Enter is pressed on the button", async () => {
+        const user = userEvent.setup();
+        renderCookTimers();
+        await user.click(screen.getByRole("button", { name: "Časovač" }));
+        (await screen.findByRole("button", { name: "Přidat čas" })).focus();
+
+        await user.keyboard("{Enter}");
+
+        expect(screen.getByText("5:30")).toBeTruthy();
+    });
+
+    describe("holding the stepper", () => {
+        async function openPickerWithFakeTimers() {
+            const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+            renderCookTimers();
+            await user.click(screen.getByRole("button", { name: "Časovač" }));
+            return screen.findByRole("button", { name: "Přidat čas" });
+        }
+
+        beforeEach(() => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it("repeats after 400 ms and speeds up to 5 minute steps", async () => {
+            const add = await openPickerWithFakeTimers();
+
+            fireEvent.pointerDown(add);
+            act(() => vi.advanceTimersByTime(400));
+            expect(screen.getByText("6:00")).toBeTruthy();
+            for (let repeat = 0; repeat < 3; repeat++) act(() => vi.advanceTimersByTime(150));
+            expect(screen.getByText("9:00")).toBeTruthy();
+            act(() => vi.advanceTimersByTime(150));
+            expect(screen.getByText("10:00")).toBeTruthy();
+            fireEvent.pointerUp(add);
+        });
+
+        it("does not add a tap step on release after a hold", async () => {
+            const add = await openPickerWithFakeTimers();
+
+            fireEvent.pointerDown(add);
+            act(() => vi.advanceTimersByTime(400));
+            fireEvent.pointerUp(add);
+            fireEvent.click(add);
+
+            expect(screen.getByText("6:00")).toBeTruthy();
+        });
     });
 
     it("pauses a running timer", async () => {
