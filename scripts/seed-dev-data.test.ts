@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
-import { ingredients, recipeTags, recipes, steps, tags } from "@/db/schema";
+import { cooks, ingredients, recipeTags, recipes, steps, tags } from "@/db/schema";
+import { listRecentlyCookedRecipeIds } from "@/lib/recipes/cooks";
 import { parseScalable } from "@/lib/utils";
 import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
 
@@ -63,6 +64,24 @@ describe("seedDevData", () => {
         expect(await db.select().from(recipeTags)).toHaveLength(linkCount);
     });
 
+    it("marks the sample favorites and records their cooks", async () => {
+        const now = new Date("2026-12-07T12:00:00Z");
+        seedDevData(sqlite, { now });
+
+        const stored = await db.select().from(recipes);
+        const favoriteNames = stored.filter((recipe) => recipe.favorite).map((recipe) => recipe.name);
+        expect(favoriteNames).toEqual(SAMPLE_RECIPES.filter((recipe) => recipe.favorite).map((recipe) => recipe.name));
+        expect(favoriteNames.length).toBeGreaterThan(0);
+
+        const cookCount = SAMPLE_RECIPES.reduce((sum, recipe) => sum + (recipe.cookedDaysAgo?.length ?? 0), 0);
+        expect(await db.select().from(cooks)).toHaveLength(cookCount);
+
+        const recentlyCookedNames = (await listRecentlyCookedRecipeIds()).map(
+            (id) => stored.find((recipe) => recipe.id === id)!.name,
+        );
+        expect(recentlyCookedNames[0]).toBe("Kuřecí curry s rýží");
+    });
+
     it("refuses to add duplicates when recipes already exist", () => {
         seedDevData(sqlite);
 
@@ -102,6 +121,7 @@ describe("clearRecipes", () => {
         expect(await db.select().from(steps)).toEqual([]);
         expect(await db.select().from(recipeTags)).toEqual([]);
         expect(await db.select().from(tags)).toEqual([]);
+        expect(await db.select().from(cooks)).toEqual([]);
     });
 
     it("does nothing on an empty database", () => {

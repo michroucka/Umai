@@ -132,10 +132,10 @@ Claude writes the tests and skeletons, explains `useOptimistic`, `useTransition`
 
 - Consumes: `FavoriteButton` (Task 4), `recipe.favorite`.
 
-- [ ] **Step 1: Failing test.** `recipe-card.test.tsx`: the heart button is not inside the card link (`button.closest("a")` is `null`) and has `aria-pressed` matching `recipe.favorite`.
-- [ ] **Step 2:** Card: outer `relative` wrapper, the link as before, `FavoriteButton` absolute at the photo's top-right (`top-2 right-2`, smaller glass button). Hero: `FavoriteButton` in the photo bar left of the "…" menu (`flex gap-2` group). Tests pass.
-- [ ] **Step 3:** Seed: `favorite: true` on 3 samples, a few `cooks` rows (from `daysAgo`); `clearRecipes` deletes cooks too. Extend the seed test.
-- [ ] **Step 4:** `e2e/favorites.spec.ts` (model: `e2e/tags.spec.ts`): create a recipe, open it, tap "Přidat do oblíbených", back home, "Oblíbené" chip -> URL `?fav=1`, recipe listed; open it, go through cook mode to "Dobrou chuť!", close, see "Naposledy vařeno dnes"; home without filter shows it under "Naposledy vařené"; delete the recipe.
-- [ ] **Step 5:** `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` (set `E2E_PORT` if 3100 is taken).
-- [ ] **Step 6:** CLAUDE.md: a short "Favorites and cooks" note (shared `favorite` column, `cooks` written once per cook-mode session, `?fav=1`). Tick "Favorites and recently cooked" in the roadmap.
-- [ ] **Step 7:** Commit "Place favorite hearts, seed favorites, add E2E test".
+- [x] **Step 1: Failing test.** `recipe-card.test.tsx`: the heart button is not inside the card link (`button.closest("a")` is `null`) and has `aria-pressed` matching `recipe.favorite`.
+- [x] **Step 2:** Card: outer `relative` wrapper, the link as before, `FavoriteButton` absolute at the photo's top-right (`top-2 right-2`, smaller glass button). Hero: `FavoriteButton` in the photo bar left of the "…" menu (`flex gap-2` group). Tests pass.
+- [x] **Step 3:** Seed: `favorite: true` on 3 samples, a few `cooks` rows (from `daysAgo`); `clearRecipes` deletes cooks too. Extend the seed test.
+- [x] **Step 4:** `e2e/favorites.spec.ts` (model: `e2e/tags.spec.ts`): create a recipe, open it, tap "Přidat do oblíbených", back home, "Oblíbené" chip -> URL `?fav=1`, recipe listed; open it, go through cook mode to "Dobrou chuť!", close, see "Naposledy vařeno dnes"; home without filter shows it under "Naposledy vařené"; delete the recipe.
+- [x] **Step 5:** `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` (set `E2E_PORT` if 3100 is taken).
+- [x] **Step 6:** CLAUDE.md: a short "Favorites and cooks" note (shared `favorite` column, `cooks` written once per cook-mode session, `?fav=1`). Tick "Favorites and recently cooked" in the roadmap.
+- [x] **Step 7:** Commit "Place favorite hearts, seed favorites, add E2E test".

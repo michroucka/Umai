@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CSSProperties } from "react";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
+import { FavoriteButton } from "@/components/recipes/favorite-button";
 
 export function RecipeCard({
     recipe,
@@ -15,29 +16,31 @@ export function RecipeCard({
     className?: string;
 }) {
     return (
-        <Link
-            href={`/recipes/${recipe.id}`}
-            transitionTypes={["nav-forward"]}
-            className={cn("group block animate-rise [animation-delay:calc(var(--i)*45ms)]", className)}
+        <div
+            className={cn("relative animate-rise [animation-delay:calc(var(--i)*45ms)]", className)}
             style={{ "--i": index } as CSSProperties}
         >
-            <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover:-translate-y-0.75 lg:will-change-transform">
-                <RecipePhoto src={recipe.image} id={recipe.id} />
-            </div>
-            <div>
-                <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
-                <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
-                    {!!recipe.prepTime && (
-                        <>
-                            <span>{formatPrepTime(recipe.prepTime)}</span>
-                            <span aria-hidden>·</span>
-                        </>
-                    )}
-                    <span>
-                        {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
-                    </span>
+            <Link href={`/recipes/${recipe.id}`} transitionTypes={["nav-forward"]} className="group block">
+                <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover:-translate-y-0.75 lg:will-change-transform">
+                    <RecipePhoto src={recipe.image} id={recipe.id} />
                 </div>
-            </div>
-        </Link>
+                <div>
+                    <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
+                    <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
+                        {!!recipe.prepTime && (
+                            <>
+                                <span>{formatPrepTime(recipe.prepTime)}</span>
+                                <span aria-hidden>·</span>
+                            </>
+                        )}
+                        <span>
+                            {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
+                        </span>
+                    </div>
+                </div>
+            </Link>
+            {/* Outside the link: a button inside an <a> is invalid and its tap would also open the recipe. */}
+            <FavoriteButton recipeId={recipe.id} favorite={recipe.favorite} className="absolute top-2 right-2 size-9" />
+        </div>
     );
 }
