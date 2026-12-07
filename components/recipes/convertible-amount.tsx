@@ -34,7 +34,7 @@ export function ConvertibleAmount({
                 )}
             >
                 {formatted}
-                <IconScale aria-hidden="true" className="ml-[.2em] inline size-[.9em] align-baseline text-rice-dim" />
+                <IconScale aria-hidden="true" className="ml-[.2em] inline size-[.7em] align-baseline text-rice-dim" />
             </PopoverTrigger>
             <PopoverContent
                 side="top"

@@ -233,7 +233,7 @@ git commit -m "Convert spoons and cups to grams and millilitres from an ingredie
 
 - Consumes: `formatQuantity` (Task 1), `spoonUnitOf`, `describeConversion` (Task 2).
 - Produces:
-  - `ConvertibleAmount({ amount, unit, ingredientText, className }: { amount: number; unit: string; ingredientText: string; className?: string })` – `"use client"`. For a spoon or cup unit: a `button` (accessible name `{formatted}, převést`) with the formatted amount and `IconScale` (`size-[.9em] text-rice-dim`), opening a `Popover` whose content is `describeConversion(...)`. Otherwise a plain `span` with the formatted amount.
+  - `ConvertibleAmount({ amount, unit, ingredientText, className }: { amount: number; unit: string; ingredientText: string; className?: string })` – `"use client"`. For a spoon or cup unit: a `button` (accessible name `{formatted}, převést`) with the formatted amount and `IconScale` (`size-[.7em] text-rice-dim`), opening a `Popover` whose content is `describeConversion(...)`. Otherwise a plain `span` with the formatted amount.
   - `ScaledAmount({ value, unit, factor, ingredientText })` – `ingredientText` is new, defaulting to `""`.
   - `textAfterAmount(segments: Segment[], index: number): string` in `scalable-text.tsx` (or next to `parseScalable`): the first four words of the next text segment, used as `ingredientText` for amounts in step text and notes.
 
