@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipes/recipe-card";
 import { RecentlyCooked } from "@/components/recipes/recently-cooked";
 import { TagFilter } from "@/components/recipes/tag-filter";
+import { WhatToCook } from "@/components/recipes/what-to-cook";
 import { RecipeWithTags } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -17,10 +18,12 @@ export function RecipeList({
     recipes,
     tags,
     recentlyCookedIds,
+    cookedThisWeekIds,
 }: {
     recipes: RecipeWithTags[];
     tags: string[];
     recentlyCookedIds: number[];
+    cookedThisWeekIds: number[];
 }) {
     const [nameFilter, setNameFilter] = useState<string>("");
     const searchParams = useSearchParams();
@@ -39,26 +42,37 @@ export function RecipeList({
 
     return (
         <>
-            <label className="flex items-center gap-2.5 bg-slate rounded-2xl px-3.5 min-h-13 border border-transparent transition-colors duration-200 focus-within:border-nori-light">
-                <IconSearch size={22} aria-hidden />
-                <input
-                    className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
-                    type="search"
-                    placeholder="Hledat recept…"
-                    aria-label="Hledat"
-                    value={nameFilter}
-                    onChange={(e) => setNameFilter(e.target.value)}
+            {/* From lg the button sits beside the search and the chips go below both; on phones it follows the chips. */}
+            <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-x-4 lg:items-stretch">
+                <label className="flex items-center gap-2.5 bg-slate rounded-2xl px-3.5 min-h-13 border border-transparent transition-colors duration-200 focus-within:border-nori-light">
+                    <IconSearch size={22} aria-hidden />
+                    <input
+                        className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
+                        type="search"
+                        placeholder="Hledat recept…"
+                        aria-label="Hledat"
+                        value={nameFilter}
+                        onChange={(e) => setNameFilter(e.target.value)}
+                    />
+                </label>
+                {(tags.length > 0 || hasFavorites || favoritesOnly) && (
+                    <div className="lg:col-span-2">
+                        <TagFilter
+                            tags={tags}
+                            selected={selectedTags}
+                            onChange={writeSelectedTags}
+                            favoritesOnly={favoritesOnly}
+                            onFavoritesChange={writeFavoritesOnly}
+                        />
+                    </div>
+                )}
+                <WhatToCook
+                    recipes={filteredRecipes}
+                    recentlyCookedIds={cookedThisWeekIds}
+                    isFiltering={isFiltering}
+                    className="mt-4.5 lg:mt-0 lg:col-start-2 lg:row-start-1"
                 />
-            </label>
-            {(tags.length > 0 || hasFavorites || favoritesOnly) && (
-                <TagFilter
-                    tags={tags}
-                    selected={selectedTags}
-                    onChange={writeSelectedTags}
-                    favoritesOnly={favoritesOnly}
-                    onFavoritesChange={writeFavoritesOnly}
-                />
-            )}
+            </div>
             {recentlyCookedRecipes.length > 0 && <RecentlyCooked recipes={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
                 <div className="flex items-baseline justify-between mt-7 mb-3">

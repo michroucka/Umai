@@ -6,7 +6,8 @@ import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import Link from "next/link";
 import { requireDevice } from "@/lib/auth/session";
 import { PageTransition } from "@/components/layout/page-transition";
-import { listRecentlyCookedRecipeIds } from "@/lib/recipes/cooks";
+import { RECENT_COOK_DAYS, listRecentlyCookedRecipeIds, listRecipeIdsCookedSince } from "@/lib/recipes/cooks";
+import { startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 import { getTagsByRecipe, listTagNames } from "@/lib/recipes/tags";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +15,12 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
     // The proxy only checks that a cookie exists; a revoked device still has one.
     const device = await requireDevice();
-    const [allRecipes, tagsByRecipe, tagNames, recentlyCookedIds] = await Promise.all([
+    const [allRecipes, tagsByRecipe, tagNames, recentlyCookedIds, cookedThisWeekIds] = await Promise.all([
         db.select().from(recipes),
         getTagsByRecipe(),
         listTagNames(),
         listRecentlyCookedRecipeIds(),
+        listRecipeIdsCookedSince(startOfPragueDayDaysAgo(new Date(), RECENT_COOK_DAYS - 1)),
     ]);
     const recipesWithTags = allRecipes.map((recipe) => ({ ...recipe, tags: tagsByRecipe.get(recipe.id) ?? [] }));
 
@@ -47,7 +49,12 @@ export default async function Home() {
                 <h1 className="font-serif text-[2.441rem] leading-[1.05] mt-5.5 mb-4.5 md:mt-9 lg:text-5xl">
                     Co dnes uvaříme?
                 </h1>
-                <RecipeList recipes={recipesWithTags} tags={tagNames} recentlyCookedIds={recentlyCookedIds} />
+                <RecipeList
+                    recipes={recipesWithTags}
+                    tags={tagNames}
+                    recentlyCookedIds={recentlyCookedIds}
+                    cookedThisWeekIds={cookedThisWeekIds}
+                />
             </div>
         </PageTransition>
     );
