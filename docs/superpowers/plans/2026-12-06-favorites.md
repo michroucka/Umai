@@ -116,9 +116,9 @@ Claude writes the tests and skeletons, explains `useOptimistic`, `useTransition`
 
 - [x] **Step 1 (Claude):** Tests. Action: sets `true` then `false`, revalidates both paths, without a device throws and changes nothing. Button (mock the action): shows the pressed state right after the click while the action promise is still pending; the label flips to "Odebrat z oblíbených"; when the action rejects, `aria-pressed` returns to `false` and nothing is thrown to the test; the action is called with `(recipeId, true)`.
 - [x] **Step 2 (Claude):** Skeletons with the exact signatures and `throw new Error("Not implemented")`; tests fail. Commit "Add favorite toggle tests and skeleton".
-- [ ] **Step 3 (user):** Implement both. Hint for the failure test: an error thrown inside `startTransition` reaches the error boundary, so catch it.
-- [ ] **Step 4:** `npm test`, typecheck; Claude reviews.
-- [ ] **Step 5:** Commit "Toggle favorites with an optimistic heart".
+- [x] **Step 3 (user):** Implement both. Hint for the failure test: an error thrown inside `startTransition` reaches the error boundary, so catch it.
+- [x] **Step 4:** `npm test`, typecheck; Claude reviews.
+- [x] **Step 5:** Commit "Toggle favorites with an optimistic heart".
 
 ### Task 5: Place the hearts, seed, E2E, docs
 
