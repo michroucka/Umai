@@ -46,7 +46,7 @@ function CookNoteForm({ cookId, recordFailed, note, onNoteChange, saved, onSaved
 
     return (
         <>
-            <p role="status" className="mt-6 text-sm text-muted-foreground empty:hidden">
+            <p role="status" className="mt-6 text-sm text-muted-foreground empty:mt-0">
                 {saved ? "Poznámka uložena" : ""}
             </p>
             {!saved && (
