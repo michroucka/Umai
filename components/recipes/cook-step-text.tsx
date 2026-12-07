@@ -10,9 +10,10 @@ type CookStepTextProps = {
     stepId: number;
     stepNumber: number;
     recipe: { id: number; name: string };
+    shouldIgnoreTap?: () => boolean;
 };
 
-export function CookStepText({ text, factor, stepId, stepNumber, recipe }: CookStepTextProps) {
+export function CookStepText({ text, factor, stepId, stepNumber, recipe, shouldIgnoreTap }: CookStepTextProps) {
     return (
         <>
             {parseScalable(text).map((segment, i) => {
@@ -31,6 +32,7 @@ export function CookStepText({ text, factor, stepId, stepNumber, recipe }: CookS
                                     stepId={stepId}
                                     stepNumber={stepNumber}
                                     recipe={recipe}
+                                    shouldIgnoreTap={shouldIgnoreTap}
                                 />
                             ) : (
                                 <Fragment key={j}>{part.value}</Fragment>

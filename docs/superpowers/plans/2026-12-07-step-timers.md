@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Branch `step-timers`, one commit per task, no Co-Authored-By trailer.
-- No em dash (U+2014) and no `→` anywhere (code, comments, copy, commits); use `–` or `-` and `->`.
+- No em dash (U+2014) and no `U+2192` anywhere (code, comments, copy, commits); use `–` or `-` and `->`.
 - Self-documenting names; comments only for the "why".
 - Code style of the repo: 4-space indent, Prettier (`npm run format`).
 - Tappable times only in cook mode; the recipe detail page (`recipe-step-list.tsx`) stays plain text.

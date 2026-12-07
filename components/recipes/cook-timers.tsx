@@ -105,7 +105,7 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                                 key={minutes}
                                 variant="slate"
                                 className="h-14 bg-ink text-lg tabular-nums hover:bg-slate-hi"
-                                onClick={() => startTimer(minutes * 60_000, `${minutes} min`)}
+                                onClick={() => startTimer(minutes * 60_000, formatDurationLabel(minutes * 60_000))}
                             >
                                 {minutes} min
                             </Button>

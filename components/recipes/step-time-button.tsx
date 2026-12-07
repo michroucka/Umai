@@ -15,12 +15,14 @@ export function StepTimeButton({
     stepId,
     stepNumber,
     recipe,
+    shouldIgnoreTap,
 }: {
     text: string;
     durationMs: number;
     stepId: number;
     stepNumber: number;
     recipe: { id: number; name: string };
+    shouldIgnoreTap?: () => boolean;
 }) {
     const { timers, addTimer } = useTimers();
     const source = stepTimerSource(stepId, durationMs);
@@ -28,7 +30,7 @@ export function StepTimeButton({
     const durationLabel = formatDurationLabel(durationMs);
 
     function startTimer() {
-        if (active) return;
+        if (active || shouldIgnoreTap?.()) return;
         unlockAlarmChime();
         addTimer({ durationMs, label: `Krok ${stepNumber} · ${durationLabel}`, recipe, source });
     }
@@ -36,7 +38,7 @@ export function StepTimeButton({
     return (
         <button
             type="button"
-            aria-pressed={active}
+            aria-disabled={active || undefined}
             aria-label={active ? `Časovač ${durationLabel} běží` : `Spustit časovač ${durationLabel}`}
             onClick={startTimer}
             className={`font-semibold underline decoration-yuzu decoration-2 underline-offset-4 ${active ? "text-yuzu" : ""}`}

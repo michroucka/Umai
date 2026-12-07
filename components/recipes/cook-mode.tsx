@@ -64,6 +64,7 @@ export function CookMode({
     const isDone = stepIndex === stepCount;
     const isLastStep = stepIndex === stepCount - 1;
     const cookRecorded = useRef(false);
+    const isDraggingRef = useRef(false);
     const stepIngredients = isDone
         ? []
         : ingredientsMentionedInStep(recipe.ingredients, recipe.steps[stepIndex].content);
@@ -96,7 +97,19 @@ export function CookMode({
         setStepIndex(nextIndex);
     }
 
+    function isDragging() {
+        return isDraggingRef.current;
+    }
+
+    function markDragStarted() {
+        isDraggingRef.current = true;
+    }
+
     function changeStepOnSwipe(_: PointerEvent | MouseEvent | TouchEvent, { offset }: PanInfo) {
+        // The click of a mouse drag still fires after the drag ends, so taps are ignored a moment longer.
+        setTimeout(() => {
+            isDraggingRef.current = false;
+        }, 0);
         if (Math.abs(offset.x) < SWIPE_THRESHOLD_PX || Math.abs(offset.x) < Math.abs(offset.y)) return;
         goToStep(stepIndex + (offset.x < 0 ? 1 : -1));
     }
@@ -188,6 +201,7 @@ export function CookMode({
                                         dragDirectionLock
                                         dragSnapToOrigin
                                         dragElastic={0.35}
+                                        onDragStart={markDragStarted}
                                         onDragEnd={changeStepOnSwipe}
                                         className="grow touch-pan-y"
                                     >
@@ -200,6 +214,7 @@ export function CookMode({
                                                 stepCount={stepCount}
                                                 portionsFactor={portionsFactor}
                                                 recipe={{ id: recipe.id, name: recipe.name }}
+                                                shouldIgnoreTap={isDragging}
                                             />
                                         )}
                                         {stepIngredients.length > 0 && (

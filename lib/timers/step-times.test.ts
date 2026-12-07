@@ -70,4 +70,16 @@ describe("splitStepTimes", () => {
         expect(parts.map((part) => part.value).join("")).toBe(text);
         expect(parts.every((part) => part.value !== "")).toBe(true);
     });
+
+    it("keeps a time of exactly 24 h", () => {
+        expect(times("marinuj 24 h")).toEqual([{ type: "time", value: "24 h", durationMs: 86_400_000 }]);
+    });
+
+    it.each(["marinuj 48 h", "počkej 0 min", "vař 0–1 min", "dej 1/2 h", "dej 1 1/2 hodiny"])(
+        "leaves %s as plain text",
+        (text) => {
+            expect(times(text)).toEqual([]);
+            expect(splitStepTimes(text)).toEqual([{ type: "text", value: text }]);
+        },
+    );
 });

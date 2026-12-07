@@ -87,6 +87,14 @@ describe("CookTimers", () => {
         expect(screen.getByText("5:00")).toBeTruthy();
     });
 
+    it("labels the 60 min preset like a stepper or step timer would", async () => {
+        mockCountdown({ remainingMs: 3_600_000, status: "running" });
+
+        await startTimer("60 min");
+
+        expect(screen.getByRole("button", { name: /Zrušit časovač 1 h/ })).toBeTruthy();
+    });
+
     it("starts a custom duration in half minutes", async () => {
         mockCountdown({ remainingMs: 330_000, status: "running" });
         const user = userEvent.setup();

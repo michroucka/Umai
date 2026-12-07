@@ -1,3 +1,5 @@
+import { MAX_TIMER_MS } from "@/lib/timers/timer-limits";
+
 export type StepTextPart = { type: "text"; value: string } | { type: "time"; value: string; durationMs: number };
 
 type TimeUnit = { rank: number; ms: number };
@@ -10,7 +12,7 @@ const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
 // Longest alternatives first, so "minut" is not cut short to "min".
 const UNIT = String.raw`hodin[auy]?|hod|h|minut[auy]?|min|sekund[auy]?|sek|s`;
 const CHUNK_TAIL = String.raw`\s*(?<unit>${UNIT})(?!\p{L})`;
-const FIRST_CHUNK = String.raw`(?<![\p{L}\d])(?<number>${NUMBER})(?:\s*[–-]\s*${NUMBER})?${CHUNK_TAIL}`;
+const FIRST_CHUNK = String.raw`(?<![\p{L}\d/])(?<number>${NUMBER})(?:\s*[–-]\s*${NUMBER})?${CHUNK_TAIL}`;
 const FOLLOWING_CHUNK = String.raw`\s+(?<number>${NUMBER})${CHUNK_TAIL}`;
 
 const firstChunkPattern = new RegExp(FIRST_CHUNK, "giu");
@@ -50,10 +52,12 @@ export function splitStepTimes(text: string): StepTextPart[] {
             end += following[0].length;
         }
 
+        firstChunkPattern.lastIndex = end;
+        if (durationMs <= 0 || durationMs > MAX_TIMER_MS) continue;
+
         if (first.index > textStart) parts.push({ type: "text", value: text.slice(textStart, first.index) });
         parts.push({ type: "time", value: text.slice(first.index, end), durationMs });
         textStart = end;
-        firstChunkPattern.lastIndex = end;
     }
 
     if (textStart < text.length) parts.push({ type: "text", value: text.slice(textStart) });

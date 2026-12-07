@@ -11,10 +11,24 @@ import { readStoredTimers, type Timer, writeStoredTimers } from "@/lib/timers/ti
 const recipe = { id: 1, name: "Palačinky" };
 const stepId = 11;
 
-function renderStepText(text: string, { factor = 1, stepNumber = 1 } = {}) {
+function renderStepText(
+    text: string,
+    {
+        factor = 1,
+        stepNumber = 1,
+        shouldIgnoreTap,
+    }: { factor?: number; stepNumber?: number; shouldIgnoreTap?: () => boolean } = {},
+) {
     render(
         <TimersProvider>
-            <CookStepText text={text} factor={factor} stepId={stepId} stepNumber={stepNumber} recipe={recipe} />
+            <CookStepText
+                text={text}
+                factor={factor}
+                stepId={stepId}
+                stepNumber={stepNumber}
+                recipe={recipe}
+                shouldIgnoreTap={shouldIgnoreTap}
+            />
         </TimersProvider>,
     );
 }
@@ -43,6 +57,19 @@ describe("CookStepText", () => {
         });
     });
 
+    it("ignores a tap while the step is being dragged", async () => {
+        let dragging = true;
+        renderStepText("Duš 15 min.", { shouldIgnoreTap: () => dragging });
+        const button = screen.getByRole("button", { name: "Spustit časovač 15 min" });
+
+        await userEvent.click(button);
+        expect(readStoredTimers(localStorage)).toHaveLength(0);
+
+        dragging = false;
+        await userEvent.click(button);
+        await waitFor(() => expect(readStoredTimers(localStorage)).toHaveLength(1));
+    });
+
     it("starts the shorter time of a range", async () => {
         renderStepText("Vař 10–12 min");
 
@@ -60,7 +87,7 @@ describe("CookStepText", () => {
         const runningButton = await screen.findByRole("button", { name: "Časovač 15 min běží" });
         await user.click(runningButton);
 
-        expect(runningButton.getAttribute("aria-pressed")).toBe("true");
+        expect(runningButton.getAttribute("aria-disabled")).toBe("true");
         expect(readStoredTimers(localStorage)).toHaveLength(1);
     });
 

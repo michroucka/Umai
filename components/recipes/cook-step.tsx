@@ -7,12 +7,14 @@ export function CookStep({
     stepCount,
     portionsFactor,
     recipe,
+    shouldIgnoreTap,
 }: {
     step: Step;
     stepNumber: number;
     stepCount: number;
     portionsFactor: number;
     recipe: { id: number; name: string };
+    shouldIgnoreTap?: () => boolean;
 }) {
     return (
         <>
@@ -32,6 +34,7 @@ export function CookStep({
                     stepId={step.id}
                     stepNumber={stepNumber}
                     recipe={recipe}
+                    shouldIgnoreTap={shouldIgnoreTap}
                 />
             </p>
         </>
