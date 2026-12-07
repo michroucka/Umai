@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CookTimers } from "@/components/recipes/cook-timers";
+import { FIRST_REPEAT_DELAY_MS, REPEAT_INTERVAL_MS } from "@/hooks/use-hold-repeat";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { useCountdown, type Countdown, type CountdownSnapshot } from "@/hooks/use-countdown";
 import { BELL_PARTIALS, CHIME_NOTES_HZ, RING_START_TIMES_S } from "@/lib/timers/alarm-chime";
@@ -153,15 +154,15 @@ describe("CookTimers", () => {
             vi.useRealTimers();
         });
 
-        it("repeats after 400 ms and speeds up to 5 minute steps", async () => {
+        it("repeats after the first delay and speeds up to 5 minute steps", async () => {
             const add = await openPickerWithFakeTimers();
 
             fireEvent.pointerDown(add);
-            act(() => vi.advanceTimersByTime(400));
+            act(() => vi.advanceTimersByTime(FIRST_REPEAT_DELAY_MS));
             expect(screen.getByText("6:00")).toBeTruthy();
-            for (let repeat = 0; repeat < 3; repeat++) act(() => vi.advanceTimersByTime(150));
+            for (let repeat = 0; repeat < 3; repeat++) act(() => vi.advanceTimersByTime(REPEAT_INTERVAL_MS));
             expect(screen.getByText("9:00")).toBeTruthy();
-            act(() => vi.advanceTimersByTime(150));
+            act(() => vi.advanceTimersByTime(REPEAT_INTERVAL_MS));
             expect(screen.getByText("10:00")).toBeTruthy();
             fireEvent.pointerUp(add);
         });
@@ -170,7 +171,7 @@ describe("CookTimers", () => {
             const add = await openPickerWithFakeTimers();
 
             fireEvent.pointerDown(add);
-            act(() => vi.advanceTimersByTime(400));
+            act(() => vi.advanceTimersByTime(FIRST_REPEAT_DELAY_MS));
             fireEvent.pointerUp(add);
             fireEvent.click(add);
 

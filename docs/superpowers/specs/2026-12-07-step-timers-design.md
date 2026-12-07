@@ -50,7 +50,7 @@ The user cooks in cook mode, step by step. When a step says "duš 15 min", one t
 
 ## My calls (check these)
 
-- Repeat timing while held: first repeat after 400 ms, then every ~150 ms; 4 repeats by 1 min, the next 6 by 5 min, then by 10 min. With bigger steps the value snaps to that step's multiple (7:30 + 5 min -> 10:00), so it lands on round numbers.
+- Repeat timing while held: first repeat after 500 ms, then every 300 ms (slowed down from 400/150 ms after trying it); 4 repeats by 1 min, the next 6 by 5 min, then by 10 min. With bigger steps the value snaps to that step's multiple (7:30 + 5 min -> 10:00), so it lands on round numbers.
 - "Same timer" for the repeat-tap guard means same recipe, same step and same duration.
 - The roadmap gets a sub-item for the manual timer's half minutes.
 

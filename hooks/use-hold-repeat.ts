@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
-const FIRST_REPEAT_DELAY_MS = 400;
-const REPEAT_INTERVAL_MS = 150;
+export const FIRST_REPEAT_DELAY_MS = 500;
+export const REPEAT_INTERVAL_MS = 300;
 
 export function useHoldRepeat(onRepeat: (repeatIndex: number) => void, onTap: () => void, disabled: boolean) {
     const onRepeatRef = useRef(onRepeat);
