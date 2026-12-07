@@ -16,6 +16,7 @@ const timerSchema = z.object({
     label: z.string(),
     durationMs: z.number().positive(),
     recipe: z.object({ id: z.number().int(), name: z.string() }),
+    source: z.string().optional(),
     snapshot: countdownSnapshotSchema,
 });
 

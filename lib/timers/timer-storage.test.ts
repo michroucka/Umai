@@ -31,6 +31,20 @@ describe("timer storage", () => {
         expect(readStoredTimers(localStorage)).toEqual([runningTimer, pausedTimer]);
     });
 
+    it("loads timers saved without a source", () => {
+        store({ version: 1, timers: [runningTimer] });
+
+        expect(readStoredTimers(localStorage)[0].source).toBeUndefined();
+    });
+
+    it("keeps the source", () => {
+        const stepTimer: Timer = { ...runningTimer, source: "step:4:900000" };
+
+        writeStoredTimers(localStorage, [stepTimer]);
+
+        expect(readStoredTimers(localStorage)).toEqual([stepTimer]);
+    });
+
     it("gives an empty list when nothing is saved", () => {
         expect(readStoredTimers(localStorage)).toEqual([]);
     });

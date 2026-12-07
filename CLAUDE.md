@@ -47,6 +47,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - `instrumentation.ts` starts `lib/push/push-scheduler.ts`: every 2 s it takes due pushes from SQLite and sends them with `web-push`, so pending pushes survive a restart. Gone subscriptions (404/410) are deleted.
 - `public/sw.js` only shows notifications (no fetch handler, no caching) and is excluded from the proxy matcher.
 - VAPID keys come from `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` at runtime (the Docker image is built without `.env`, so no `NEXT_PUBLIC_` key); the layout passes the public key to the client. Without them push is off. Generate with `npx web-push generate-vapid-keys` once and keep them: existing browser subscriptions are bound to the public key, so new keys break push until each browser subscribes again.
+- Times in step text ("15 min") are found by `lib/timers/step-times.ts` and are buttons only in cook mode. `Timer.source` (`step:{stepId}:{durationMs}`) stops a second timer for the same step time while one runs.
 - On iOS push works only in the app added to the home screen.
 - The notification shows even when the app is open: on iOS the worker cannot tell that the app is in the foreground. With notifications on (permission granted and push configured) the app does not ring its chime, the notification announces the timer; without them the chime rings.
 

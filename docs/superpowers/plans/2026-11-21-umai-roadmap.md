@@ -164,7 +164,8 @@ Features to add:
 - [x] "Co dneska?" (what to cook today)
 - [x] Search by ingredient: the home search matches recipe names and ingredient names; every word of the query has to match one of them
 - [x] Ingredients shown per step: in cook mode (each step lists the ingredients it mentions); the recipe detail keeps the full list
-- [ ] Tap-to-start timers in steps
+- [x] Tap-to-start timers in steps (times in cook mode steps are buttons)
+  - [x] Manual timer in half minutes, hold +/− to move faster
 - [ ] Unit conversion
 - [ ] Shopping list
 - [ ] Cooking journal (optional)
