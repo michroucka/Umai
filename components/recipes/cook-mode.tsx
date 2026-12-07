@@ -26,11 +26,14 @@ import { CookSheetContent } from "@/components/recipes/cook-sheet";
 import { CookTimers } from "@/components/recipes/cook-timers";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { ingredientsMentionedInStep } from "@/lib/recipes/step-ingredients";
+import { STEP_SLIDE_PX, stepExitX } from "@/lib/cook/step-slide";
+
+type StepSlide = { direction: number; releasedAtX: number };
 
 const stepSlide = {
-    enter: (direction: number) => ({ x: direction * 48, opacity: 0 }),
+    enter: ({ direction }: StepSlide) => ({ x: direction * STEP_SLIDE_PX, opacity: 0 }),
     center: { x: 0, opacity: 1 },
-    exit: (direction: number) => ({ x: direction * -48, opacity: 0 }),
+    exit: ({ direction, releasedAtX }: StepSlide) => ({ x: stepExitX(direction, releasedAtX), opacity: 0 }),
 };
 
 const SWIPE_THRESHOLD_PX = 60;
@@ -59,7 +62,7 @@ export function CookMode({
 }) {
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
-    const [slideDirection, setSlideDirection] = useState(1);
+    const [slide, setSlide] = useState<StepSlide>({ direction: 1, releasedAtX: 0 });
     // One past the last step is the "hotovo" screen.
     const isDone = stepIndex === stepCount;
     const isLastStep = stepIndex === stepCount - 1;
@@ -91,9 +94,9 @@ export function CookMode({
         />
     );
 
-    function goToStep(nextIndex: number) {
+    function goToStep(nextIndex: number, releasedAtX = 0) {
         if (nextIndex < 0 || nextIndex > stepCount) return;
-        setSlideDirection(nextIndex > stepIndex ? 1 : -1);
+        setSlide({ direction: nextIndex > stepIndex ? 1 : -1, releasedAtX });
         setStepIndex(nextIndex);
     }
 
@@ -111,7 +114,7 @@ export function CookMode({
             isDraggingRef.current = false;
         }, 0);
         if (Math.abs(offset.x) < SWIPE_THRESHOLD_PX || Math.abs(offset.x) < Math.abs(offset.y)) return;
-        goToStep(stepIndex + (offset.x < 0 ? 1 : -1));
+        goToStep(stepIndex + (offset.x < 0 ? 1 : -1), offset.x);
     }
 
     const changeStepOnArrowKey = useEffectEvent((event: KeyboardEvent) => {
@@ -188,10 +191,10 @@ export function CookMode({
                             </p>
 
                             <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-5.5 pt-6.5 pb-3 [scrollbar-width:none] lg:[grid-area:step] lg:px-16 lg:pt-12 lg:pb-6">
-                                <AnimatePresence mode="wait" custom={slideDirection} initial={false}>
+                                <AnimatePresence mode="wait" custom={slide} initial={false}>
                                     <motion.div
                                         key={stepIndex}
-                                        custom={slideDirection}
+                                        custom={slide}
                                         variants={stepSlide}
                                         initial="enter"
                                         animate="center"
