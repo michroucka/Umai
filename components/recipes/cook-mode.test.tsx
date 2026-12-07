@@ -144,7 +144,7 @@ describe("Cook mode", () => {
         // jsdom ignores the breakpoints, so both the phone block and the desktop column are rendered.
         const [stepBlock] = screen.getAllByRole("heading", { name: "V tomto kroku" });
         const listed = within(stepBlock.parentElement!).getAllByRole("listitem");
-        expect(listed.map((item) => item.textContent)).toEqual(["Mouka500 g", "Mléko0,5 l"]);
+        expect(listed.map((item) => item.textContent)).toEqual(["Mouka500 g", "Mléko500 ml"]);
 
         await user.keyboard("{ArrowRight}");
         expect(await screen.findByText("Žádné nové suroviny.")).toBeTruthy();

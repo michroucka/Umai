@@ -1,4 +1,5 @@
-import { formatAmount, parseScalable } from "@/lib/utils";
+import { formatQuantity } from "@/lib/recipes/quantity";
+import { parseScalable } from "@/lib/utils";
 import { Fragment } from "react";
 
 type ScalableTextProps = {
@@ -7,8 +8,7 @@ type ScalableTextProps = {
 };
 
 export function ScaledAmount({ value, unit, factor }: { value: number; unit: string; factor: number }) {
-    const scaledAmount = formatAmount(value * factor);
-    return <span className="font-semibold">{unit ? `${scaledAmount} ${unit}` : scaledAmount}</span>;
+    return <span className="font-semibold">{formatQuantity(value * factor, unit)}</span>;
 }
 
 export function ScalableText({ text, factor }: ScalableTextProps) {

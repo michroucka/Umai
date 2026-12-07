@@ -1,10 +1,10 @@
 import { Ingredient } from "@/lib/types";
-import { formatAmount } from "@/lib/utils";
+import { formatQuantity } from "@/lib/recipes/quantity";
 import { ScalableText } from "@/components/recipes/scalable-text";
 
 export function scaledQuantity(ingredient: Ingredient, portionsFactor: number): string {
-    const amount = ingredient.amount ? formatAmount(ingredient.amount * portionsFactor) : null;
-    return [amount, ingredient.unit].filter(Boolean).join(" ");
+    if (!ingredient.amount) return ingredient.unit;
+    return formatQuantity(ingredient.amount * portionsFactor, ingredient.unit);
 }
 
 export function RecipeIngredientList({
