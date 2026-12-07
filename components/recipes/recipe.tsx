@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { CookMode } from "@/components/recipes/cook-mode";
 import { RecipeDetail } from "@/components/recipes/recipe-detail";
+import { usePrepChecks } from "@/hooks/use-prep-checks";
 import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 
 function clampPortions(value: number): number {
@@ -15,6 +16,7 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
     const [cooking, setCooking] = useState<boolean>(false);
     const [portions, setPortions] = useState<number>(recipe.portions);
     const portionsFactor = portions / recipe.portions;
+    const { checkedIds, toggle: toggleCheck, clear: clearChecks } = usePrepChecks(recipe.id);
 
     function changePortions(value: number) {
         setPortions(clampPortions(value));
@@ -66,6 +68,7 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
                 portions={portions}
                 portionsFactor={portionsFactor}
                 onPortionsChange={changePortions}
+                prepChecks={{ checkedIds, onToggle: toggleCheck, onClear: clearChecks }}
                 onCook={() => setCooking(true)}
             />
             <AnimatePresence>
@@ -76,6 +79,7 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
                         portions={portions}
                         portionsFactor={portionsFactor}
                         onClose={() => setCooking(false)}
+                        onCookFinished={clearChecks}
                     />
                 )}
             </AnimatePresence>

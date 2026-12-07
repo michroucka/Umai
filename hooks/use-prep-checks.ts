@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { readPrepChecks, writePrepChecks } from "@/lib/recipes/prep-checks";
 
 const NO_CHECKED_IDS: ReadonlySet<number> = new Set();
@@ -15,6 +15,8 @@ function loadCheckedIds(recipeId: number) {
 
 export function usePrepChecks(recipeId: number) {
     const [checkedIds, setCheckedIds] = useState<number[]>(() => loadCheckedIds(recipeId));
+    // Handlers read the latest list from here so two toggles in one event do not both start from the same state.
+    const latestCheckedIds = useRef(checkedIds);
     // The server renders no ticks, so the saved ones may only show after hydration.
     const hydrated = useSyncExternalStore(
         subscribeToNothing,
@@ -23,12 +25,10 @@ export function usePrepChecks(recipeId: number) {
     );
 
     function update(next: (current: number[]) => number[]) {
-        setCheckedIds((current) => {
-            const updated = next(current);
-            // Idempotent, so running twice in Strict Mode is harmless; writing here avoids a stale closure.
-            writePrepChecks(window.localStorage, recipeId, updated, Date.now());
-            return updated;
-        });
+        const updated = next(latestCheckedIds.current);
+        latestCheckedIds.current = updated;
+        setCheckedIds(updated);
+        writePrepChecks(window.localStorage, recipeId, updated, Date.now());
     }
 
     function toggle(ingredientId: number) {

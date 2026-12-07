@@ -15,7 +15,6 @@ import {
 import { RecipeWithDetails } from "@/lib/types";
 import { recordCook } from "@/lib/actions/record-cook";
 import { cn, pluralize } from "@/lib/utils";
-import { clearPrepChecks } from "@/lib/recipes/prep-checks";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { Button } from "@/components/ui/button";
 import { CookProgress } from "@/components/recipes/cook-progress";
@@ -55,11 +54,13 @@ export function CookMode({
     portions,
     portionsFactor,
     onClose,
+    onCookFinished,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
     portionsFactor: number;
     onClose: () => void;
+    onCookFinished: () => void;
 }) {
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
@@ -129,8 +130,8 @@ export function CookMode({
         if (!isDone || cookRecorded.current) return;
         cookRecorded.current = true;
         recordCook(recipe.id).catch(() => {});
-        clearPrepChecks(window.localStorage, recipe.id);
-    }, [isDone, recipe.id]);
+        onCookFinished();
+    }, [isDone, recipe.id, onCookFinished]);
 
     useEffect(() => {
         document.addEventListener("keydown", changeStepOnArrowKey);

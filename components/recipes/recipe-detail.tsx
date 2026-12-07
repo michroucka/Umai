@@ -18,9 +18,8 @@ import { cn } from "@/lib/utils";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
-import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
+import { PrepChecks, RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
-import { usePrepChecks } from "@/hooks/use-prep-checks";
 import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
 
 export function RecipeDetail({
@@ -28,16 +27,17 @@ export function RecipeDetail({
     portions,
     portionsFactor,
     onPortionsChange,
+    prepChecks,
     onCook,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
     portionsFactor: number;
     onPortionsChange: (portions: number) => void;
+    prepChecks: PrepChecks;
     onCook: () => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
-    const { checkedIds, toggle: toggleCheck, clear: clearChecks } = usePrepChecks(recipe.id);
 
     return (
         <motion.div
@@ -88,7 +88,7 @@ export function RecipeDetail({
                     <RecipeIngredientList
                         ingredients={recipe.ingredients}
                         portionsFactor={portionsFactor}
-                        prepChecks={{ checkedIds, onToggle: toggleCheck, onClear: clearChecks }}
+                        prepChecks={prepChecks}
                     />
                 </div>
             </div>
