@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLastCooked } from "@/lib/recipes/last-cooked";
+import { formatLastCooked, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 
 const now = new Date("2026-12-06T10:00:00Z");
 
@@ -19,5 +19,18 @@ describe("formatLastCooked", () => {
     it("counts days back", () => {
         expect(formatLastCooked("2026-12-03T10:00:00Z", now)).toBe("Naposledy vařeno před 3 dny");
         expect(formatLastCooked("2026-10-27T10:00:00Z", now)).toBe("Naposledy vařeno před 40 dny");
+    });
+});
+
+describe("startOfPragueDayDaysAgo", () => {
+    it("starts the window at Prague midnight 6 days ago", () => {
+        const today = new Date("2026-12-07T10:00:00Z");
+        expect(startOfPragueDayDaysAgo(today, 6).toISOString()).toBe("2026-11-30T23:00:00.000Z");
+    });
+
+    it("handles the summer offset", () => {
+        expect(startOfPragueDayDaysAgo(new Date("2026-07-10T10:00:00Z"), 0).toISOString()).toBe(
+            "2026-07-09T22:00:00.000Z",
+        );
     });
 });

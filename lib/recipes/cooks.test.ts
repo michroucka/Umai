@@ -2,7 +2,12 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { cooks, recipes } from "@/db/schema";
-import { getLastCookedAt, insertCook, listRecentlyCookedRecipeIds } from "@/lib/recipes/cooks";
+import {
+    getLastCookedAt,
+    insertCook,
+    listRecentlyCookedRecipeIds,
+    listRecipeIdsCookedSince,
+} from "@/lib/recipes/cooks";
 
 async function insertRecipe(name: string) {
     const [recipe] = await db.insert(recipes).values({ name, portions: 2 }).returning();
@@ -71,5 +76,18 @@ describe("insertCook", () => {
 
         const cookedAt = await getLastCookedAt(a.id);
         expect(new Date(cookedAt!).getTime()).toBeGreaterThanOrEqual(before);
+    });
+});
+
+describe("listRecipeIdsCookedSince", () => {
+    it("returns each recipe cooked at or after the date once", async () => {
+        const a = await insertRecipe("A");
+        const b = await insertRecipe("B");
+        await insertRecipe("C");
+        insertCook(a.id, day(5));
+        insertCook(a.id, day(6));
+        insertCook(b.id, day(2));
+
+        expect(await listRecipeIdsCookedSince(day(4))).toEqual([a.id]);
     });
 });

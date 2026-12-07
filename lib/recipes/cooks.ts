@@ -1,6 +1,8 @@
-import { desc, eq, max } from "drizzle-orm";
+import { desc, eq, gte, max } from "drizzle-orm";
 import { db } from "@/db";
 import { cooks } from "@/db/schema";
+
+export const RECENT_COOK_DAYS = 7;
 
 export function insertCook(recipeId: number, cookedAt: Date = new Date()) {
     db.insert(cooks).values({ recipeId, cookedAt: cookedAt.toISOString() }).run();
@@ -23,4 +25,12 @@ export async function getLastCookedAt(recipeId: number) {
         .where(eq(cooks.recipeId, recipeId))
         .get();
     return row?.cookedAt ?? null;
+}
+
+export async function listRecipeIdsCookedSince(since: Date) {
+    const rows = await db
+        .selectDistinct({ recipeId: cooks.recipeId })
+        .from(cooks)
+        .where(gte(cooks.cookedAt, since.toISOString()));
+    return rows.map((row) => row.recipeId);
 }
