@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { IconAlarmPlus, IconMinus, IconPlus } from "@tabler/icons-react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,38 @@ import {
 } from "@/lib/timers/custom-duration";
 import { formatClock, formatDurationLabel } from "@/lib/timers/durations";
 import { cn } from "@/lib/utils";
+
+function StepperButton({
+    direction,
+    disabled,
+    label,
+    onStep,
+    children,
+}: {
+    direction: 1 | -1;
+    disabled: boolean;
+    label: string;
+    onStep: (direction: 1 | -1, stepSeconds: number) => void;
+    children: ReactNode;
+}) {
+    const holdProps = useHoldRepeat(
+        (repeatIndex) => onStep(direction, holdStepSeconds(repeatIndex)),
+        () => onStep(direction, TAP_STEP_SECONDS),
+        disabled,
+    );
+    return (
+        <Button
+            variant="ghost"
+            size="icon"
+            className="touch-manipulation select-none [-webkit-touch-callout:none]"
+            {...holdProps}
+            disabled={disabled}
+            aria-label={label}
+        >
+            {children}
+        </Button>
+    );
+}
 
 const PRESET_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 
@@ -46,17 +78,6 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
     function stepCustom(direction: 1 | -1, stepSeconds: number) {
         setCustomSeconds((seconds) => stepCustomSeconds(seconds, direction, stepSeconds));
     }
-
-    const removeTimeHold = useHoldRepeat(
-        (repeatIndex) => stepCustom(-1, holdStepSeconds(repeatIndex)),
-        () => stepCustom(-1, TAP_STEP_SECONDS),
-        customSeconds <= MIN_CUSTOM_SECONDS,
-    );
-    const addTimeHold = useHoldRepeat(
-        (repeatIndex) => stepCustom(1, holdStepSeconds(repeatIndex)),
-        () => stepCustom(1, TAP_STEP_SECONDS),
-        customSeconds >= MAX_CUSTOM_SECONDS,
-    );
 
     return (
         <div className={cn("flex items-center gap-2", className)}>
@@ -93,27 +114,25 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
                     <p className="mt-5 mb-2 text-[.85rem] text-rice-dim">Vlastní</p>
                     <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1 rounded-full bg-ink p-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                {...removeTimeHold}
+                            <StepperButton
+                                direction={-1}
                                 disabled={customSeconds <= MIN_CUSTOM_SECONDS}
-                                aria-label="Ubrat čas"
+                                label="Ubrat čas"
+                                onStep={stepCustom}
                             >
                                 <IconMinus className="size-5.5" />
-                            </Button>
+                            </StepperButton>
                             <output className="min-w-16 text-center text-xl font-bold tabular-nums">
                                 {formatClock(customSeconds * 1000)}
                             </output>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                {...addTimeHold}
+                            <StepperButton
+                                direction={1}
                                 disabled={customSeconds >= MAX_CUSTOM_SECONDS}
-                                aria-label="Přidat čas"
+                                label="Přidat čas"
+                                onStep={stepCustom}
                             >
                                 <IconPlus className="size-5.5" />
-                            </Button>
+                            </StepperButton>
                         </div>
                         <Button
                             className="h-14 flex-1"

@@ -109,11 +109,11 @@ describe("CookTimers", () => {
         const remove = await screen.findByRole("button", { name: "Ubrat čas" });
         const add = screen.getByRole("button", { name: "Přidat čas" });
 
-        for (let step = 0; step < 9; step++) await user.click(remove);
+        for (let step = 0; step < 9; step++) fireEvent.click(remove);
         expect(screen.getByText("0:30")).toBeTruthy();
         expect(remove.hasAttribute("disabled")).toBe(true);
 
-        for (let step = 0; step < 359; step++) await user.click(add);
+        for (let step = 0; step < 359; step++) fireEvent.click(add);
         expect(screen.getByText("3:00:00")).toBeTruthy();
         expect(add.hasAttribute("disabled")).toBe(true);
     });

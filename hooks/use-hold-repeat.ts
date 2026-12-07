@@ -21,12 +21,20 @@ export function useHoldRepeat(onRepeat: (repeatIndex: number) => void, onTap: ()
     }, []);
 
     useEffect(() => {
-        if (disabled) stop();
+        if (!disabled) return;
+        stop();
+        repeatedDuringHold.current = false;
     }, [disabled, stop]);
 
     useEffect(() => stop, [stop]);
 
-    function start() {
+    function cancelHold() {
+        stop();
+        repeatedDuringHold.current = false;
+    }
+
+    function start(event: { button: number }) {
+        if (event.button !== 0) return;
         stop();
         repeatedDuringHold.current = false;
         delayTimeout.current = setTimeout(() => {
@@ -49,8 +57,9 @@ export function useHoldRepeat(onRepeat: (repeatIndex: number) => void, onTap: ()
     return {
         onPointerDown: start,
         onPointerUp: stop,
-        onPointerLeave: stop,
-        onPointerCancel: stop,
+        onPointerLeave: cancelHold,
+        onPointerCancel: cancelHold,
+        onKeyDown: cancelHold,
         onClick: handleClick,
         onContextMenu: (event: { preventDefault: () => void }) => event.preventDefault(),
     };
