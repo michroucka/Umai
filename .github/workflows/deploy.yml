@@ -76,7 +76,9 @@ jobs:
           set -e
           # --prune drops refs of deleted branches; a stale origin/dependabot blocks fetching dependabot/... branches.
           git fetch --prune origin
-          git checkout --detach "${{ github.sha }}"
+          # --force drops local edits to tracked files: a locally modified package-lock.json blocked the
+          # deploy of PR #46 (run 47786215763). Untracked files (.env, data/, uploads/) stay untouched.
+          git checkout --force --detach "${{ github.sha }}"
 
           # The healthcheck only asks for "/", which redirects; /pair must render a page.
           smoke_test() {
