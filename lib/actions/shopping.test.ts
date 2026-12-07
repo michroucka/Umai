@@ -142,6 +142,22 @@ describe("clearCheckedShoppingItems", () => {
         expect((await getShoppingList()).items.map((item) => item.name)).toEqual(["Mléko"]);
         expect(revalidatePath).toHaveBeenCalledWith("/shopping");
     });
+
+    it("revalidates the detail of a recipe it drops from the list", async () => {
+        await pairDevice();
+        const recipe = await insertRecipe();
+        await addRecipeToShopping(recipe.id, 4);
+        const { items } = await getShoppingList();
+        await setShoppingItemsChecked(
+            items.map((item) => item.id),
+            true,
+        );
+        vi.mocked(revalidatePath).mockClear();
+
+        await clearCheckedShoppingItems();
+
+        expect(revalidatePath).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    });
 });
 
 describe("without a paired device", () => {

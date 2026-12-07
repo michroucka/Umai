@@ -40,9 +40,15 @@ function quantityOf(group: ShoppingItem[]): string {
     );
 }
 
+// Optimistic items carry negative temporary ids; they go after real ones so they do not jump on refresh.
+function byDisplayOrder(a: ShoppingItem, b: ShoppingItem): number {
+    if (a.id < 0 !== b.id < 0) return a.id < 0 ? 1 : -1;
+    return Math.abs(a.id) - Math.abs(b.id);
+}
+
 export function mergeShoppingItems(items: ShoppingItem[], recipes: ShoppingListRecipe[]): ShoppingRow[] {
     const groups = new Map<string, ShoppingItem[]>();
-    for (const item of [...items].sort((a, b) => a.id - b.id)) {
+    for (const item of [...items].sort(byDisplayOrder)) {
         const key =
             item.recipeId === null
                 ? `own:${item.id}`

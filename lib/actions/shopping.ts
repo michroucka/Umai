@@ -42,6 +42,7 @@ export async function removeRecipeFromShopping(recipeId: number): Promise<void> 
 
 export async function clearCheckedShoppingItems(): Promise<void> {
     await requireDevice();
-    deleteCheckedItems();
+    const droppedRecipeIds = deleteCheckedItems();
     revalidatePath("/shopping");
+    for (const recipeId of droppedRecipeIds) revalidatePath(`/recipes/${recipeId}`);
 }

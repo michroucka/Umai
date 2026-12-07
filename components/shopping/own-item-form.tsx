@@ -21,7 +21,7 @@ export function OwnItemForm({ onAdd }: { onAdd: (name: string) => void }) {
                 <input
                     className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
                     type="text"
-                    enterKeyHint="done"
+                    enterKeyHint="enter"
                     placeholder="Mléko, pečivo…"
                     aria-label="Přidat položku"
                     value={name}

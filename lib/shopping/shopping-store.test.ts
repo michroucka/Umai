@@ -105,7 +105,7 @@ describe("deleteCheckedItems", () => {
             true,
         );
 
-        deleteCheckedItems();
+        expect(deleteCheckedItems()).toEqual([recipe.id]);
 
         const list = await getShoppingList();
         expect(list.recipes).toEqual([]);
@@ -117,7 +117,7 @@ describe("deleteCheckedItems", () => {
         putRecipeInList(recipe.id, 4);
         setItemsChecked([(await itemNamed("Mouka")).id], true);
 
-        deleteCheckedItems();
+        expect(deleteCheckedItems()).toEqual([]);
 
         const list = await getShoppingList();
         expect(list.recipes).toHaveLength(1);
@@ -129,7 +129,7 @@ describe("deleteCheckedItems", () => {
         insertOwnItem("Chleba");
         setItemsChecked([(await itemNamed("Mléko")).id], true);
 
-        deleteCheckedItems();
+        expect(deleteCheckedItems()).toEqual([]);
 
         expect((await getShoppingList()).items.map((i) => i.name)).toEqual(["Chleba"]);
     });

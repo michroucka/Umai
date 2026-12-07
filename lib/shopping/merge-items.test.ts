@@ -128,4 +128,13 @@ describe("mergeShoppingItems", () => {
         ];
         expect(mergeShoppingItems(items, recipes).map((row) => row.name)).toEqual(["Mouka", "Sůl", "Cukr", "Máslo"]);
     });
+
+    it("puts temporary negative ids after real ids, newest last", () => {
+        const items = [
+            ownItem({ id: -2, name: "Chleba" }),
+            ownItem({ id: -1, name: "Pečivo" }),
+            ownItem({ id: 7, name: "Mléko" }),
+        ];
+        expect(mergeShoppingItems(items, recipes).map((row) => row.name)).toEqual(["Mléko", "Pečivo", "Chleba"]);
+    });
 });

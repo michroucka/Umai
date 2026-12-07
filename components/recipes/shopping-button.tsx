@@ -37,7 +37,7 @@ export function ShoppingButton({
             aria-disabled={inListWithSamePortions || undefined}
             disabled={isPending}
             onClick={handleClick}
-            className="h-16 w-32 shrink-0 flex-col gap-0.5 px-2 text-sm"
+            className="h-16 w-32 shrink-0 flex-col gap-0.5 px-2 text-sm aria-disabled:active:scale-100"
         >
             {inListWithSamePortions ? <IconCheck /> : <IconShoppingCart />}
             {label}

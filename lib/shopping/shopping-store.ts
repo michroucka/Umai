@@ -56,14 +56,17 @@ export function removeRecipeFromList(recipeId: number) {
     db.delete(shoppingRecipes).where(eq(shoppingRecipes.recipeId, recipeId)).run();
 }
 
-export function deleteCheckedItems() {
-    db.transaction((tx) => {
+export function deleteCheckedItems(): number[] {
+    return db.transaction((tx) => {
         tx.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
-        tx.delete(shoppingRecipes)
+        return tx
+            .delete(shoppingRecipes)
             .where(
                 notExists(tx.select().from(shoppingItems).where(eq(shoppingItems.recipeId, shoppingRecipes.recipeId))),
             )
-            .run();
+            .returning({ recipeId: shoppingRecipes.recipeId })
+            .all()
+            .map((dropped) => dropped.recipeId);
     });
 }
 
