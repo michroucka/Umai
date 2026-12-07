@@ -36,7 +36,7 @@ export function ConvertibleAmount({
                 {formatted}
                 <IconArrowsExchange
                     aria-hidden="true"
-                    className="ml-[.2em] inline size-[.9em] align-baseline text-rice-dim"
+                    className="ml-[.2em] inline size-[.9em] align-[-0.1em] text-rice-dim"
                 />
             </PopoverTrigger>
             <PopoverContent
