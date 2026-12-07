@@ -43,7 +43,7 @@
 
 - Produces: `formatQuantity(amount: number, unit: string): string` – the whole displayed text, number plus unit (`"2,5 kg"`, `"1½ lžíce"`, `"3"` for an empty unit).
 
-- [ ] **Step 1: Write the failing tests** in `lib/recipes/quantity.test.ts`
+- [x] **Step 1: Write the failing tests** in `lib/recipes/quantity.test.ts`
 
 ```ts
 describe("formatQuantity", () => {
@@ -84,21 +84,21 @@ describe("formatQuantity", () => {
 });
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run lib/recipes/quantity.test.ts`
 Expected: FAIL, `formatQuantity` is not exported.
 
-- [ ] **Step 3: Implement `formatQuantity` in `lib/recipes/quantity.ts`**
+- [x] **Step 3: Implement `formatQuantity` in `lib/recipes/quantity.ts`**
 
 Normalize g/kg to grams and ml/l to millilitres, show `kg`/`l` from 1000 with at most one decimal, otherwise round per the rules above; numbers through `Intl.NumberFormat("cs-CZ")` (decimal comma, thousands grouping). Quarter fractions: `.25 -> ¼`, `.5 -> ½`, `.75 -> ¾`, glued to the whole part (`1½`, `½`). Then switch `scaledQuantity` and `ScaledAmount` to it and delete `formatAmount` and its tests.
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npm test`
 Expected: PASS. Fix expected texts in existing component tests that changed only because of the new rounding (e.g. `"0,33 hrnku"` -> `"¼ hrnku"`).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add lib/recipes/quantity.ts lib/recipes/quantity.test.ts lib/utils.ts lib/utils.test.ts components/recipes
@@ -122,7 +122,7 @@ git commit -m "Format scaled amounts with kg/l switching and quarter fractions"
   - `gramsPerTablespoon(ingredientText: string): number | null` – table lookup.
   - `describeConversion(amount: number, unit: string, ingredientText: string): string | null` – the popover copy for an already scaled amount, `null` when the unit is not a spoon or cup.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 describe("spoonUnitOf", () => {
@@ -176,12 +176,12 @@ describe("describeConversion", () => {
 });
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run lib/recipes/spoon-conversion.test.ts`
 Expected: FAIL, module not found.
 
-- [ ] **Step 3: Implement `lib/recipes/spoon-conversion.ts`**
+- [x] **Step 3: Implement `lib/recipes/spoon-conversion.ts`**
 
 The table is a list of `[stem, gramsPerTablespoon]`. Stems are lowercase without diacritics and may have several words; a stem matches when each of its words is the start of consecutive words of the normalized text ("arasidov masl" matches "arasidove maslo"); the longest matching stem wins. Values (grams per lžíce):
 
@@ -206,12 +206,12 @@ The table is a list of `[stem, gramsPerTablespoon]`. Stems are lowercase without
 
 `describeConversion` formats the left side with `formatQuantity(amount, unit)` and the grams and ml with `formatQuantity(…, "g" | "ml")`.
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npx vitest run lib/recipes/spoon-conversion.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add lib/recipes/spoon-conversion.ts lib/recipes/spoon-conversion.test.ts
@@ -237,7 +237,7 @@ git commit -m "Convert spoons and cups to grams and millilitres from an ingredie
   - `ScaledAmount({ value, unit, factor, ingredientText })` – `ingredientText` is new, defaulting to `""`.
   - `textAfterAmount(segments: Segment[], index: number): string` in `scalable-text.tsx` (or next to `parseScalable`): the first four words of the next text segment, used as `ingredientText` for amounts in step text and notes.
 
-- [ ] **Step 1: Write the failing tests** in `components/recipes/convertible-amount.test.tsx` (and extend existing tests where named)
+- [x] **Step 1: Write the failing tests** in `components/recipes/convertible-amount.test.tsx` (and extend existing tests where named)
 
 - `ConvertibleAmount` with `amount={2} unit="lžíce" ingredientText="Hladká mouka"` renders a button named `2 lžíce, převést`; clicking it shows `2 lžíce ≈ 20 g · 30 ml`.
 - With `unit="g"` there is no button, only the text `250 g`.
@@ -246,23 +246,23 @@ git commit -m "Convert spoons and cups to grams and millilitres from an ingredie
 - `RecipeIngredientList` with an ingredient `{ amount: 1, unit: "lžíce", name: "Olej" }` and factor 2 shows a button `2 lžíce, převést`.
 - The cook checklist shows no conversion button: render `CookIngredientChecklist` with a lžíce ingredient and expect no element named `/převést/`.
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `npx vitest run components/recipes`
 Expected: FAIL, `ConvertibleAmount` is missing and the other components render plain text.
 
-- [ ] **Step 3: Add the popover and implement `ConvertibleAmount`, then wire it in**
+- [x] **Step 3: Add the popover and implement `ConvertibleAmount`, then wire it in**
 
 Popover content styled with the existing tokens: `bg-slate text-rice rounded-card shadow-photo px-3.5 py-2.5 text-[.9rem]`, `side="top"`, closes on outside tap and Escape (Radix defaults). The button keeps the surrounding text style (no background, `font-semibold` in steps like today, `font-bold tabular-nums` in the lists) and gets a visible focus ring. The ingredient list and `CookStepIngredients` pass the ingredient `name` as `ingredientText`; `ScalableText` and `CookStepText` pass `textAfterAmount(segments, i)`. The checklist keeps `scaledQuantity`.
 
-- [ ] **Step 4: Run the tests and verify they pass**
+- [x] **Step 4: Run the tests and verify they pass**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 5: Check it by hand** in `npm run dev` at phone width (375 px): a recipe detail with lžíce in the list and in a step, the popover opens above the amount and closes on a tap outside; cook mode step text and "V tomto kroku" the same; `npm run seed -- --reset` gives recipes with lžíce.
+- [x] **Step 5: Check it by hand** in `npm run dev` at phone width (375 px): a recipe detail with lžíce in the list and in a step, the popover opens above the amount and closes on a tap outside; cook mode step text and "V tomto kroku" the same; `npm run seed -- --reset` gives recipes with lžíce.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add components/ui/popover.tsx components/recipes package.json package-lock.json

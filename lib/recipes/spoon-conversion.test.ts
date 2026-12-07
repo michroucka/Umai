@@ -34,6 +34,10 @@ describe("gramsPerTablespoon", () => {
         expect(gramsPerTablespoon("Arašídové máslo")).toBe(16);
     });
 
+    it("prefers the earliest match, so later ingredients in step text do not win", () => {
+        expect(gramsPerTablespoon("mouky prolisovaný česnek majoránku")).toBe(10);
+    });
+
     it("returns null for an unknown ingredient", () => {
         expect(gramsPerTablespoon("Dračí ovoce")).toBeNull();
     });

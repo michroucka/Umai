@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-type Segment = { type: "text"; value: string } | { type: "amount"; value: number; unit: string };
+export type Segment = { type: "text"; value: string } | { type: "amount"; value: number; unit: string };
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));

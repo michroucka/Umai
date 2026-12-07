@@ -1,6 +1,6 @@
 import { Ingredient } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { scaledQuantity } from "@/components/recipes/recipe-ingredient-list";
+import { IngredientAmount } from "@/components/recipes/recipe-ingredient-list";
 
 export function CookStepIngredients({
     ingredients,
@@ -31,7 +31,9 @@ export function CookStepIngredients({
                             )}
                         >
                             <span>{ingredient.name}</span>
-                            <b className="tabular-nums">{scaledQuantity(ingredient, portionsFactor)}</b>
+                            <b className="tabular-nums">
+                                <IngredientAmount ingredient={ingredient} portionsFactor={portionsFactor} />
+                            </b>
                         </li>
                     ))}
                 </ul>

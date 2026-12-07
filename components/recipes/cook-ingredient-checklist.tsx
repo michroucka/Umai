@@ -62,7 +62,11 @@ export function CookIngredientChecklist({
                                 {ingredient.name}
                                 {ingredient.note && (
                                     <span className="block text-[.8rem] text-rice-dim">
-                                        <ScalableText text={ingredient.note} factor={portionsFactor} />
+                                        <ScalableText
+                                            text={ingredient.note}
+                                            factor={portionsFactor}
+                                            convertAmounts={false}
+                                        />
                                     </span>
                                 )}
                             </span>

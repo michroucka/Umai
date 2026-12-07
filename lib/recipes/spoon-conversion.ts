@@ -88,19 +88,23 @@ function startsStemAt(words: string[], stemWords: string[], position: number): b
     return stemWords.every((stemWord, offset) => words[position + offset]?.startsWith(stemWord));
 }
 
-function matchesStem(words: string[], stem: string): boolean {
+function firstStemPosition(words: string[], stem: string): number {
     const stemWords = stem.split(" ");
-    return words.some((_, position) => startsStemAt(words, stemWords, position));
+    return words.findIndex((_, position) => startsStemAt(words, stemWords, position));
 }
 
+// The earliest match wins because step text can name more ingredients after the one being measured.
+// At the same position the longest stem wins ("moučkový cukr" over "cukr").
 export function gramsPerTablespoon(ingredientText: string): number | null {
     const words = wordsOf(ingredientText);
-    let best: { stemLength: number; grams: number } | null = null;
+    let best: { position: number; stemLength: number; grams: number } | null = null;
     for (const [stems, grams] of GRAMS_PER_TABLESPOON) {
         for (const stem of stems) {
-            if (matchesStem(words, stem) && (!best || stem.length > best.stemLength)) {
-                best = { stemLength: stem.length, grams };
-            }
+            const position = firstStemPosition(words, stem);
+            if (position === -1) continue;
+            const isBetter =
+                !best || position < best.position || (position === best.position && stem.length > best.stemLength);
+            if (isBetter) best = { position, stemLength: stem.length, grams };
         }
     }
     return best?.grams ?? null;
