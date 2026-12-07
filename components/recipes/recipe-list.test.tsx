@@ -97,7 +97,7 @@ describe("RecipeList tag filter", () => {
         await user.click(chip("Polévka"));
 
         expect(screen.getByText("Nic takového")).toBeTruthy();
-        expect(screen.getByText("Zkus jiný název nebo štítek.")).toBeTruthy();
+        expect(screen.getByText("Zkus jiný název, surovinu nebo štítek.")).toBeTruthy();
         expect(screen.queryByText("Vytvořit recept")).toBeNull();
     });
 
