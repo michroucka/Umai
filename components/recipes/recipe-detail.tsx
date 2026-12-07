@@ -21,6 +21,7 @@ import { RecipePortions } from "@/components/recipes/recipe-portions";
 import { PrepChecks, RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
 import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
+import { ShoppingButton } from "@/components/recipes/shopping-button";
 
 export function RecipeDetail({
     recipe,
@@ -29,6 +30,7 @@ export function RecipeDetail({
     onPortionsChange,
     prepChecks,
     onCook,
+    shoppingPortions,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
@@ -36,6 +38,7 @@ export function RecipeDetail({
     onPortionsChange: (portions: number) => void;
     prepChecks: PrepChecks;
     onCook: () => void;
+    shoppingPortions: number | null;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
 
@@ -99,7 +102,12 @@ export function RecipeDetail({
                 <div className="order-3">
                     <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
                 </div>
-                <RecipeCookBar onCook={onCook} />
+                <RecipeCookBar
+                    onCook={onCook}
+                    shopping={
+                        <ShoppingButton recipeId={recipe.id} portions={portions} shoppingPortions={shoppingPortions} />
+                    }
+                />
             </div>
         </motion.div>
     );

@@ -12,9 +12,9 @@ function clampPortions(value: number): number {
     return Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, value));
 }
 
-export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
+export function Recipe({ recipe, shoppingPortions }: { recipe: RecipeWithDetails; shoppingPortions: number | null }) {
     const [cooking, setCooking] = useState<boolean>(false);
-    const [portions, setPortions] = useState<number>(recipe.portions);
+    const [portions, setPortions] = useState<number>(shoppingPortions ?? recipe.portions);
     const portionsFactor = portions / recipe.portions;
     const { checkedIds, toggle: toggleCheck, clear: clearChecks } = usePrepChecks(recipe.id);
 
@@ -70,6 +70,7 @@ export function Recipe({ recipe }: { recipe: RecipeWithDetails }) {
                 onPortionsChange={changePortions}
                 prepChecks={{ checkedIds, onToggle: toggleCheck, onClear: clearChecks }}
                 onCook={() => setCooking(true)}
+                shoppingPortions={shoppingPortions}
             />
             <AnimatePresence>
                 {cooking && (
