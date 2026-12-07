@@ -13,6 +13,7 @@ function recipe(favorite: boolean): RecipeWithTags {
         id: 3,
         name: "Svíčková",
         tags: [] as string[],
+        ingredientNames: [] as string[],
         favorite,
         image: null,
         prepTime: null,

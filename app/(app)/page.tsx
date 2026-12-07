@@ -9,20 +9,27 @@ import { PageTransition } from "@/components/layout/page-transition";
 import { RECENT_COOK_DAYS, listRecentlyCookedRecipeIds, listRecipeIdsCookedSince } from "@/lib/recipes/cooks";
 import { startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 import { getTagsByRecipe, listTagNames } from "@/lib/recipes/tags";
+import { getIngredientNamesByRecipe } from "@/lib/recipes/ingredient-names";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
     // The proxy only checks that a cookie exists; a revoked device still has one.
     const device = await requireDevice();
-    const [allRecipes, tagsByRecipe, tagNames, recentlyCookedIds, cookedThisWeekIds] = await Promise.all([
-        db.select().from(recipes),
-        getTagsByRecipe(),
-        listTagNames(),
-        listRecentlyCookedRecipeIds(),
-        listRecipeIdsCookedSince(startOfPragueDayDaysAgo(new Date(), RECENT_COOK_DAYS - 1)),
-    ]);
-    const recipesWithTags = allRecipes.map((recipe) => ({ ...recipe, tags: tagsByRecipe.get(recipe.id) ?? [] }));
+    const [allRecipes, tagsByRecipe, ingredientNamesByRecipe, tagNames, recentlyCookedIds, cookedThisWeekIds] =
+        await Promise.all([
+            db.select().from(recipes),
+            getTagsByRecipe(),
+            getIngredientNamesByRecipe(),
+            listTagNames(),
+            listRecentlyCookedRecipeIds(),
+            listRecipeIdsCookedSince(startOfPragueDayDaysAgo(new Date(), RECENT_COOK_DAYS - 1)),
+        ]);
+    const recipesWithTags = allRecipes.map((recipe) => ({
+        ...recipe,
+        tags: tagsByRecipe.get(recipe.id) ?? [],
+        ingredientNames: ingredientNamesByRecipe.get(recipe.id) ?? [],
+    }));
 
     return (
         <PageTransition>
