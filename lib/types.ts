@@ -12,4 +12,4 @@ export type RecipeWithDetails = Recipe & {
     lastCookedAt: string | null;
 };
 
-export type RecipeWithTags = Recipe & { tags: string[] };
+export type RecipeWithTags = Recipe & { tags: string[]; ingredientNames: string[] };

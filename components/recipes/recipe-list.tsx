@@ -49,7 +49,7 @@ export function RecipeList({
                     <input
                         className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
                         type="search"
-                        placeholder="Hledat recept…"
+                        placeholder="Recept nebo surovina…"
                         aria-label="Hledat"
                         value={nameFilter}
                         onChange={(e) => setNameFilter(e.target.value)}
@@ -91,7 +91,7 @@ export function RecipeList({
                     <h3 className="font-serif text-[1.5625rem] text-rice mb-1.5">
                         {isFiltering ? "Nic takového" : "Zatím žádné recepty"}
                     </h3>
-                    <p>{isFiltering ? "Zkus jiný název nebo štítek." : "Zkus nějaký vytvořit."}</p>
+                    <p>{isFiltering ? "Zkus jiný název, surovinu nebo štítek." : "Zkus nějaký vytvořit."}</p>
                     {isFiltering ? null : (
                         <Button asChild className="mt-4">
                             <Link href="/recipes/new">

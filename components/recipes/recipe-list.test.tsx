@@ -37,8 +37,23 @@ beforeEach(() => {
     window.history.replaceState(null, "", "/");
 });
 
-function recipe(id: number, name: string, tags: string[], favorite = false): RecipeWithTags {
-    return { id, name, tags, favorite, image: null, prepTime: null, portions: 2 } as RecipeWithTags;
+function recipe(
+    id: number,
+    name: string,
+    tags: string[],
+    favorite = false,
+    ingredientNames: string[] = [],
+): RecipeWithTags {
+    return {
+        id,
+        name,
+        tags,
+        ingredientNames,
+        favorite,
+        image: null,
+        prepTime: null,
+        portions: 2,
+    } as RecipeWithTags;
 }
 
 const recipes = [recipe(1, "Gulášová polévka", ["Polévka", "Česká"]), recipe(2, "Svíčková", ["Česká"])];
@@ -47,6 +62,22 @@ const tags = ["Česká", "Polévka"];
 function chip(name: string) {
     return within(screen.getByRole("group", { name: "Filtr štítků" })).getByRole("button", { name });
 }
+
+describe("RecipeList search", () => {
+    it("finds a recipe by an ingredient", async () => {
+        const user = userEvent.setup();
+        const withIngredients = [
+            recipe(1, "Gulášová polévka", [], false, ["Hovězí plec", "Brambory"]),
+            recipe(2, "Svíčková", [], false, ["Hovězí svíčková", "Smetana"]),
+        ];
+        render(<RecipeList recipes={withIngredients} tags={[]} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+
+        await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "smetana");
+
+        expect(screen.getByText("Svíčková")).toBeTruthy();
+        expect(screen.queryByText("Gulášová polévka")).toBeNull();
+    });
+});
 
 describe("RecipeList tag filter", () => {
     it("ignores an unknown tag in the URL", () => {
@@ -66,7 +97,7 @@ describe("RecipeList tag filter", () => {
         await user.click(chip("Polévka"));
 
         expect(screen.getByText("Nic takového")).toBeTruthy();
-        expect(screen.getByText("Zkus jiný název nebo štítek.")).toBeTruthy();
+        expect(screen.getByText("Zkus jiný název, surovinu nebo štítek.")).toBeTruthy();
         expect(screen.queryByText("Vytvořit recept")).toBeNull();
     });
 
