@@ -47,40 +47,40 @@
 
 ```ts
 describe("formatQuantity", () => {
-    it("switches grams to kilograms from 1000", () => {
-        expect(formatQuantity(2400, "g")).toBe("2,4 kg");
-        expect(formatQuantity(1000, "g")).toBe("1 kg");
-    });
-    it("switches kilograms to grams below 1 kg", () => {
-        expect(formatQuantity(0.25, "kg")).toBe("250 g");
-    });
-    it("does the same for millilitres and litres", () => {
-        expect(formatQuantity(1500, "ml")).toBe("1,5 l");
-        expect(formatQuantity(0.3, "l")).toBe("300 ml");
-    });
-    it("rounds grams and millilitres to fives from 100, whole from 10, halves below", () => {
-        expect(formatQuantity(333, "g")).toBe("335 g");
-        expect(formatQuantity(12.4, "ml")).toBe("12 ml");
-        expect(formatQuantity(2.3, "g")).toBe("2,5 g");
-        expect(formatQuantity(0.1, "g")).toBe("0,5 g");
-    });
-    it("rounds other units to quarters shown as fractions", () => {
-        expect(formatQuantity(1.5, "lžíce")).toBe("1½ lžíce");
-        expect(formatQuantity(0.75, "lžičky")).toBe("¾ lžičky");
-        expect(formatQuantity(1 / 3, "hrnku")).toBe("¼ hrnku");
-        expect(formatQuantity(0.05, "ks")).toBe("¼ ks");
-        expect(formatQuantity(3, "ks")).toBe("3 ks");
-    });
-    it("keeps unknown units", () => {
-        expect(formatQuantity(2.5, "dl")).toBe("2½ dl");
-        expect(formatQuantity(2, "stroužky")).toBe("2 stroužky");
-    });
-    it("prints only the number when there is no unit", () => {
-        expect(formatQuantity(1, "")).toBe("1");
-    });
-    it("treats metric units case-insensitively", () => {
-        expect(formatQuantity(1200, "G")).toBe("1,2 kg");
-    });
+  it("switches grams to kilograms from 1000", () => {
+    expect(formatQuantity(2400, "g")).toBe("2,4 kg");
+    expect(formatQuantity(1000, "g")).toBe("1 kg");
+  });
+  it("switches kilograms to grams below 1 kg", () => {
+    expect(formatQuantity(0.25, "kg")).toBe("250 g");
+  });
+  it("does the same for millilitres and litres", () => {
+    expect(formatQuantity(1500, "ml")).toBe("1,5 l");
+    expect(formatQuantity(0.3, "l")).toBe("300 ml");
+  });
+  it("rounds grams and millilitres to fives from 100, whole from 10, halves below", () => {
+    expect(formatQuantity(333, "g")).toBe("335 g");
+    expect(formatQuantity(12.4, "ml")).toBe("12 ml");
+    expect(formatQuantity(2.3, "g")).toBe("2,5 g");
+    expect(formatQuantity(0.1, "g")).toBe("0,5 g");
+  });
+  it("rounds other units to quarters shown as fractions", () => {
+    expect(formatQuantity(1.5, "lžíce")).toBe("1½ lžíce");
+    expect(formatQuantity(0.75, "lžičky")).toBe("¾ lžičky");
+    expect(formatQuantity(1 / 3, "hrnku")).toBe("¼ hrnku");
+    expect(formatQuantity(0.05, "ks")).toBe("¼ ks");
+    expect(formatQuantity(3, "ks")).toBe("3 ks");
+  });
+  it("keeps unknown units", () => {
+    expect(formatQuantity(2.5, "dl")).toBe("2½ dl");
+    expect(formatQuantity(2, "stroužky")).toBe("2 stroužky");
+  });
+  it("prints only the number when there is no unit", () => {
+    expect(formatQuantity(1, "")).toBe("1");
+  });
+  it("treats metric units case-insensitively", () => {
+    expect(formatQuantity(1200, "G")).toBe("1,2 kg");
+  });
 });
 ```
 
@@ -126,48 +126,53 @@ git commit -m "Format scaled amounts with kg/l switching and quarter fractions"
 
 ```ts
 describe("spoonUnitOf", () => {
-    it.each([["lžíce", "lžíce"], ["lžic", "lžíce"], ["PL", "lžíce"], ["lžičky", "lžička"], ["lžiček", "lžička"], ["ČL", "lžička"], ["hrnků", "hrnek"]])(
-        "%s -> %s",
-        (unit, expected) => expect(spoonUnitOf(unit)).toBe(expected),
-    );
-    it("ignores other units", () => {
-        expect(spoonUnitOf("g")).toBeNull();
-        expect(spoonUnitOf("ks")).toBeNull();
-        expect(spoonUnitOf("")).toBeNull();
-    });
+  it.each([
+    ["lžíce", "lžíce"],
+    ["lžic", "lžíce"],
+    ["PL", "lžíce"],
+    ["lžičky", "lžička"],
+    ["lžiček", "lžička"],
+    ["ČL", "lžička"],
+    ["hrnků", "hrnek"],
+  ])("%s -> %s", (unit, expected) => expect(spoonUnitOf(unit)).toBe(expected));
+  it("ignores other units", () => {
+    expect(spoonUnitOf("g")).toBeNull();
+    expect(spoonUnitOf("ks")).toBeNull();
+    expect(spoonUnitOf("")).toBeNull();
+  });
 });
 
 describe("gramsPerTablespoon", () => {
-    it("finds an ingredient by its name without diacritics", () => {
-        expect(gramsPerTablespoon("Hladká mouka")).toBe(10);
-    });
-    it("matches word stems, so other cases work in step text", () => {
-        expect(gramsPerTablespoon("mouky a")).toBe(10);
-        expect(gramsPerTablespoon("másla")).toBe(14);
-    });
-    it("prefers the longest match", () => {
-        expect(gramsPerTablespoon("Moučkový cukr")).toBe(8);
-        expect(gramsPerTablespoon("Arašídové máslo")).toBe(16);
-    });
-    it("returns null for an unknown ingredient", () => {
-        expect(gramsPerTablespoon("Dračí ovoce")).toBeNull();
-    });
+  it("finds an ingredient by its name without diacritics", () => {
+    expect(gramsPerTablespoon("Hladká mouka")).toBe(10);
+  });
+  it("matches word stems, so other cases work in step text", () => {
+    expect(gramsPerTablespoon("mouky a")).toBe(10);
+    expect(gramsPerTablespoon("másla")).toBe(14);
+  });
+  it("prefers the longest match", () => {
+    expect(gramsPerTablespoon("Moučkový cukr")).toBe(8);
+    expect(gramsPerTablespoon("Arašídové máslo")).toBe(16);
+  });
+  it("returns null for an unknown ingredient", () => {
+    expect(gramsPerTablespoon("Dračí ovoce")).toBeNull();
+  });
 });
 
 describe("describeConversion", () => {
-    it("gives weight and volume when the ingredient is known", () => {
-        expect(describeConversion(2, "lžíce", "Hladká mouka")).toBe("2 lžíce ≈ 20 g · 30 ml");
-    });
-    it("gives only the volume when it is not", () => {
-        expect(describeConversion(2, "lžíce", "Dračí ovoce")).toBe("2 lžíce = 30 ml");
-    });
-    it("uses a third of a tablespoon for a teaspoon and 16 for a cup", () => {
-        expect(describeConversion(3, "lžičky", "cukr")).toBe("3 lžičky ≈ 12 g · 15 ml");
-        expect(describeConversion(1, "hrnek", "mouka")).toBe("1 hrnek ≈ 160 g · 240 ml");
-    });
-    it("is null for units that are not spoons or cups", () => {
-        expect(describeConversion(200, "g", "mouka")).toBeNull();
-    });
+  it("gives weight and volume when the ingredient is known", () => {
+    expect(describeConversion(2, "lžíce", "Hladká mouka")).toBe("2 lžíce ≈ 20 g · 30 ml");
+  });
+  it("gives only the volume when it is not", () => {
+    expect(describeConversion(2, "lžíce", "Dračí ovoce")).toBe("2 lžíce = 30 ml");
+  });
+  it("uses a third of a tablespoon for a teaspoon and 16 for a cup", () => {
+    expect(describeConversion(3, "lžičky", "cukr")).toBe("3 lžičky ≈ 12 g · 15 ml");
+    expect(describeConversion(1, "hrnek", "mouka")).toBe("1 hrnek ≈ 160 g · 240 ml");
+  });
+  it("is null for units that are not spoons or cups", () => {
+    expect(describeConversion(200, "g", "mouka")).toBeNull();
+  });
 });
 ```
 
@@ -180,24 +185,24 @@ Expected: FAIL, module not found.
 
 The table is a list of `[stem, gramsPerTablespoon]`. Stems are lowercase without diacritics and may have several words; a stem matches when each of its words is the start of consecutive words of the normalized text ("arasidov masl" matches "arasidove maslo"); the longest matching stem wins. Values (grams per lžíce):
 
-| Stem | g | Stem | g | Stem | g |
-| --- | --- | --- | --- | --- | --- |
-| mouk | 10 | mouckov cukr | 8 | cukr | 12 |
-| sul, sol | 18 | olej | 13 | masl | 14 |
-| arasidov masl | 16 | sadl | 13 | med | 21 |
-| kakao | 7 | skrob, solamyl | 9 | prasek do peciv, prasku do peciv | 12 |
-| jedl sod, sod | 14 | ryz | 13 | vlock | 6 |
-| strouhank | 7 | krupic | 11 | cukr krupic | 12 |
-| paprik | 7 | kmin | 6 | pepr | 6 |
-| skoric | 8 | bylin, oregan, majorank | 2 | majonez | 14 |
-| kecup | 17 | horcic | 15 | sojov omack | 16 |
-| ocet, oct | 15 | stav | 15 | smetan | 15 |
-| jogurt | 15 | tvaroh | 15 | mlek | 15 |
-| vod | 15 | protlak | 16 | tahini | 15 |
-| mak | 9 | sezam | 9 | kokos | 5 |
-| mandl | 8 | orech | 8 | parmazan | 5 |
-| syr | 6 | drozd | 9 | zelatin | 10 |
-| cock | 12 | sirup | 20 | | |
+| Stem          | g   | Stem                    | g   | Stem                             | g   |
+| ------------- | --- | ----------------------- | --- | -------------------------------- | --- |
+| mouk          | 10  | mouckov cukr            | 8   | cukr                             | 12  |
+| sul, sol      | 18  | olej                    | 13  | masl                             | 14  |
+| arasidov masl | 16  | sadl                    | 13  | med                              | 21  |
+| kakao         | 7   | skrob, solamyl          | 9   | prasek do peciv, prasku do peciv | 12  |
+| jedl sod, sod | 14  | ryz                     | 13  | vlock                            | 6   |
+| strouhank     | 7   | krupic                  | 11  | cukr krupic                      | 12  |
+| paprik        | 7   | kmin                    | 6   | pepr                             | 6   |
+| skoric        | 8   | bylin, oregan, majorank | 2   | majonez                          | 14  |
+| kecup         | 17  | horcic                  | 15  | sojov omack                      | 16  |
+| ocet, oct     | 15  | stav                    | 15  | smetan                           | 15  |
+| jogurt        | 15  | tvaroh                  | 15  | mlek                             | 15  |
+| vod           | 15  | protlak                 | 16  | tahini                           | 15  |
+| mak           | 9   | sezam                   | 9   | kokos                            | 5   |
+| mandl         | 8   | orech                   | 8   | parmazan                         | 5   |
+| syr           | 6   | drozd                   | 9   | zelatin                          | 10  |
+| cock          | 12  | sirup                   | 20  |                                  |     |
 
 `describeConversion` formats the left side with `formatQuantity(amount, unit)` and the grams and ml with `formatQuantity(…, "g" | "ml")`.
 
