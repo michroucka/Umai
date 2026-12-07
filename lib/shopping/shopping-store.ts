@@ -1,0 +1,87 @@
+import { asc, eq, inArray, notExists } from "drizzle-orm";
+import { db } from "@/db";
+import { ingredients, recipes, shoppingItems, shoppingRecipes } from "@/db/schema";
+import type { ShoppingItem, ShoppingListRecipe } from "@/lib/types";
+
+export function putRecipeInList(recipeId: number, portions: number) {
+    db.transaction((tx) => {
+        const recipe = tx.select().from(recipes).where(eq(recipes.id, recipeId)).get();
+        if (!recipe) throw new Error(`Recipe ${recipeId} does not exist`);
+        const recipeIngredients = tx.select().from(ingredients).where(eq(ingredients.recipeId, recipeId)).all();
+
+        const checkedIngredientIds = new Set(
+            tx
+                .select()
+                .from(shoppingItems)
+                .where(eq(shoppingItems.recipeId, recipeId))
+                .all()
+                .filter((item) => item.checked && item.ingredientId !== null)
+                .map((item) => item.ingredientId),
+        );
+
+        const now = new Date().toISOString();
+        tx.insert(shoppingRecipes)
+            .values({ recipeId, portions, addedAt: now })
+            .onConflictDoUpdate({ target: shoppingRecipes.recipeId, set: { portions } })
+            .run();
+        tx.delete(shoppingItems).where(eq(shoppingItems.recipeId, recipeId)).run();
+
+        if (recipeIngredients.length === 0) return;
+        tx.insert(shoppingItems)
+            .values(
+                recipeIngredients.map((ingredient) => ({
+                    recipeId,
+                    ingredientId: ingredient.id,
+                    name: ingredient.name,
+                    amount: ingredient.amount === null ? null : (ingredient.amount * portions) / recipe.portions,
+                    unit: ingredient.unit,
+                    checked: checkedIngredientIds.has(ingredient.id),
+                    createdAt: now,
+                })),
+            )
+            .run();
+    });
+}
+
+export function insertOwnItem(name: string) {
+    db.insert(shoppingItems).values({ name, createdAt: new Date().toISOString() }).run();
+}
+
+export function setItemsChecked(itemIds: number[], checked: boolean) {
+    if (itemIds.length === 0) return;
+    db.update(shoppingItems).set({ checked }).where(inArray(shoppingItems.id, itemIds)).run();
+}
+
+export function removeRecipeFromList(recipeId: number) {
+    db.delete(shoppingRecipes).where(eq(shoppingRecipes.recipeId, recipeId)).run();
+}
+
+export function deleteCheckedItems() {
+    db.transaction((tx) => {
+        tx.delete(shoppingItems).where(eq(shoppingItems.checked, true)).run();
+        tx.delete(shoppingRecipes)
+            .where(
+                notExists(tx.select().from(shoppingItems).where(eq(shoppingItems.recipeId, shoppingRecipes.recipeId))),
+            )
+            .run();
+    });
+}
+
+export async function getShoppingList(): Promise<{ recipes: ShoppingListRecipe[]; items: ShoppingItem[] }> {
+    const listedRecipes = await db
+        .select({ recipeId: shoppingRecipes.recipeId, name: recipes.name, portions: shoppingRecipes.portions })
+        .from(shoppingRecipes)
+        .innerJoin(recipes, eq(recipes.id, shoppingRecipes.recipeId))
+        .orderBy(asc(shoppingRecipes.addedAt));
+    const items = await db.select().from(shoppingItems).orderBy(asc(shoppingItems.id));
+    return { recipes: listedRecipes, items };
+}
+
+export async function getShoppingPortions(recipeId: number) {
+    const row = await db
+        .select({ portions: shoppingRecipes.portions })
+        .from(shoppingRecipes)
+        .where(eq(shoppingRecipes.recipeId, recipeId))
+        .get();
+    return row?.portions ?? null;
+}
