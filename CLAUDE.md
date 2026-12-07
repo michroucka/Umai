@@ -51,6 +51,12 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - On iOS push works only in the app added to the home screen.
 - The notification shows even when the app is open: on iOS the worker cannot tell that the app is in the foreground. With notifications on (permission granted and push configured) the app does not ring its chime, the notification announces the timer; without them the chime rings.
 
+## Unit conversion
+
+- `formatQuantity` (`lib/recipes/quantity.ts`) is the only amount formatter: g/ml switch to kg/l from 1000 and back below it, other units round to quarters (¼ ½ ¾).
+- Amounts in lžíce, lžička or hrnek open a popover with grams and millilitres (`ConvertibleAmount`). The grams per lžíce table lives in `lib/recipes/spoon-conversion.ts`, matched by word stems without diacritics; the earliest match wins, so in step text only the words after the amount up to the first punctuation count.
+- The cook checklist has no popover (also not in its notes, `convertAmounts={false}`): its row is a button.
+
 ## How to work with the user
 
 This is a learning project: the user wants to learn React and try out Next.js. Since 2026-12-05 Claude writes most of the code, using subagents, so the plan gets finished faster. The user writes only the items marked **(user)** in `docs/superpowers/plans/2026-11-21-umai-roadmap.md` ("How we work" there has the rules).

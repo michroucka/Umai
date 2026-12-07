@@ -280,14 +280,14 @@ git commit -m "Show spoon and cup conversions in a popover on the amount"
 - Modify: `docs/superpowers/plans/2026-12-07-step-timers.md` (tick all its steps: the feature is merged in PR #50 but the boxes stayed empty)
 - Modify: this plan (tick the steps)
 
-- [ ] **Step 1: Update the roadmap, CLAUDE.md and both plans** as listed above.
+- [x] **Step 1: Update the roadmap, CLAUDE.md and both plans** as listed above.
 
-- [ ] **Step 2: Run all checks**
+- [x] **Step 2: Run all checks**
 
 Run: `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 Expected: all pass. The E2E specs read amounts like `500 g`; if one fails only because of the new formatting, fix its expectation.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs CLAUDE.md
