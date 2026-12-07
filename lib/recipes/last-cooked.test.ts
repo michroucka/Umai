@@ -33,4 +33,14 @@ describe("startOfPragueDayDaysAgo", () => {
             "2026-07-09T22:00:00.000Z",
         );
     });
+
+    it("uses the Prague date when UTC is still the previous day", () => {
+        const lateEvening = new Date("2026-12-07T23:30:00Z");
+        expect(startOfPragueDayDaysAgo(lateEvening, 0).toISOString()).toBe("2026-12-07T23:00:00.000Z");
+    });
+
+    it("keeps summer time for days before the autumn clock change", () => {
+        const afterClockChange = new Date("2026-10-27T10:00:00Z");
+        expect(startOfPragueDayDaysAgo(afterClockChange, 6).toISOString()).toBe("2026-10-20T22:00:00.000Z");
+    });
 });

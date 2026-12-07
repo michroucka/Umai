@@ -90,4 +90,11 @@ describe("listRecipeIdsCookedSince", () => {
 
         expect(await listRecipeIdsCookedSince(day(4))).toEqual([a.id]);
     });
+
+    it("includes a cook exactly at the date", async () => {
+        const a = await insertRecipe("A");
+        insertCook(a.id, day(4));
+
+        expect(await listRecipeIdsCookedSince(day(4))).toEqual([a.id]);
+    });
 });
