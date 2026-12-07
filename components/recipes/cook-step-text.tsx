@@ -27,6 +27,7 @@ export function CookStepText({ text, factor, stepId, stepNumber, recipe, shouldI
                             unit={segment.unit}
                             factor={factor}
                             ingredientText={textAfterAmount(segments, i)}
+                            shouldIgnoreTap={shouldIgnoreTap}
                         />
                     );
                 }

@@ -7,6 +7,8 @@ import { ScalableText, textAfterAmount } from "@/components/recipes/scalable-tex
 import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { CookIngredientChecklist } from "@/components/recipes/cook-ingredient-checklist";
 import { CookStepIngredients } from "@/components/recipes/cook-step-ingredients";
+import { CookStepText } from "@/components/recipes/cook-step-text";
+import { TimersProvider } from "@/components/timers/timers-provider";
 import { parseScalable } from "@/lib/utils";
 import type { Ingredient } from "@/lib/types";
 
@@ -28,6 +30,35 @@ describe("ConvertibleAmount", () => {
 
         expect(screen.queryByRole("button")).toBeNull();
         expect(container.textContent).toBe("250 g");
+    });
+});
+
+describe("ignoring the tap that ends a swipe in cook mode", () => {
+    it("CookStepText does not open the conversion while a swipe is ending", async () => {
+        render(
+            <TimersProvider>
+                <CookStepText
+                    text="Přidej {2 lžíce} mouky."
+                    factor={1}
+                    stepId={1}
+                    stepNumber={1}
+                    recipe={{ id: 1, name: "Bramboráky" }}
+                    shouldIgnoreTap={() => true}
+                />
+            </TimersProvider>,
+        );
+
+        await userEvent.click(screen.getByRole("button", { name: "2 lžíce, převést" }));
+
+        expect(screen.queryByText("2 lžíce ≈ 20 g · 30 ml")).toBeNull();
+    });
+
+    it("CookStepIngredients does not open the conversion while a swipe is ending", async () => {
+        render(<CookStepIngredients ingredients={[oil]} portionsFactor={1} shouldIgnoreTap={() => true} />);
+
+        await userEvent.click(screen.getByRole("button", { name: "1 lžíce, převést" }));
+
+        expect(screen.queryByText(/1 lžíce ≈/)).toBeNull();
     });
 });
 

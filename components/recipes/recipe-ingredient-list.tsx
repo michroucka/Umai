@@ -8,13 +8,22 @@ export function scaledQuantity(ingredient: Ingredient, portionsFactor: number): 
     return formatQuantity(ingredient.amount * portionsFactor, ingredient.unit);
 }
 
-export function IngredientAmount({ ingredient, portionsFactor }: { ingredient: Ingredient; portionsFactor: number }) {
+export function IngredientAmount({
+    ingredient,
+    portionsFactor,
+    shouldIgnoreTap,
+}: {
+    ingredient: Ingredient;
+    portionsFactor: number;
+    shouldIgnoreTap?: () => boolean;
+}) {
     if (!ingredient.amount) return ingredient.unit;
     return (
         <ConvertibleAmount
             amount={ingredient.amount * portionsFactor}
             unit={ingredient.unit}
             ingredientText={ingredient.name}
+            shouldIgnoreTap={shouldIgnoreTap}
         />
     );
 }

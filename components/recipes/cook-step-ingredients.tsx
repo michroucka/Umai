@@ -8,12 +8,14 @@ export function CookStepIngredients({
     className,
     itemClassName,
     emptyMessage,
+    shouldIgnoreTap,
 }: {
     ingredients: Ingredient[];
     portionsFactor: number;
     className?: string;
     itemClassName?: string;
     emptyMessage?: string;
+    shouldIgnoreTap?: () => boolean;
 }) {
     return (
         <section className={className}>
@@ -32,7 +34,11 @@ export function CookStepIngredients({
                         >
                             <span>{ingredient.name}</span>
                             <b className="tabular-nums">
-                                <IngredientAmount ingredient={ingredient} portionsFactor={portionsFactor} />
+                                <IngredientAmount
+                                    ingredient={ingredient}
+                                    portionsFactor={portionsFactor}
+                                    shouldIgnoreTap={shouldIgnoreTap}
+                                />
                             </b>
                         </li>
                     ))}

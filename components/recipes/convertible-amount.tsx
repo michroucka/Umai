@@ -11,11 +11,13 @@ export function ConvertibleAmount({
     unit,
     ingredientText,
     className,
+    shouldIgnoreTap,
 }: {
     amount: number;
     unit: string;
     ingredientText: string;
     className?: string;
+    shouldIgnoreTap?: () => boolean;
 }) {
     const formatted = formatQuantity(amount, unit);
     const conversion = describeConversion(amount, unit, ingredientText);
@@ -28,6 +30,10 @@ export function ConvertibleAmount({
         <Popover>
             <PopoverTrigger
                 aria-label={`${formatted}, převést`}
+                onClick={(event) => {
+                    // Radix skips its own toggle when the click is default-prevented.
+                    if (shouldIgnoreTap?.()) event.preventDefault();
+                }}
                 className={cn(
                     "cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-nori-light",
                     className,

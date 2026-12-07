@@ -23,11 +23,13 @@ export function ScaledAmount({
     unit,
     factor,
     ingredientText = "",
+    shouldIgnoreTap,
 }: {
     value: number;
     unit: string;
     factor: number;
     ingredientText?: string;
+    shouldIgnoreTap?: () => boolean;
 }) {
     return (
         <ConvertibleAmount
@@ -35,6 +37,7 @@ export function ScaledAmount({
             unit={unit}
             ingredientText={ingredientText}
             className="font-semibold"
+            shouldIgnoreTap={shouldIgnoreTap}
         />
     );
 }

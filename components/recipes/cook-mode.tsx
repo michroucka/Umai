@@ -223,6 +223,7 @@ export function CookMode({
                                                 portionsFactor={portionsFactor}
                                                 className="mt-6.5 lg:hidden"
                                                 itemClassName="bg-slate"
+                                                shouldIgnoreTap={isDragging}
                                             />
                                         )}
                                         {stepIndex === 0 && !isDone && <StepSwitchHint />}
