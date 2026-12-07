@@ -46,7 +46,7 @@ function portionButtons() {
 
 // Each ingredient row holds the scaled quantity first, then the name.
 function ingredientQuantity(name: string) {
-    return screen.getByText(name).closest("li")?.firstElementChild?.textContent;
+    return screen.getByText(name).closest("li")?.querySelector(":scope > :not([role=checkbox])")?.textContent;
 }
 
 function ingredientNote(text: string) {

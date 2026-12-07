@@ -20,6 +20,7 @@ import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
 import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
+import { usePrepChecks } from "@/hooks/use-prep-checks";
 import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
 
 export function RecipeDetail({
@@ -36,6 +37,7 @@ export function RecipeDetail({
     onCook: () => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
+    const { checkedIds, toggle: toggleCheck, clear: clearChecks } = usePrepChecks(recipe.id);
 
     return (
         <motion.div
@@ -83,7 +85,11 @@ export function RecipeDetail({
                 />
                 <div className="order-2">
                     <RecipePortions portions={portions} onChange={onPortionsChange} />
-                    <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
+                    <RecipeIngredientList
+                        ingredients={recipe.ingredients}
+                        portionsFactor={portionsFactor}
+                        prepChecks={{ checkedIds, onToggle: toggleCheck, onClear: clearChecks }}
+                    />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:min-w-0">
