@@ -126,6 +126,28 @@ describe("Cook mode", () => {
         expect(recordCook).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps the typed note when stepping back and forward again", async () => {
+        const { user } = await openCookMode();
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+        await user.type(await screen.findByLabelText("Poznámka na příště"), "více soli");
+
+        await user.click(screen.getByRole("button", { name: "Předchozí krok" }));
+        await stepText("Peč na pánvi dozlatova.");
+        await user.click(screen.getByRole("button", { name: "Hotovo" }));
+
+        expect((await screen.findByLabelText<HTMLTextAreaElement>("Poznámka na příště")).value).toBe("více soli");
+    });
+
+    it("tells that the note cannot be saved when recording the cook fails", async () => {
+        vi.mocked(recordCook).mockRejectedValue(new Error("offline"));
+        const { user } = await openCookMode();
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+
+        expect(await screen.findByText("Poznámku teď nejde uložit")).toBeTruthy();
+    });
+
     it("clears the detail ticks once the cook is finished", async () => {
         const user = userEvent.setup();
         render(<Recipe recipe={pancakes} shoppingPortions={null} />, { wrapper: TimersProvider });

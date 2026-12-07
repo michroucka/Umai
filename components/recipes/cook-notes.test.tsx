@@ -53,4 +53,15 @@ describe("CookNotes", () => {
         expect(screen.getAllByRole("listitem")).toHaveLength(1);
         finish();
     });
+
+    it("shows an alert and brings the note back when deleting fails", async () => {
+        vi.mocked(deleteCookNote).mockRejectedValue(new Error("offline"));
+        render(<CookNotes notes={notes} />);
+
+        await userEvent.click(screen.getAllByRole("button", { name: "Smazat poznámku" })[0]);
+
+        expect((await screen.findByRole("alert")).textContent).toBe("Poznámku se nepodařilo smazat");
+        expect(screen.getByText("Méně soli")).toBeTruthy();
+        expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    });
 });

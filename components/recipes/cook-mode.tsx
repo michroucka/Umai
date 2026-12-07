@@ -65,6 +65,10 @@ export function CookMode({
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
     const [cookId, setCookId] = useState<number | null>(null);
+    const [cookRecordFailed, setCookRecordFailed] = useState(false);
+    // Held here because the done screen unmounts when the user swipes back to the last step.
+    const [cookNote, setCookNote] = useState("");
+    const [cookNoteSaved, setCookNoteSaved] = useState(false);
     const [slide, setSlide] = useState<StepSlide>({ direction: 1, releasedAtX: 0 });
     // One past the last step is the "hotovo" screen.
     const isDone = stepIndex === stepCount;
@@ -130,7 +134,7 @@ export function CookMode({
     useEffect(() => {
         if (!isDone || cookRecorded.current) return;
         cookRecorded.current = true;
-        recordCook(recipe.id).then(setCookId, () => {});
+        recordCook(recipe.id).then(setCookId, () => setCookRecordFailed(true));
         onCookFinished();
     }, [isDone, recipe.id, onCookFinished]);
 
@@ -213,7 +217,14 @@ export function CookMode({
                                         className="grow touch-pan-y"
                                     >
                                         {isDone ? (
-                                            <CookDone cookId={cookId} />
+                                            <CookDone
+                                                cookId={cookId}
+                                                recordFailed={cookRecordFailed}
+                                                note={cookNote}
+                                                onNoteChange={setCookNote}
+                                                saved={cookNoteSaved}
+                                                onSaved={() => setCookNoteSaved(true)}
+                                            />
                                         ) : (
                                             <CookStep
                                                 step={recipe.steps[stepIndex]}

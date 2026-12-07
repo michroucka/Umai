@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { IconTrash } from "@tabler/icons-react";
 import { deleteCookNote } from "@/lib/actions/cook-notes";
 import { formatPragueDate } from "@/lib/recipes/last-cooked";
@@ -11,15 +11,18 @@ export function CookNotes({ notes }: { notes: CookNote[] }) {
         current.filter((note) => note.cookId !== removedCookId),
     );
 
-    if (visibleNotes.length === 0) return null;
+    const [deleteFailed, setDeleteFailed] = useState(false);
+
+    if (visibleNotes.length === 0 && !deleteFailed) return null;
 
     function handleDelete(cookId: number) {
+        setDeleteFailed(false);
         startTransition(async () => {
             removeNote(cookId);
             try {
                 await deleteCookNote(cookId);
-            } catch (error) {
-                console.error(error);
+            } catch {
+                setDeleteFailed(true);
             }
         });
     }
@@ -38,13 +41,18 @@ export function CookNotes({ notes }: { notes: CookNote[] }) {
                             type="button"
                             aria-label="Smazat poznámku"
                             onClick={() => handleDelete(note.cookId)}
-                            className="p-1.5 -m-1.5 text-rice-dim"
+                            className="-m-2 flex size-11 shrink-0 items-center justify-center text-rice-dim"
                         >
                             <IconTrash className="size-4.5" />
                         </button>
                     </li>
                 ))}
             </ul>
+            {deleteFailed && (
+                <p role="alert" className="mt-2 text-[0.8rem] text-danger">
+                    Poznámku se nepodařilo smazat
+                </p>
+            )}
         </section>
     );
 }
