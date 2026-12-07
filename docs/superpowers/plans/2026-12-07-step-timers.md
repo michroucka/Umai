@@ -34,11 +34,13 @@
 ### Task 1: Duration formatting and the step time parser
 
 **Files:**
+
 - Create: `lib/timers/durations.ts`, `lib/timers/durations.test.ts`
 - Create: `lib/timers/step-times.ts`, `lib/timers/step-times.test.ts`
 - Modify: `components/recipes/countdown-chip.tsx` (import `formatClock` from `lib/timers/durations.ts`, delete the local copy)
 
 **Interfaces:**
+
 - Produces:
   - `formatClock(ms: number): string` – moved unchanged from `countdown-chip.tsx` (`5:00`, `1:05:00`).
   - `formatDurationLabel(ms: number): string` – `"15 min"`, `"6 min 30 s"`, `"30 s"`, `"2 h"`, `"1 h 30 min"`, `"1 h 5 min 30 s"`; zero parts are left out.
@@ -50,6 +52,7 @@
 `durations.test.ts`: `formatClock(300_000) === "5:00"`, `formatClock(3_900_000) === "1:05:00"`, `formatClock(1) === "0:01"`; `formatDurationLabel` for 900_000 / 390_000 / 30_000 / 7_200_000 / 5_400_000 / 3_930_000 -> the six strings above.
 
 `step-times.test.ts`, helper `times(text) = splitStepTimes(text).filter(p => p.type === "time")`:
+
 - `"Duš 15 min."` -> parts `[{text:"Duš "},{time:"15 min",900_000},{text:"."}]`
 - units: `"15 minut"`, `"1 minutu"`, `"3 minuty"`, `"2 h"`, `"2 hod"`, `"1 hodinu"`, `"2 hodiny"`, `"30 s"`, `"30 sek"`, `"90 sekund"`, `"15min"`, `"15 MIN"` each give one time with the right ms
 - decimals: `"2,5 h"` and `"2.5 h"` -> 9_000_000
@@ -83,12 +86,14 @@ git commit -m "Find times in step text and format durations"
 ### Task 2: Tappable times in cook mode
 
 **Files:**
+
 - Modify: `lib/timers/timer-storage.ts` (`source: z.string().optional()` in `timerSchema`), `lib/timers/timer-storage.test.ts`
 - Modify: `components/timers/timers-provider.tsx` (`NewTimer` adds `"source"`, stored as given)
 - Create: `components/recipes/cook-step-text.tsx`, `components/recipes/step-time-button.tsx`, `components/recipes/cook-step-text.test.tsx`
 - Modify: `components/recipes/cook-step.tsx` (render `CookStepText` instead of `ScalableText`; new prop `recipe`), `components/recipes/cook-mode.tsx:197-202` (pass `recipe={{ id: recipe.id, name: recipe.name }}`)
 
 **Interfaces:**
+
 - Consumes: `splitStepTimes`, `formatDurationLabel` (Task 1); `parseScalable`, `formatAmount` from `lib/utils.ts`; `useTimers`; `unlockAlarmChime`.
 - Produces:
   - `Timer.source?: string`, `NewTimer = Pick<Timer, "durationMs" | "label" | "recipe" | "source">`
@@ -101,6 +106,7 @@ git commit -m "Find times in step text and format durations"
 `timer-storage.test.ts`: "loads timers saved without a source" (stored JSON without `source` reads back with `source` undefined); "keeps the source" (round trip).
 
 `cook-step-text.test.tsx` (jsdom, render inside `TimersProvider`, mock `useCountdown` like `cook-timers.test.tsx` and render `CookTimers` next to it to see chips, or read `localStorage` `umai.timers`):
+
 - "shows a time as a button and starts its timer on tap": text `"Duš 15 min."`, stepNumber 3 -> button name `Spustit časovač 15 min`; after click a timer exists with `durationMs` 900_000, `label` `"Krok 3 · 15 min"`, `source` `stepTimerSource(stepId, 900_000)`.
 - "starts the shorter time of a range": `"Vař 10–12 min"` -> 600_000, label `"Krok 1 · 10 min"`.
 - "does not start a second timer while the first runs": click twice -> one timer; the button then has `aria-pressed="true"` and name `Časovač 15 min běží`.
@@ -131,11 +137,13 @@ git commit -m "Start a timer by tapping a time in a cook mode step"
 ### Task 3: Manual timer in 30 s steps with hold-to-repeat
 
 **Files:**
+
 - Create: `lib/timers/custom-duration.ts`, `lib/timers/custom-duration.test.ts`
 - Create: `hooks/use-hold-repeat.ts`
 - Modify: `components/recipes/cook-timers.tsx`, `components/recipes/cook-timers.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `formatClock`, `formatDurationLabel` (Task 1).
 - Produces:
   - `MIN_CUSTOM_SECONDS = 30`, `MAX_CUSTOM_SECONDS = 10_800`, `TAP_STEP_SECONDS = 30`
@@ -148,6 +156,7 @@ git commit -m "Start a timer by tapping a time in a cook mode step"
 `custom-duration.test.ts`: `holdStepSeconds` at 0, 3, 4, 9, 10, 50; `stepCustomSeconds(390, 1, 30) === 420`, `(390, 1, 300) === 600`, `(390, -1, 300) === 300`, `(390, 1, 60) === 420`, `(30, -1, 30) === 30`, `(10_700, 1, 600) === 10_800`.
 
 `cook-timers.test.tsx` (update "starts a custom number of minutes" and add):
+
 - buttons are named `Přidat čas` / `Ubrat čas`; the value shows `5:00` by default; one tap on `Přidat čas` -> `5:30`; `Spustit` starts 330_000 with label `5 min 30 s`.
 - `Ubrat čas` is disabled at `0:30`; `Přidat čas` is disabled at the maximum, shown as `3:00:00`.
 - hold (fake timers, `fireEvent.pointerDown`, advance 400 ms then 150 ms steps, `fireEvent.pointerUp`): from `5:00`, after 400 ms -> `6:00`; 3 more repeats -> `9:00`; next repeat (5 min) -> `10:00`.
@@ -178,6 +187,7 @@ git commit -m "Set the manual timer in half minutes and speed up while held"
 ### Task 4: Seed data, docs and full checks
 
 **Files:**
+
 - Modify: `scripts/seed-dev-data.mjs` (every `{N min}`, `{N h}`, `{N s}` in steps -> `N min` etc. without braces; amounts stay in braces)
 - Modify: `docs/superpowers/plans/2026-11-21-umai-roadmap.md` (tick "Tap-to-start timers in steps", add sub-item `- [x] Manual timer in half minutes, hold +/− to move faster`)
 - Modify: `CLAUDE.md` (in "Timer push notifications": one line that times in step text are found by `lib/timers/step-times.ts` and are buttons only in cook mode; `Timer.source` stops a second timer for the same step time)

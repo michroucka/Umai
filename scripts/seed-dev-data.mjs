@@ -40,10 +40,10 @@ export const SAMPLE_RECIPES = [
             { name: "jarní cibulka", amount: 4, unit: "ks" },
         ],
         steps: [
-            "Kosti zalij studenou vodou, přiveď k varu a {10 min} povař. Vodu slij a kosti opláchni.",
-            "Kosti zalij {3 l} čisté vody, přidej zázvor a česnek a vař zprudka asi {4 h}, dokud vývar nezbělá.",
-            "Bůček sroluj, svaž provázkem a duš v {150 ml} sójové omáčky s {100 ml} mirinu a trochou vody {2 h}.",
-            "Vejce vař {6 min} 30 s, zchlaď v ledové vodě, oloupej a nech přes noc v marinádě z bůčku.",
+            "Kosti zalij studenou vodou, přiveď k varu a 10 min povař. Vodu slij a kosti opláchni.",
+            "Kosti zalij {3 l} čisté vody, přidej zázvor a česnek a vař zprudka asi 4 h, dokud vývar nezbělá.",
+            "Bůček sroluj, svaž provázkem a duš v {150 ml} sójové omáčky s {100 ml} mirinu a trochou vody 2 h.",
+            "Vejce vař 6 min 30 s, zchlaď v ledové vodě, oloupej a nech přes noc v marinádě z bůčku.",
             "Uvař nudle podle návodu, rozděl do misek, zalij vývarem a přidej plátky bůčku, půlky vajec a cibulku.",
         ],
     },
@@ -62,7 +62,7 @@ export const SAMPLE_RECIPES = [
             { name: "jarní cibulka", amount: 1, unit: "ks" },
         ],
         steps: [
-            "Wakame namoč na {5 min} do vody.",
+            "Wakame namoč na 5 min do vody.",
             "Dashi ohřej těsně pod bod varu, přidej tofu nakrájené na kostičky a okapanou wakame.",
             "Stáhni z plotny, v naběračce rozmíchej {2 lžíce} misa s trochou vývaru a vlij zpět. Posyp cibulkou.",
         ],
@@ -91,7 +91,7 @@ export const SAMPLE_RECIPES = [
         steps: [
             "Maso prošpikuj slaninou, osol a ze všech stran opeč.",
             "Na tuku orestuj nakrájenou zeleninu a cibuli, přidej koření, maso a podlij {500 ml} vody.",
-            "Duš přikryté v troubě na 160 °C asi {2,5 h}, maso občas obrať.",
+            "Duš přikryté v troubě na 160 °C asi 2,5 h, maso občas obrať.",
             "Maso vyndej, zeleninu rozmixuj, vmíchej {250 ml} smetany a dochuť citronem, cukrem a solí.",
         ],
     },
@@ -115,7 +115,7 @@ export const SAMPLE_RECIPES = [
         steps: [
             "Brambory nastrouhej najemno a vymačkej z nich vodu.",
             "Přidej {2} vejce, {4 lžíce} mouky, prolisovaný česnek, majoránku a sůl a promíchej.",
-            "Na rozpáleném sádle smaž tenké placky z obou stran dozlatova, asi {3 min} z každé strany.",
+            "Na rozpáleném sádle smaž tenké placky z obou stran dozlatova, asi 3 min z každé strany.",
         ],
     },
     {
@@ -140,8 +140,8 @@ export const SAMPLE_RECIPES = [
         steps: [
             "Rýži propláchni a uvař v {450 ml} vody doměkka.",
             "Na oleji osmaž cibuli, přidej {2 lžíce} kari pasty a krátce opraž.",
-            "Přidej maso na kostky, opeč, zalij {400 ml} kokosového mléka a duš {15 min}.",
-            "Přidej papriku, poduš ještě {5 min} a dochuť limetkou. Podávej s rýží a koriandrem.",
+            "Přidej maso na kostky, opeč, zalij {400 ml} kokosového mléka a duš 15 min.",
+            "Přidej papriku, poduš ještě 5 min a dochuť limetkou. Podávej s rýží a koriandrem.",
         ],
     },
     {
@@ -162,8 +162,8 @@ export const SAMPLE_RECIPES = [
         ],
         steps: [
             "Vyšlehej {500 ml} mléka s {2} vejci a solí, postupně vmíchej {200 g} mouky a olej.",
-            "Těsto nech {15 min} odpočinout.",
-            "Na rozpálené pánvi peč tenké palačinky asi {1 min} z každé strany.",
+            "Těsto nech 15 min odpočinout.",
+            "Na rozpálené pánvi peč tenké palačinky asi 1 min z každé strany.",
         ],
     },
     {
@@ -182,7 +182,7 @@ export const SAMPLE_RECIPES = [
             { name: "černý pepř", amount: null, unit: "", note: "čerstvě mletý" },
         ],
         steps: [
-            "Uvař těstoviny v osolené vodě al dente, asi {9 min}. Schovej si hrnek vody z těstovin.",
+            "Uvař těstoviny v osolené vodě al dente, asi 9 min. Schovej si hrnek vody z těstovin.",
             "Guanciale nakrájej na nudličky a opeč na pánvi do křupava.",
             "Vymíchej {3} žloutky s {40 g} pecorina a pepřem.",
             "Těstoviny přendej k masu, stáhni z plotny, vmíchej žloutky a vodou z těstovin udělej krémovou omáčku.",
@@ -208,7 +208,7 @@ export const SAMPLE_RECIPES = [
         steps: [
             "Zelí nakrájej na jemné nudličky.",
             "Smíchej {100 g} mouky, {120 ml} dashi a {2} vejce, vmíchej zelí.",
-            "Na pánvi vytvoř placku, navrch dej slaninu a peč přikryté {5 min}, pak obrať a peč dalších {5 min}.",
+            "Na pánvi vytvoř placku, navrch dej slaninu a peč přikryté 5 min, pak obrať a peč dalších 5 min.",
             "Potři omáčkou a majonézou a posyp katsuobushi.",
         ],
     },
@@ -232,7 +232,7 @@ export const SAMPLE_RECIPES = [
             "Troubu předehřej na 175 °C a formu vyskládej pečicím papírem.",
             "Banány rozmačkej vidličkou, vmíchej {80 g} másla, {120 g} cukru a vejce.",
             "Přidej {250 g} mouky se sodou a ořechy a jen krátce promíchej.",
-            "Peč {55 min}, dokud špejle nevyjde čistá.",
+            "Peč 55 min, dokud špejle nevyjde čistá.",
         ],
     },
     {
@@ -271,7 +271,7 @@ export const SAMPLE_RECIPES = [
             { name: "javorový sirup", amount: 1, unit: "lžíce" },
         ],
         steps: [
-            "Dýni nakrájej na měsíčky, pokapej olejem a peč {30 min} na 200 °C.",
+            "Dýni nakrájej na měsíčky, pokapej olejem a peč 30 min na 200 °C.",
             "Semínka nasucho opraž na pánvi.",
             "Na polníček rozlož dýni, nadrob sýr, posyp semínky a zrníčky granátového jablka a pokapej sirupem.",
         ],
