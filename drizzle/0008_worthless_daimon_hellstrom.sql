@@ -1,0 +1,1 @@
+ALTER TABLE `cooks` ADD `note` text;
