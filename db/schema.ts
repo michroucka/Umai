@@ -117,3 +117,23 @@ export const cooks = sqliteTable(
     },
     (table) => [index("cooks_recipe_id_idx").on(table.recipeId)],
 );
+
+export const shoppingRecipes = sqliteTable("shopping_recipes", {
+    recipeId: integer("recipe_id")
+        .primaryKey()
+        .references(() => recipes.id, { onDelete: "cascade" }),
+    portions: integer("portions").notNull(),
+    addedAt: text("added_at").notNull(),
+});
+
+export const shoppingItems = sqliteTable("shopping_items", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    recipeId: integer("recipe_id").references(() => shoppingRecipes.recipeId, { onDelete: "cascade" }),
+    // Not a foreign key: a re-add replaces the items, and the old id only matters to carry ticks over.
+    ingredientId: integer("ingredient_id"),
+    name: text("name").notNull(),
+    amount: real("amount"),
+    unit: text("unit"),
+    checked: integer("checked", { mode: "boolean" }).notNull().default(false),
+    createdAt: text("created_at").notNull(),
+});

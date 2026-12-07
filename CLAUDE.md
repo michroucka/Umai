@@ -52,6 +52,14 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - On iOS push works only in the app added to the home screen.
 - The notification shows even when the app is open: on iOS the worker cannot tell that the app is in the foreground. With notifications on (permission granted and push configured) the app does not ring its chime, the notification announces the timer; without them the chime rings.
 
+## Shopping list
+
+- `/shopping` is backed by `shopping_recipes` (one row per recipe on the list, with the chosen portions) and `shopping_items` (own items have `recipe_id`, `amount` and `unit` NULL; recipe items copy the ingredient name and its amount scaled to the portions). Deleting a recipe removes its rows by cascade.
+- "Do nákupu" in the detail copies the ingredients at add time; adding again replaces that recipe's items and carries ticks over by `ingredient_id` (not a foreign key, the old id only matters for the carry-over). The button reads "V nákupu" or "Upravit nákup" when the portions differ.
+- Rows are merged for display by `lib/shopping/merge-items.ts`: recipe items with the same name (no case, no diacritics), the same unit group (g/kg, ml/l, or the same unit text) and the same tick state become one summed row; own items are never merged. Ticking a row ticks all its items.
+- Saving a recipe re-inserts its ingredients with new ids, so "Upravit nákup" after any edit of the recipe does not carry over that recipe's ticks.
+- "Smazat odškrtnuté" deletes ticked items and drops recipes left without items.
+
 ## Unit conversion
 
 - `formatQuantity` (`lib/recipes/quantity.ts`) is the only amount formatter: g/ml switch to kg/l from 1000 and back below it, other units round to quarters (¼ ½ ¾).

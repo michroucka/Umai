@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
-import { cooks, ingredients, recipeTags, recipes, steps, tags } from "@/db/schema";
+import { cooks, ingredients, recipeTags, recipes, shoppingItems, shoppingRecipes, steps, tags } from "@/db/schema";
 import { listRecentlyCookedRecipeIds } from "@/lib/recipes/cooks";
 import { parseScalable } from "@/lib/utils";
 import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
@@ -10,6 +10,7 @@ import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-
 const sqlite = db.$client;
 
 beforeEach(async () => {
+    await db.delete(shoppingItems);
     await db.delete(recipes);
     await db.delete(tags);
 });
@@ -82,6 +83,22 @@ describe("seedDevData", () => {
         expect(recentlyCookedNames[0]).toBe("Kuřecí curry s rýží");
     });
 
+    it("puts the first sample recipe and two own items on the shopping list", async () => {
+        seedDevData(sqlite);
+
+        const [firstRecipe] = await db.select().from(recipes).where(eq(recipes.name, SAMPLE_RECIPES[0].name));
+        const listedRecipes = await db.select().from(shoppingRecipes);
+        expect(listedRecipes).toMatchObject([{ recipeId: firstRecipe.id, portions: SAMPLE_RECIPES[0].portions }]);
+
+        const items = await db.select().from(shoppingItems);
+        const recipeItems = items.filter((item) => item.recipeId === firstRecipe.id);
+        expect(recipeItems.map((item) => item.name)).toEqual(SAMPLE_RECIPES[0].ingredients.map((item) => item.name));
+        expect(recipeItems[0]).toMatchObject({ amount: 1.5, unit: "kg", checked: false });
+        const ownItems = items.filter((item) => item.recipeId === null);
+        expect(ownItems.map((item) => item.name)).toEqual(["Mléko", "Pečivo"]);
+        expect(ownItems.every((item) => item.amount === null && item.unit === null)).toBe(true);
+    });
+
     it("refuses to add duplicates when recipes already exist", () => {
         seedDevData(sqlite);
 
@@ -122,6 +139,15 @@ describe("clearRecipes", () => {
         expect(await db.select().from(recipeTags)).toEqual([]);
         expect(await db.select().from(tags)).toEqual([]);
         expect(await db.select().from(cooks)).toEqual([]);
+    });
+
+    it("also deletes the shopping list, own items included", async () => {
+        seedDevData(sqlite);
+
+        clearRecipes(sqlite);
+
+        expect(await db.select().from(shoppingRecipes)).toEqual([]);
+        expect(await db.select().from(shoppingItems)).toEqual([]);
     });
 
     it("does nothing on an empty database", () => {

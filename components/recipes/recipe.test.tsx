@@ -6,6 +6,7 @@ import { Recipe } from "@/components/recipes/recipe";
 import type { RecipeWithDetails } from "@/lib/types";
 
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
+vi.mock("@/lib/actions/shopping", () => ({ addRecipeToShopping: vi.fn() }));
 
 afterEach(cleanup);
 
@@ -28,8 +29,8 @@ const pancakes: RecipeWithDetails = {
     steps: [{ id: 1, recipeId: 1, stepOrder: 0, content: "Smíchej {500 g} mouky s mlékem." }],
 };
 
-function renderRecipe(recipe = pancakes) {
-    render(<Recipe recipe={recipe} />);
+function renderRecipe(recipe = pancakes, shoppingPortions: number | null = null) {
+    render(<Recipe recipe={recipe} shoppingPortions={shoppingPortions} />);
 }
 
 // The shown count sits in an <output> (role "status"), followed by the plural word, e.g. "5porcí".
@@ -61,6 +62,20 @@ describe("Recipe portions", () => {
         expect(ingredientQuantity("Mouka")).toBe("500 g");
         expect(ingredientQuantity("Mléko")).toBe("500 ml");
         expect(ingredientQuantity("Sůl")).toBe("dle chuti");
+    });
+
+    it("starts with the portions in the shopping list when the recipe is there", () => {
+        renderRecipe(pancakes, 6);
+
+        expect(shownPortions()).toBe("6porcí");
+        expect(ingredientQuantity("Mouka")).toBe("750 g");
+        expect(screen.getByRole("button", { name: "V nákupu" })).toBeTruthy();
+    });
+
+    it("offers to add the recipe to the shopping list when it is not there", () => {
+        renderRecipe();
+
+        expect(screen.getByRole("button", { name: "Do nákupu" })).toBeTruthy();
     });
 
     it("scales ingredients, their notes and the steps when a portion is added", async () => {

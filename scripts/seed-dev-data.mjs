@@ -278,6 +278,8 @@ export const SAMPLE_RECIPES = [
     },
 ];
 
+const OWN_SHOPPING_ITEMS = ["Mléko", "Pečivo"];
+
 const KNOWN_ARGS = ["--reset", "--clear"];
 
 /**
@@ -306,7 +308,8 @@ function tagKey(name) {
 }
 
 /**
- * Deletes every recipe and tag; ingredients, steps, tag links and cooks go with the recipes (ON DELETE CASCADE).
+ * Deletes every recipe and tag; ingredients, steps, tag links, cooks and the recipe rows of the shopping list go with
+ * the recipes (ON DELETE CASCADE). The shopping list's own items are deleted explicitly.
  * Devices stay.
  *
  * @param {import("better-sqlite3").Database} sqlite
@@ -314,6 +317,7 @@ function tagKey(name) {
  */
 export function clearRecipes(sqlite) {
     const deletedCount = sqlite.prepare("DELETE FROM recipes").run().changes;
+    sqlite.prepare("DELETE FROM shopping_items").run();
     sqlite.prepare("DELETE FROM tags").run();
     return deletedCount;
 }
@@ -343,6 +347,12 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     const insertIngredient = sqlite.prepare(
         "INSERT INTO ingredients (recipe_id, name, note, amount, unit) VALUES (?, ?, ?, ?, ?)",
     );
+    const insertShoppingRecipe = sqlite.prepare(
+        "INSERT INTO shopping_recipes (recipe_id, portions, added_at) VALUES (?, ?, ?)",
+    );
+    const insertShoppingItem = sqlite.prepare(
+        "INSERT INTO shopping_items (recipe_id, ingredient_id, name, amount, unit, checked, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)",
+    );
     const insertStep = sqlite.prepare("INSERT INTO steps (recipe_id, step_order, content) VALUES (?, ?, ?)");
 
     const insertTag = sqlite.prepare("INSERT INTO tags (name, key) VALUES (?, ?) ON CONFLICT (key) DO NOTHING");
@@ -365,14 +375,28 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
             for (const cookedDaysAgo of recipe.cookedDaysAgo ?? []) {
                 insertCook.run(recipeId, daysBefore(now, cookedDaysAgo));
             }
+            const isOnShoppingList = recipe === SAMPLE_RECIPES[0];
+            if (isOnShoppingList) {
+                insertShoppingRecipe.run(recipeId, recipe.portions, now.toISOString());
+            }
             for (const ingredient of recipe.ingredients) {
-                insertIngredient.run(
+                const { lastInsertRowid: ingredientId } = insertIngredient.run(
                     recipeId,
                     ingredient.name,
                     ingredient.note ?? null,
                     ingredient.amount,
                     ingredient.unit,
                 );
+                if (isOnShoppingList) {
+                    insertShoppingItem.run(
+                        recipeId,
+                        ingredientId,
+                        ingredient.name,
+                        ingredient.amount,
+                        ingredient.unit,
+                        now.toISOString(),
+                    );
+                }
             }
             recipe.steps.forEach((content, index) => insertStep.run(recipeId, index, content));
             for (const tagName of recipe.tags) {
@@ -380,6 +404,10 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
                 insertTag.run(tagName, key);
                 linkTag.run(recipeId, findTagId.get(key).id);
             }
+        }
+
+        for (const ownItemName of OWN_SHOPPING_ITEMS) {
+            insertShoppingItem.run(null, null, ownItemName, null, null, now.toISOString());
         }
 
         return { recipeCount: SAMPLE_RECIPES.length, deletedCount };
