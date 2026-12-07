@@ -6,6 +6,17 @@ function pragueDayNumber(date: Date) {
     return Date.parse(pragueDate.format(date)) / MS_PER_DAY;
 }
 
+const pragueDayMonthYear = new Intl.DateTimeFormat("cs-CZ", {
+    timeZone: "Europe/Prague",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+});
+
+export function formatPragueDate(isoDate: string) {
+    return pragueDayMonthYear.format(new Date(isoDate));
+}
+
 export function formatLastCooked(cookedAt: string, now: Date) {
     const daysAgo = pragueDayNumber(now) - pragueDayNumber(new Date(cookedAt));
     if (daysAgo <= 0) return "Naposledy vařeno dnes";

@@ -3,6 +3,7 @@ import { Icon, IconClock, IconList } from "@tabler/icons-react";
 import { formatLastCooked } from "@/lib/recipes/last-cooked";
 import { formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
+import { CookNotes } from "@/components/recipes/cook-notes";
 
 const ingredientPluralForms = { one: "surovina", few: "suroviny", other: "surovin" };
 
@@ -32,6 +33,7 @@ export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
                     {formatLastCooked(recipe.lastCookedAt, new Date())}
                 </p>
             )}
+            <CookNotes notes={recipe.cookNotes} />
             {recipe.tags.length > 0 && (
                 <ul aria-label="Štítky" className="flex flex-wrap gap-1.5 mt-3">
                     {recipe.tags.map((name) => (

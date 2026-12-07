@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLastCooked, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
+import { formatLastCooked, formatPragueDate, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 
 const now = new Date("2026-12-06T10:00:00Z");
 
@@ -42,5 +42,12 @@ describe("startOfPragueDayDaysAgo", () => {
     it("keeps summer time for days before the autumn clock change", () => {
         const afterClockChange = new Date("2026-10-27T10:00:00Z");
         expect(startOfPragueDayDaysAgo(afterClockChange, 6).toISOString()).toBe("2026-10-20T22:00:00.000Z");
+    });
+});
+
+describe("formatPragueDate", () => {
+    it("writes the Prague date without leading zeros", () => {
+        expect(formatPragueDate("2026-12-06T23:30:00.000Z")).toBe("7. 12. 2026");
+        expect(formatPragueDate("2026-03-05T10:00:00.000Z")).toBe("5. 3. 2026");
     });
 });
