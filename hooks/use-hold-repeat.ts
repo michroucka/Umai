@@ -57,7 +57,7 @@ export function useHoldRepeat(onRepeat: (repeatIndex: number) => void, onTap: ()
     return {
         onPointerDown: start,
         onPointerUp: stop,
-        onPointerLeave: cancelHold,
+        onPointerLeave: stop,
         onPointerCancel: cancelHold,
         onKeyDown: cancelHold,
         onClick: handleClick,

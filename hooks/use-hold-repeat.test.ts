@@ -99,11 +99,23 @@ describe("useHoldRepeat", () => {
         expect(onTap).toHaveBeenCalledOnce();
     });
 
-    it("does not swallow a later keyboard tap when a hold ended without a click", () => {
+    it("keeps swallowing the click when touch fires pointerleave between pointerup and click", () => {
         const { result, onTap } = setup();
         act(() => result.current.onPointerDown(primaryButton));
         advance(400);
+        act(() => result.current.onPointerUp());
         act(() => result.current.onPointerLeave());
+
+        act(() => result.current.onClick());
+
+        expect(onTap).not.toHaveBeenCalled();
+    });
+
+    it("does not swallow a later keyboard tap when a hold was cancelled", () => {
+        const { result, onTap } = setup();
+        act(() => result.current.onPointerDown(primaryButton));
+        advance(400);
+        act(() => result.current.onPointerCancel());
 
         act(() => result.current.onClick());
 
