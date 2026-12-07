@@ -42,9 +42,10 @@ describe("recordCook", () => {
         mockDeviceCookie(paired.token);
         const recipe = await insertRecipe();
 
-        await recordCook(recipe.id);
+        const cookId = await recordCook(recipe.id);
 
         const stored = await db.select().from(cooks);
+        expect(stored.map((cook) => cook.id)).toEqual([cookId]);
         expect(stored.map((cook) => cook.recipeId)).toEqual([recipe.id]);
         expect(revalidatePath).toHaveBeenCalledWith("/");
         expect(revalidatePath).toHaveBeenCalledWith(`/recipes/${recipe.id}`);

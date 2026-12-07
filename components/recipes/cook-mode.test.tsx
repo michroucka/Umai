@@ -12,13 +12,14 @@ import type { RecipeWithDetails } from "@/lib/types";
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
 vi.mock("@/lib/actions/shopping", () => ({ addRecipeToShopping: vi.fn() }));
 vi.mock("@/lib/actions/record-cook", () => ({ recordCook: vi.fn() }));
+vi.mock("@/lib/actions/cook-notes", () => ({ saveCookNote: vi.fn() }));
 
 beforeAll(() => {
     MotionGlobalConfig.skipAnimations = true;
 });
 
 beforeEach(() => {
-    vi.mocked(recordCook).mockReset().mockResolvedValue(undefined);
+    vi.mocked(recordCook).mockReset().mockResolvedValue(1);
 });
 
 afterEach(cleanup);
@@ -33,6 +34,7 @@ const pancakes: RecipeWithDetails = {
     portions: 4,
     favorite: false,
     lastCookedAt: null,
+    cookNotes: [],
     tags: [],
     ingredients: [
         { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },
@@ -122,6 +124,28 @@ describe("Cook mode", () => {
         await user.click(screen.getByRole("button", { name: "Hotovo" }));
         await screen.findByRole("heading", { name: "Dobrou chuť!" });
         expect(recordCook).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the typed note when stepping back and forward again", async () => {
+        const { user } = await openCookMode();
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+        await user.type(await screen.findByLabelText("Poznámka na příště"), "více soli");
+
+        await user.click(screen.getByRole("button", { name: "Předchozí krok" }));
+        await stepText("Peč na pánvi dozlatova.");
+        await user.click(screen.getByRole("button", { name: "Hotovo" }));
+
+        expect((await screen.findByLabelText<HTMLTextAreaElement>("Poznámka na příště")).value).toBe("více soli");
+    });
+
+    it("tells that the note cannot be saved when recording the cook fails", async () => {
+        vi.mocked(recordCook).mockRejectedValue(new Error("offline"));
+        const { user } = await openCookMode();
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+
+        expect(await screen.findByText("Poznámku teď nejde uložit")).toBeTruthy();
     });
 
     it("clears the detail ticks once the cook is finished", async () => {

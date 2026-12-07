@@ -1,11 +1,51 @@
-import { desc, eq, gte, max } from "drizzle-orm";
+import { desc, eq, gte, isNotNull, and, max } from "drizzle-orm";
 import { db } from "@/db";
 import { cooks } from "@/db/schema";
+import { COOK_NOTE_MAX_LENGTH } from "@/lib/recipes/cook-note";
+
+export { COOK_NOTE_MAX_LENGTH };
 
 export const RECENT_COOK_DAYS = 7;
 
+export type CookNote = { cookId: number; cookedAt: string; note: string };
+
 export function insertCook(recipeId: number, cookedAt: Date = new Date()) {
-    db.insert(cooks).values({ recipeId, cookedAt: cookedAt.toISOString() }).run();
+    const row = db
+        .insert(cooks)
+        .values({ recipeId, cookedAt: cookedAt.toISOString() })
+        .returning({ id: cooks.id })
+        .get();
+    return row.id;
+}
+
+export function normalizeCookNote(note: string) {
+    const trimmed = note.trim();
+    if (trimmed === "") {
+        throw new Error("The note is empty.");
+    }
+    if (trimmed.length > COOK_NOTE_MAX_LENGTH) {
+        throw new Error(`The note is longer than ${COOK_NOTE_MAX_LENGTH} characters.`);
+    }
+    return trimmed;
+}
+
+export function setCookNote(cookId: number, note: string | null) {
+    const row = db
+        .update(cooks)
+        .set({ note })
+        .where(eq(cooks.id, cookId))
+        .returning({ recipeId: cooks.recipeId })
+        .get();
+    return row ?? null;
+}
+
+export async function listCookNotes(recipeId: number): Promise<CookNote[]> {
+    const rows = await db
+        .select({ cookId: cooks.id, cookedAt: cooks.cookedAt, note: cooks.note })
+        .from(cooks)
+        .where(and(eq(cooks.recipeId, recipeId), isNotNull(cooks.note)))
+        .orderBy(desc(cooks.cookedAt), desc(cooks.id));
+    return rows.map((row) => ({ ...row, note: row.note! }));
 }
 
 export async function listRecentlyCookedRecipeIds(limit = 6) {

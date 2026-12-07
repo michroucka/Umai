@@ -5,7 +5,7 @@ import { devices, ingredients, pairingCodes, recipes, steps, tags } from "@/db/s
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
-import { insertCook } from "@/lib/recipes/cooks";
+import { insertCook, setCookNote } from "@/lib/recipes/cooks";
 import { setRecipeTags } from "@/lib/recipes/tags";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
@@ -67,7 +67,13 @@ describe("getRecipeDetails", () => {
     });
 
     it("returns empty lists for a recipe that does not exist", async () => {
-        expect(await getRecipeDetails(999)).toEqual({ ingredients: [], steps: [], tags: [], lastCookedAt: null });
+        expect(await getRecipeDetails(999)).toEqual({
+            ingredients: [],
+            steps: [],
+            tags: [],
+            lastCookedAt: null,
+            cookNotes: [],
+        });
     });
 
     it("returns null as lastCookedAt without cooks and the latest cook otherwise", async () => {
@@ -78,5 +84,19 @@ describe("getRecipeDetails", () => {
         insertCook(recipe.id, new Date("2026-12-04T12:00:00Z"));
 
         expect((await getRecipeDetails(recipe.id)).lastCookedAt).toBe("2026-12-04T12:00:00.000Z");
+    });
+
+    it("returns the notes of cooks newest first and skips cooks without a note", async () => {
+        const [recipe] = await db.insert(recipes).values({ name: "Guláš", portions: 4 }).returning();
+        const older = insertCook(recipe.id, new Date("2026-12-01T12:00:00Z"));
+        insertCook(recipe.id, new Date("2026-12-02T12:00:00Z"));
+        const newer = insertCook(recipe.id, new Date("2026-12-04T12:00:00Z"));
+        setCookNote(older, "Víc papriky");
+        setCookNote(newer, "Méně soli");
+
+        expect((await getRecipeDetails(recipe.id)).cookNotes).toEqual([
+            { cookId: newer, cookedAt: "2026-12-04T12:00:00.000Z", note: "Méně soli" },
+            { cookId: older, cookedAt: "2026-12-01T12:00:00.000Z", note: "Víc papriky" },
+        ]);
     });
 });

@@ -3,10 +3,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { cooks, recipes } from "@/db/schema";
 import {
+    COOK_NOTE_MAX_LENGTH,
     getLastCookedAt,
     insertCook,
+    listCookNotes,
     listRecentlyCookedRecipeIds,
     listRecipeIdsCookedSince,
+    normalizeCookNote,
+    setCookNote,
 } from "@/lib/recipes/cooks";
 
 async function insertRecipe(name: string) {
@@ -96,5 +100,71 @@ describe("listRecipeIdsCookedSince", () => {
         insertCook(a.id, day(4));
 
         expect(await listRecipeIdsCookedSince(day(4))).toEqual([a.id]);
+    });
+});
+
+describe("insertCook", () => {
+    it("returns the id of the inserted row", async () => {
+        const recipe = await insertRecipe("A");
+        const id = insertCook(recipe.id, day(1));
+
+        const row = await db.select().from(cooks).where(eq(cooks.id, id)).get();
+        expect(row?.recipeId).toBe(recipe.id);
+    });
+});
+
+describe("normalizeCookNote", () => {
+    it("trims the note", () => {
+        expect(normalizeCookNote("  méně soli \n")).toBe("méně soli");
+    });
+
+    it("throws for a blank note", () => {
+        expect(() => normalizeCookNote("   \n")).toThrow(Error);
+    });
+
+    it("accepts the maximum length and throws above it", () => {
+        expect(normalizeCookNote("a".repeat(COOK_NOTE_MAX_LENGTH))).toHaveLength(1000);
+        expect(() => normalizeCookNote("a".repeat(COOK_NOTE_MAX_LENGTH + 1))).toThrow(Error);
+    });
+});
+
+describe("setCookNote", () => {
+    it("stores the note and returns the recipe id", async () => {
+        const recipe = await insertRecipe("A");
+        const cookId = insertCook(recipe.id, day(1));
+
+        expect(setCookNote(cookId, "méně soli")).toEqual({ recipeId: recipe.id });
+        expect(await listCookNotes(recipe.id)).toEqual([{ cookId, cookedAt: day(1).toISOString(), note: "méně soli" }]);
+    });
+
+    it("returns null for an unknown cook", () => {
+        expect(setCookNote(999999, "x")).toBeNull();
+    });
+
+    it("clears the note but keeps the cook", async () => {
+        const recipe = await insertRecipe("A");
+        const cookId = insertCook(recipe.id, day(1));
+        setCookNote(cookId, "x");
+
+        expect(setCookNote(cookId, null)).toEqual({ recipeId: recipe.id });
+        expect(await listCookNotes(recipe.id)).toEqual([]);
+        expect(await getLastCookedAt(recipe.id)).toBe(day(1).toISOString());
+    });
+});
+
+describe("listCookNotes", () => {
+    it("returns only noted cooks of that recipe, newest first", async () => {
+        const a = await insertRecipe("A");
+        const b = await insertRecipe("B");
+        const old = insertCook(a.id, day(1));
+        insertCook(a.id, day(2));
+        const recent = insertCook(a.id, day(3));
+        const other = insertCook(b.id, day(4));
+        setCookNote(old, "old");
+        setCookNote(recent, "recent");
+        setCookNote(other, "other recipe");
+
+        const notes = await listCookNotes(a.id);
+        expect(notes.map((n) => n.note)).toEqual(["recent", "old"]);
     });
 });

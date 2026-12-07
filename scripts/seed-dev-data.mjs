@@ -15,7 +15,7 @@ const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 /**
  * @typedef {{ name: string, amount: number | null, unit: string, note?: string }} SampleIngredient
  * @typedef {{ name: string, description: string | null, prepTime: number | null, portions: number,
- *             daysAgo: number, favorite?: boolean, cookedDaysAgo?: number[], tags: string[],
+ *             daysAgo: number, favorite?: boolean, cookedDaysAgo?: number[], noteOnLatestCook?: string, tags: string[],
  *             ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
  */
 
@@ -127,6 +127,7 @@ export const SAMPLE_RECIPES = [
         daysAgo: 1,
         favorite: true,
         cookedDaysAgo: [1, 9],
+        noteOnLatestCook: "Příště dát víc kari pasty a limetku až na konec.",
         ingredients: [
             { name: "kuřecí stehna", amount: 600, unit: "g", note: "vykostěná" },
             { name: "kokosové mléko", amount: 400, unit: "ml" },
@@ -343,7 +344,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     const insertRecipe = sqlite.prepare(
         "INSERT INTO recipes (name, description, date, prep_time, image, portions, favorite) VALUES (?, ?, ?, ?, NULL, ?, ?)",
     );
-    const insertCook = sqlite.prepare("INSERT INTO cooks (recipe_id, cooked_at) VALUES (?, ?)");
+    const insertCook = sqlite.prepare("INSERT INTO cooks (recipe_id, cooked_at, note) VALUES (?, ?, ?)");
     const insertIngredient = sqlite.prepare(
         "INSERT INTO ingredients (recipe_id, name, note, amount, unit) VALUES (?, ?, ?, ?, ?)",
     );
@@ -372,8 +373,11 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
                 recipe.portions,
                 recipe.favorite ? 1 : 0,
             );
-            for (const cookedDaysAgo of recipe.cookedDaysAgo ?? []) {
-                insertCook.run(recipeId, daysBefore(now, cookedDaysAgo));
+            const cookedDaysAgoList = recipe.cookedDaysAgo ?? [];
+            const latestCookedDaysAgo = Math.min(...cookedDaysAgoList);
+            for (const cookedDaysAgo of cookedDaysAgoList) {
+                const note = cookedDaysAgo === latestCookedDaysAgo ? (recipe.noteOnLatestCook ?? null) : null;
+                insertCook.run(recipeId, daysBefore(now, cookedDaysAgo), note);
             }
             const isOnShoppingList = recipe === SAMPLE_RECIPES[0];
             if (isOnShoppingList) {

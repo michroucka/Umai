@@ -1,5 +1,6 @@
 import { InferSelectModel } from "drizzle-orm";
 import { recipes, ingredients, steps, shoppingItems } from "@/db/schema";
+import type { CookNote } from "@/lib/recipes/cooks";
 
 export type Recipe = InferSelectModel<typeof recipes>;
 export type Ingredient = InferSelectModel<typeof ingredients>;
@@ -12,6 +13,7 @@ export type RecipeWithDetails = Recipe & {
     steps: Step[];
     tags: string[];
     lastCookedAt: string | null;
+    cookNotes: CookNote[];
 };
 
 export type RecipeWithTags = Recipe & { tags: string[]; ingredientNames: string[] };

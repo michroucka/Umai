@@ -114,6 +114,7 @@ export const cooks = sqliteTable(
             .notNull()
             .references(() => recipes.id, { onDelete: "cascade" }),
         cookedAt: text("cooked_at").notNull(),
+        note: text("note"),
     },
     (table) => [index("cooks_recipe_id_idx").on(table.recipeId)],
 );
