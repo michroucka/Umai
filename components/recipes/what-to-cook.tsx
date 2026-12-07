@@ -32,8 +32,11 @@ export function WhatToCook({
     const [roll, setRoll] = useState<Roll>({ pool: [], skippedRecent: false });
     const [slotRecipe, setSlotRecipe] = useState<RecipeWithTags | null>(null);
     const [slotTick, setSlotTick] = useState(0);
+    const [pickedRecipe, setPickedRecipe] = useState<RecipeWithTags | null>(null);
     const [isRolling, setIsRolling] = useState(false);
     const pendingTimeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
+    const rerollButton = useRef<HTMLButtonElement>(null);
+    const refocusRerollAfterRoll = useRef(false);
 
     function clearPendingTimeouts() {
         pendingTimeouts.current.forEach(clearTimeout);
@@ -42,6 +45,13 @@ export function WhatToCook({
 
     useEffect(() => clearPendingTimeouts, []);
 
+    // The result is inert while rolling, which takes focus away from "Jiný"; give it back once the pick lands.
+    useEffect(() => {
+        if (isRolling || !refocusRerollAfterRoll.current) return;
+        refocusRerollAfterRoll.current = false;
+        rerollButton.current?.focus();
+    }, [isRolling]);
+
     function rollSlot(pool: RecipeWithTags[], previousId: number | null) {
         clearPendingTimeouts();
         const finalPick = pickRecipe(pool, previousId);
@@ -49,6 +59,7 @@ export function WhatToCook({
 
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             setSlotRecipe(finalPick);
+            setPickedRecipe(finalPick);
             setIsRolling(false);
             return;
         }
@@ -72,6 +83,7 @@ export function WhatToCook({
                 setSlotTick((count) => count + 1);
                 if (tick === SLOT_DELAYS_MS.length - 1) {
                     pendingTimeouts.current = [];
+                    setPickedRecipe(finalPick);
                     setIsRolling(false);
                 }
             }, elapsedMs);
@@ -80,20 +92,32 @@ export function WhatToCook({
 
     function changeOpen(open: boolean) {
         setIsOpen(open);
+        refocusRerollAfterRoll.current = false;
         if (!open) {
             clearPendingTimeouts();
+            setIsRolling(false);
             return;
         }
         const nextRoll = buildPickPool(recipes, recentlyCookedIds);
         setRoll(nextRoll);
         setSlotRecipe(null);
+        setPickedRecipe(null);
         rollSlot(nextRoll.pool, null);
+    }
+
+    function rollAnother(previousId: number) {
+        refocusRerollAfterRoll.current = document.activeElement === rerollButton.current;
+        rollSlot(roll.pool, previousId);
     }
 
     if (recipes.length === 0) return null;
 
     const poolSize = roll.pool.length;
-    const pickedRecipe = isRolling ? null : slotRecipe;
+    const pickedMeta = pickedRecipe
+        ? [pickedRecipe.prepTime ? formatPrepTime(pickedRecipe.prepTime) : null, pickedRecipe.tags.join(", ") || null]
+              .filter(Boolean)
+              .join(" · ")
+        : "";
 
     return (
         <Dialog open={isOpen} onOpenChange={changeOpen}>
@@ -132,11 +156,17 @@ export function WhatToCook({
                     </>
                 }
             >
-                <div className="h-16 rounded-2xl bg-ink grid place-items-center my-4 overflow-hidden" aria-hidden>
+                <div
+                    className="min-h-16 rounded-2xl bg-ink grid place-items-center my-4 overflow-hidden px-4 py-2"
+                    aria-hidden
+                >
                     {slotRecipe && (
                         <motion.p
                             key={slotTick}
-                            className="font-serif text-[1.5625rem] truncate max-w-full px-4"
+                            className={cn(
+                                "font-serif text-[1.5625rem] leading-tight max-w-full text-center",
+                                isRolling ? "truncate" : "line-clamp-2 text-balance",
+                            )}
                             initial={{ y: "-60%", opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             transition={{ duration: 0.12, ease: "easeOut" }}
@@ -146,35 +176,31 @@ export function WhatToCook({
                     )}
                 </div>
                 <p aria-live="polite" className="sr-only">
-                    {pickedRecipe?.name ?? ""}
+                    {isRolling ? "" : (pickedRecipe?.name ?? "")}
                 </p>
                 {pickedRecipe && (
-                    <div className="animate-rise">
-                        <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
-                            <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} />
-                        </div>
-                        <p className="text-[0.8rem] text-rice-dim mt-2.5">
-                            {[
-                                pickedRecipe.prepTime ? formatPrepTime(pickedRecipe.prepTime) : null,
-                                pickedRecipe.tags.join(", ") || null,
-                            ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                        </p>
-                        <div className="grid grid-cols-2 gap-2.5 mt-4">
-                            <Button variant="slate" onClick={() => rollSlot(roll.pool, pickedRecipe.id)}>
-                                <IconArrowsShuffle data-icon="inline-start" />
-                                Jiný
-                            </Button>
-                            <Button asChild>
-                                <Link
-                                    href={`/recipes/${pickedRecipe.id}`}
-                                    transitionTypes={["nav-forward"]}
-                                    onClick={() => changeOpen(false)}
-                                >
-                                    Otevřít
-                                </Link>
-                            </Button>
+                    // Dimmed on a wrapper of its own: animate-rise fills forwards at full opacity and would override it.
+                    <div className={cn("transition-opacity duration-200", isRolling && "opacity-50")} inert={isRolling}>
+                        <div className="animate-rise">
+                            <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
+                                <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} />
+                            </div>
+                            {pickedMeta && <p className="text-[0.8rem] text-rice-dim mt-2.5">{pickedMeta}</p>}
+                            <div className="grid grid-cols-2 gap-2.5 mt-4">
+                                <Button ref={rerollButton} variant="slate" onClick={() => rollAnother(pickedRecipe.id)}>
+                                    <IconArrowsShuffle data-icon="inline-start" />
+                                    Jiný
+                                </Button>
+                                <Button asChild>
+                                    <Link
+                                        href={`/recipes/${pickedRecipe.id}`}
+                                        transitionTypes={["nav-forward"]}
+                                        onClick={() => changeOpen(false)}
+                                    >
+                                        Otevřít
+                                    </Link>
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 )}

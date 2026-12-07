@@ -102,6 +102,69 @@ describe("WhatToCook", () => {
         );
     });
 
+    it("shows the same recipe again with Jiný when it is the only one", async () => {
+        preferReducedMotion(true);
+        const user = userEvent.setup();
+        render(<WhatToCook recipes={[soup]} recentlyCookedIds={[]} isFiltering={false} />);
+        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+
+        await user.click(within(dialog).getByRole("button", { name: "Jiný" }));
+
+        expect(shownRecipeName()).toBe("Gulášová polévka");
+        expect(within(dialog).getByRole("link", { name: "Otevřít" }).getAttribute("href")).toBe("/recipes/1");
+    });
+
+    it("picks from the whole list without the skipped note when every recipe was cooked this week", async () => {
+        preferReducedMotion(true);
+        const user = userEvent.setup();
+        render(<WhatToCook recipes={[soup, svickova]} recentlyCookedIds={[1, 2]} isFiltering={false} />);
+
+        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        expect(within(dialog).getByText("2 recepty ve hře")).toBeTruthy();
+        expect(within(dialog).queryByText("bez receptů z posledního týdne")).toBeNull();
+    });
+
+    it("shows the meta line only when the recipe has a time or tags", async () => {
+        preferReducedMotion(true);
+        const user = userEvent.setup();
+        const plain = { ...soup, prepTime: null, tags: [] };
+        render(<WhatToCook recipes={[plain]} recentlyCookedIds={[]} isFiltering={false} />);
+
+        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+
+        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        expect(dialog.querySelector("p.text-\\[0\\.8rem\\]")).toBeNull();
+    });
+
+    it("keeps the previous pick dimmed and inert while Jiný rolls, then refocuses Jiný", () => {
+        preferReducedMotion(false);
+        vi.useFakeTimers();
+        render(<WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[]} isFiltering={false} />);
+        fireEvent.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        act(() => vi.runAllTimers());
+        const firstHref = screen.getByRole("link", { name: "Otevřít" }).getAttribute("href");
+        const reroll = screen.getByRole("button", { name: "Jiný" });
+        reroll.focus();
+
+        fireEvent.click(reroll);
+        // A browser blurs the focused button when its container turns inert; jsdom does not.
+        reroll.blur();
+
+        const result = screen.getByRole("link", { name: "Otevřít" }).closest("[inert]");
+        expect(result?.className).toContain("opacity-50");
+        expect(screen.getByRole("link", { name: "Otevřít" }).getAttribute("href")).toBe(firstHref);
+        expect(shownRecipeName()).toBe("");
+
+        act(() => vi.runAllTimers());
+
+        expect(screen.getByRole("link", { name: "Otevřít" }).closest("[inert]")).toBeNull();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Jiný" }));
+        expect(screen.getByRole("link", { name: "Otevřít" }).getAttribute("href")).not.toBe(firstHref);
+    });
+
     it("builds the pool when the dialog opens, so a filter change while closed counts", async () => {
         preferReducedMotion(true);
         const user = userEvent.setup();
