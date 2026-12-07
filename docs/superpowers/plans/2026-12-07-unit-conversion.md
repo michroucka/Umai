@@ -4,7 +4,7 @@
 
 **Goal:** Scaled amounts read naturally ("2,5 kg", "250 g", "1½ lžíce"), and an amount in lžíce, lžička or hrnek opens a popover with its weight and volume ("2 lžíce ≈ 20 g · 30 ml").
 
-**Architecture:** One pure formatter (`formatQuantity`) replaces `formatAmount` wherever an amount is shown. A pure conversion module knows the spoon and cup units and a built-in table of grams per lžíce for common ingredients, matched by name without diacritics. A client component `ConvertibleAmount` renders a formatted amount and, for spoon and cup units, a button with `IconScale` that opens a shadcn Radix `Popover`.
+**Architecture:** One pure formatter (`formatQuantity`) replaces `formatAmount` wherever an amount is shown. A pure conversion module knows the spoon and cup units and a built-in table of grams per lžíce for common ingredients, matched by name without diacritics. A client component `ConvertibleAmount` renders a formatted amount and, for spoon and cup units, a button with `IconArrowsExchange` that opens a shadcn Radix `Popover`.
 
 **Tech Stack:** Next.js 16, React 19, TypeScript, Tailwind v4, shadcn (`radix-nova`, `radix-ui`), Vitest + Testing Library (jsdom), `@tabler/icons-react`.
 
@@ -233,7 +233,7 @@ git commit -m "Convert spoons and cups to grams and millilitres from an ingredie
 
 - Consumes: `formatQuantity` (Task 1), `spoonUnitOf`, `describeConversion` (Task 2).
 - Produces:
-  - `ConvertibleAmount({ amount, unit, ingredientText, className }: { amount: number; unit: string; ingredientText: string; className?: string })` – `"use client"`. For a spoon or cup unit: a `button` (accessible name `{formatted}, převést`) with the formatted amount and `IconScale` (`size-[.7em] text-rice-dim`), opening a `Popover` whose content is `describeConversion(...)`. Otherwise a plain `span` with the formatted amount.
+  - `ConvertibleAmount({ amount, unit, ingredientText, className }: { amount: number; unit: string; ingredientText: string; className?: string })` – `"use client"`. For a spoon or cup unit: a `button` (accessible name `{formatted}, převést`) with the formatted amount and `IconArrowsExchange` (`size-[.9em] text-rice-dim`), opening a `Popover` whose content is `describeConversion(...)`. Otherwise a plain `span` with the formatted amount.
   - `ScaledAmount({ value, unit, factor, ingredientText })` – `ingredientText` is new, defaulting to `""`.
   - `textAfterAmount(segments: Segment[], index: number): string` in `scalable-text.tsx` (or next to `parseScalable`): the first four words of the next text segment, used as `ingredientText` for amounts in step text and notes.
 

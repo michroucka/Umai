@@ -1,6 +1,6 @@
 "use client";
 
-import { IconScale } from "@tabler/icons-react";
+import { IconArrowsExchange } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatQuantity } from "@/lib/recipes/quantity";
 import { describeConversion } from "@/lib/recipes/spoon-conversion";
@@ -34,7 +34,10 @@ export function ConvertibleAmount({
                 )}
             >
                 {formatted}
-                <IconScale aria-hidden="true" className="ml-[.2em] inline size-[.7em] align-baseline text-rice-dim" />
+                <IconArrowsExchange
+                    aria-hidden="true"
+                    className="ml-[.2em] inline size-[.9em] align-baseline text-rice-dim"
+                />
             </PopoverTrigger>
             <PopoverContent
                 side="top"

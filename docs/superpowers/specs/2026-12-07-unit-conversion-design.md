@@ -10,7 +10,7 @@ Roadmap item "Unit conversion" (section 7, `docs/superpowers/plans/2026-11-21-um
 ## Goals
 
 1. Nicer amounts after scaling (from the mockup, `formatQuantity`, extended to both directions): amounts in g/kg and ml/l are first turned into grams or millilitres, then shown as `kg`/`l` from 1000 (one decimal, "2,4 kg") and as `g`/`ml` below 1000 (a recipe with "1 kg" at a quarter of the portions shows "250 g", not "0,25 kg"). Rounding: g and ml from 100 to fives, from 10 to whole numbers, below 10 to halves; other units to quarters, shown as ¼ ½ ¾ ("1½ lžíce"). Applies wherever an amount is shown: ingredient list in the detail, scalable `{…}` amounts in steps, cook mode (step ingredients, checklist).
-2. Spoon and cup conversion: an amount in lžíce, lžička or hrnek gets a small `IconScale` after it (`text-rice-dim`; inside the nori chip for amounts in step text). Tapping the amount opens a popover: "2 lžíce ≈ 20 g · 30 ml". Without a known weight it shows only ml ("2 lžíce = 30 ml"). Other units (g, ml, ks, stroužky…) have no icon and no popover.
+2. Spoon and cup conversion: an amount in lžíce, lžička or hrnek gets a small `IconArrowsExchange` after it (`text-rice-dim`; inside the nori chip for amounts in step text). Tapping the amount opens a popover: "2 lžíce ≈ 20 g · 30 ml". Without a known weight it shows only ml ("2 lžíce = 30 ml"). Other units (g, ml, ks, stroužky…) have no icon and no popover.
 
 ## Non-goals
 
