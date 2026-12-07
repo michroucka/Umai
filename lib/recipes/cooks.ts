@@ -42,7 +42,7 @@ export async function listCookNotes(recipeId: number): Promise<CookNote[]> {
         .select({ cookId: cooks.id, cookedAt: cooks.cookedAt, note: cooks.note })
         .from(cooks)
         .where(and(eq(cooks.recipeId, recipeId), isNotNull(cooks.note)))
-        .orderBy(desc(cooks.cookedAt));
+        .orderBy(desc(cooks.cookedAt), desc(cooks.id));
     return rows.map((row) => ({ ...row, note: row.note! }));
 }
 

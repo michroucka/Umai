@@ -6,7 +6,8 @@ import { insertCook } from "@/lib/recipes/cooks";
 
 export async function recordCook(recipeId: number) {
     await requireDevice();
-    insertCook(recipeId);
+    const cookId = insertCook(recipeId);
     revalidatePath("/");
     revalidatePath(`/recipes/${recipeId}`);
+    return cookId;
 }

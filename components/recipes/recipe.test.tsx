@@ -20,6 +20,7 @@ const pancakes: RecipeWithDetails = {
     portions: 4,
     favorite: false,
     lastCookedAt: null,
+    cookNotes: [],
     tags: [],
     ingredients: [
         { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },

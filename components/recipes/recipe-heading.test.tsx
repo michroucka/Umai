@@ -13,6 +13,7 @@ const recipe = {
     ingredients: [],
     tags: ["Česká", "Polévka"],
     lastCookedAt: null,
+    cookNotes: [],
 } as unknown as RecipeWithDetails;
 
 describe("RecipeHeading", () => {

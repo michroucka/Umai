@@ -18,7 +18,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-    vi.mocked(recordCook).mockReset().mockResolvedValue(undefined);
+    vi.mocked(recordCook).mockReset().mockResolvedValue(1);
 });
 
 afterEach(cleanup);
@@ -33,6 +33,7 @@ const pancakes: RecipeWithDetails = {
     portions: 4,
     favorite: false,
     lastCookedAt: null,
+    cookNotes: [],
     tags: [],
     ingredients: [
         { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },
