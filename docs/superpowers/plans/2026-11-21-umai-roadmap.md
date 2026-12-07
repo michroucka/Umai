@@ -160,7 +160,7 @@ Features to add:
 - [x] Link to `/settings/devices` for admins (the navbar lives in the layout and does not know the current device yet; part of the shell)
 - [x] Switch icons from Lucide to Tabler (`@tabler/icons-react`, `iconLibrary` in `components.json`, replace `lucide-react` imports incl. `components/ui`)
 - [x] Tags and filters (tags in the recipe form and AI import, tag chips filter the home page via `?tag=`)
-- [ ] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
+- [x] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
 - [ ] "Co dneska?" (what to cook today)
 - [ ] Search by ingredient
 - [ ] Ingredients shown per step

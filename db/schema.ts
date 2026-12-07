@@ -1,4 +1,4 @@
-import { sqliteTable, integer, text, real, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, integer, text, real, index, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const recipes = sqliteTable("recipes", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -8,6 +8,7 @@ export const recipes = sqliteTable("recipes", {
     prepTime: integer("prep_time"),
     image: text("image"),
     portions: integer("portions").notNull(),
+    favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
 });
 
 export const ingredients = sqliteTable("ingredients", {
@@ -103,4 +104,16 @@ export const recipeTags = sqliteTable(
             .references(() => tags.id, { onDelete: "cascade" }),
     },
     (table) => [primaryKey({ columns: [table.recipeId, table.tagId] })],
+);
+
+export const cooks = sqliteTable(
+    "cooks",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        recipeId: integer("recipe_id")
+            .notNull()
+            .references(() => recipes.id, { onDelete: "cascade" }),
+        cookedAt: text("cooked_at").notNull(),
+    },
+    (table) => [index("cooks_recipe_id_idx").on(table.recipeId)],
 );

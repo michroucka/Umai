@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { AnimatePresence, MotionConfig, motion, type PanInfo } from "motion/react";
 import {
@@ -13,6 +13,7 @@ import {
     IconX,
 } from "@tabler/icons-react";
 import { RecipeWithDetails } from "@/lib/types";
+import { recordCook } from "@/lib/actions/record-cook";
 import { cn, pluralize } from "@/lib/utils";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export function CookMode({
     // One past the last step is the "hotovo" screen.
     const isDone = stepIndex === stepCount;
     const isLastStep = stepIndex === stepCount - 1;
+    const cookRecorded = useRef(false);
     const stepIngredients = isDone
         ? []
         : ingredientsMentionedInStep(recipe.ingredients, recipe.steps[stepIndex].content);
@@ -105,6 +107,12 @@ export function CookMode({
         if (event.key === "ArrowRight") goToStep(stepIndex + 1);
         if (event.key === "ArrowLeft") goToStep(stepIndex - 1);
     });
+
+    useEffect(() => {
+        if (!isDone || cookRecorded.current) return;
+        cookRecorded.current = true;
+        recordCook(recipe.id).catch(() => {});
+    }, [isDone, recipe.id]);
 
     useEffect(() => {
         document.addEventListener("keydown", changeStepOnArrowKey);

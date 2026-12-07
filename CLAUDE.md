@@ -35,6 +35,11 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 - Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`), updated with `window.history.replaceState`.
 
+## Favorites and cooks
+
+- `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=`.
+- `cooks` gets one row per cook-mode session when it reaches "Dobrou chuť!" (`recordCook`, guarded by a ref so stepping back and forward does not count twice). The home page shows the 6 most recently cooked recipes when no search or filter is active; the detail shows "Naposledy vařeno …" counted in calendar days in `Europe/Prague`.
+
 ## Timer push notifications
 
 - Timers live in the browser (`components/timers/timers-provider.tsx`, `localStorage`). The provider syncs the running ones to the server with `syncTimerPushes`; the server stores one pending push per timer in `timer_pushes` (send time = server time + `remainingMs`), per device.

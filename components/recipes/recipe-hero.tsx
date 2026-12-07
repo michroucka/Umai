@@ -2,6 +2,7 @@ import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { Button } from "@/components/ui/button";
 import { IconChevronLeft, IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
+import { FavoriteButton } from "@/components/recipes/favorite-button";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
 import {
     DropdownMenu,
@@ -11,7 +12,17 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function RecipeHero({ image, id, onDelete }: { image: string | null; id: number; onDelete: () => void }) {
+export function RecipeHero({
+    image,
+    id,
+    favorite,
+    onDelete,
+}: {
+    image: string | null;
+    id: number;
+    favorite: boolean;
+    onDelete: () => void;
+}) {
     const homeListHref = useHomeListHref();
 
     return (
@@ -32,26 +43,29 @@ export function RecipeHero({ image, id, onDelete }: { image: string | null; id: 
                         <IconChevronLeft />
                     </Link>
                 </Button>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="glass" size="icon" aria-label="Další možnosti">
-                            <IconDots />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                            <Link href={`/recipes/${id}/edit`}>
-                                <IconPencil />
-                                Upravit
-                            </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-                            <IconTrash />
-                            Smazat
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex gap-2">
+                    <FavoriteButton recipeId={id} favorite={favorite} />
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="glass" size="icon" aria-label="Další možnosti">
+                                <IconDots />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                                <Link href={`/recipes/${id}/edit`}>
+                                    <IconPencil />
+                                    Upravit
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+                                <IconTrash />
+                                Smazat
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </div>
         </div>
     );

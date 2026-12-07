@@ -1,16 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "motion/react";
+import { recordCook } from "@/lib/actions/record-cook";
 import { Recipe } from "@/components/recipes/recipe";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import type { RecipeWithDetails } from "@/lib/types";
 
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
+vi.mock("@/lib/actions/record-cook", () => ({ recordCook: vi.fn() }));
 
 beforeAll(() => {
     MotionGlobalConfig.skipAnimations = true;
+});
+
+beforeEach(() => {
+    vi.mocked(recordCook).mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(cleanup);
@@ -23,6 +29,8 @@ const pancakes: RecipeWithDetails = {
     prepTime: 30,
     image: null,
     portions: 4,
+    favorite: false,
+    lastCookedAt: null,
     tags: [],
     ingredients: [
         { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },
@@ -95,6 +103,33 @@ describe("Cook mode", () => {
         await user.click(screen.getByRole("button", { name: "Zpět na recept" }));
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
         expect(screen.getByRole("heading", { name: "Palačinky" })).toBeTruthy();
+    });
+
+    it("records the cook once, when the hotovo screen is reached", async () => {
+        const { user } = await openCookMode();
+
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        expect(recordCook).not.toHaveBeenCalled();
+
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+        await screen.findByRole("heading", { name: "Dobrou chuť!" });
+        expect(recordCook).toHaveBeenCalledExactlyOnceWith(pancakes.id);
+
+        await user.click(screen.getByRole("button", { name: "Předchozí krok" }));
+        await stepText("Peč na pánvi dozlatova.");
+        await user.click(screen.getByRole("button", { name: "Hotovo" }));
+        await screen.findByRole("heading", { name: "Dobrou chuť!" });
+        expect(recordCook).toHaveBeenCalledTimes(1);
+    });
+
+    it("still shows the hotovo screen when recording the cook fails", async () => {
+        vi.mocked(recordCook).mockRejectedValue(new Error("offline"));
+        const { user } = await openCookMode();
+
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+
+        expect(await screen.findByRole("heading", { name: "Dobrou chuť!" })).toBeTruthy();
     });
 
     it("goes straight to the hotovo screen when the recipe has no steps", async () => {

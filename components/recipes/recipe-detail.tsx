@@ -75,7 +75,12 @@ export function RecipeDetail({
             {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
                 photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
             <div className="contents lg:block lg:sticky lg:top-[calc(var(--status-bar-strip)+1.75rem)] lg:self-start lg:max-h-[calc(100dvh-var(--status-bar-strip)-3.5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]">
-                <RecipeHero image={recipe.image} id={recipe.id} onDelete={() => setDeleteOpen(true)} />
+                <RecipeHero
+                    image={recipe.image}
+                    id={recipe.id}
+                    favorite={recipe.favorite}
+                    onDelete={() => setDeleteOpen(true)}
+                />
                 <div className="order-2">
                     <RecipePortions portions={portions} onChange={onPortionsChange} />
                     <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />

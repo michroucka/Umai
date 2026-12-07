@@ -15,7 +15,8 @@ const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 /**
  * @typedef {{ name: string, amount: number | null, unit: string, note?: string }} SampleIngredient
  * @typedef {{ name: string, description: string | null, prepTime: number | null, portions: number,
- *             daysAgo: number, tags: string[], ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
+ *             daysAgo: number, favorite?: boolean, cookedDaysAgo?: number[], tags: string[],
+ *             ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
  */
 
 /** @type {SampleRecipe[]} */
@@ -73,6 +74,7 @@ export const SAMPLE_RECIPES = [
         portions: 6,
         tags: ["Česká"],
         daysAgo: 12,
+        favorite: true,
         ingredients: [
             { name: "hovězí zadní", amount: 1, unit: "kg" },
             { name: "mrkev", amount: 3, unit: "ks" },
@@ -100,6 +102,7 @@ export const SAMPLE_RECIPES = [
         portions: 4,
         tags: ["Česká", "Vegetariánské"],
         daysAgo: 20,
+        cookedDaysAgo: [14],
         ingredients: [
             { name: "brambory", amount: 1, unit: "kg", note: "moučné" },
             { name: "vejce", amount: 2, unit: "ks" },
@@ -122,6 +125,8 @@ export const SAMPLE_RECIPES = [
         portions: 4,
         tags: ["Asie"],
         daysAgo: 1,
+        favorite: true,
+        cookedDaysAgo: [1, 9],
         ingredients: [
             { name: "kuřecí stehna", amount: 600, unit: "g", note: "vykostěná" },
             { name: "kokosové mléko", amount: 400, unit: "ml" },
@@ -146,6 +151,8 @@ export const SAMPLE_RECIPES = [
         portions: 4,
         tags: ["Rychlovka", "Vegetariánské"],
         daysAgo: 30,
+        favorite: true,
+        cookedDaysAgo: [3],
         ingredients: [
             { name: "hladká mouka", amount: 200, unit: "g" },
             { name: "mléko", amount: 500, unit: "ml" },
@@ -166,6 +173,7 @@ export const SAMPLE_RECIPES = [
         portions: 2,
         tags: ["Rychlovka"],
         daysAgo: 8,
+        cookedDaysAgo: [6],
         ingredients: [
             { name: "spaghetti", amount: 200, unit: "g" },
             { name: "guanciale", amount: 100, unit: "g", note: "nebo pancetta" },
@@ -298,7 +306,7 @@ function tagKey(name) {
 }
 
 /**
- * Deletes every recipe and tag; ingredients, steps and tag links go with the recipes (ON DELETE CASCADE).
+ * Deletes every recipe and tag; ingredients, steps, tag links and cooks go with the recipes (ON DELETE CASCADE).
  * Devices stay.
  *
  * @param {import("better-sqlite3").Database} sqlite
@@ -308,6 +316,10 @@ export function clearRecipes(sqlite) {
     const deletedCount = sqlite.prepare("DELETE FROM recipes").run().changes;
     sqlite.prepare("DELETE FROM tags").run();
     return deletedCount;
+}
+
+function daysBefore(now, days) {
+    return new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
 }
 
 /**
@@ -325,8 +337,9 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     }
 
     const insertRecipe = sqlite.prepare(
-        "INSERT INTO recipes (name, description, date, prep_time, image, portions) VALUES (?, ?, ?, ?, NULL, ?)",
+        "INSERT INTO recipes (name, description, date, prep_time, image, portions, favorite) VALUES (?, ?, ?, ?, NULL, ?, ?)",
     );
+    const insertCook = sqlite.prepare("INSERT INTO cooks (recipe_id, cooked_at) VALUES (?, ?)");
     const insertIngredient = sqlite.prepare(
         "INSERT INTO ingredients (recipe_id, name, note, amount, unit) VALUES (?, ?, ?, ?, ?)",
     );
@@ -340,14 +353,18 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
         const deletedCount = reset ? clearRecipes(sqlite) : 0;
 
         for (const recipe of SAMPLE_RECIPES) {
-            const date = new Date(now.getTime() - recipe.daysAgo * 24 * 60 * 60 * 1000).toISOString();
+            const date = daysBefore(now, recipe.daysAgo);
             const { lastInsertRowid: recipeId } = insertRecipe.run(
                 recipe.name,
                 recipe.description,
                 date,
                 recipe.prepTime,
                 recipe.portions,
+                recipe.favorite ? 1 : 0,
             );
+            for (const cookedDaysAgo of recipe.cookedDaysAgo ?? []) {
+                insertCook.run(recipeId, daysBefore(now, cookedDaysAgo));
+            }
             for (const ingredient of recipe.ingredients) {
                 insertIngredient.run(
                     recipeId,

@@ -4,6 +4,7 @@ import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipes/recipe-card";
+import { RecentlyCooked } from "@/components/recipes/recently-cooked";
 import { TagFilter } from "@/components/recipes/tag-filter";
 import { RecipeWithTags } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,15 @@ import { filterRecipes } from "@/lib/recipes/filter-recipes";
 import { tagKey } from "@/lib/recipes/tag-names";
 import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
 
-export function RecipeList({ recipes, tags }: { recipes: RecipeWithTags[]; tags: string[] }) {
+export function RecipeList({
+    recipes,
+    tags,
+    recentlyCookedIds,
+}: {
+    recipes: RecipeWithTags[];
+    tags: string[];
+    recentlyCookedIds: number[];
+}) {
     const [nameFilter, setNameFilter] = useState<string>("");
     const searchParams = useSearchParams();
     const search = searchParams.toString();
@@ -22,8 +31,11 @@ export function RecipeList({ recipes, tags }: { recipes: RecipeWithTags[]; tags:
     }, [search]);
 
     const selectedTags = knownTags(searchParams.getAll("tag"), tags);
-    const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags });
-    const isFiltering = nameFilter.trim() !== "" || selectedTags.length > 0;
+    const favoritesOnly = searchParams.get("fav") === "1";
+    const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags, favoritesOnly });
+    const isFiltering = nameFilter.trim() !== "" || selectedTags.length > 0 || favoritesOnly;
+    const recentlyCookedRecipes = isFiltering ? [] : recentRecipesInOrder(recipes, recentlyCookedIds);
+    const hasFavorites = recipes.some((recipe) => recipe.favorite);
 
     return (
         <>
@@ -38,7 +50,16 @@ export function RecipeList({ recipes, tags }: { recipes: RecipeWithTags[]; tags:
                     onChange={(e) => setNameFilter(e.target.value)}
                 />
             </label>
-            {tags.length > 0 && <TagFilter tags={tags} selected={selectedTags} onChange={writeSelectedTags} />}
+            {(tags.length > 0 || hasFavorites || favoritesOnly) && (
+                <TagFilter
+                    tags={tags}
+                    selected={selectedTags}
+                    onChange={writeSelectedTags}
+                    favoritesOnly={favoritesOnly}
+                    onFavoritesChange={writeFavoritesOnly}
+                />
+            )}
+            {recentlyCookedRecipes.length > 0 && <RecentlyCooked recipes={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
                 <div className="flex items-baseline justify-between mt-7 mb-3">
                     <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
@@ -78,9 +99,26 @@ function knownTags(urlTags: string[], tags: string[]) {
     return [...new Set(known)];
 }
 
+function recentRecipesInOrder(recipes: RecipeWithTags[], ids: number[]) {
+    const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    return ids.map((id) => recipesById.get(id)).filter((recipe) => recipe !== undefined);
+}
+
+// Each writer reads the URL itself, so "Vše" can call both without the second overwriting the first.
 function writeSelectedTags(selected: string[]) {
     const params = new URLSearchParams(window.location.search);
     params.delete("tag");
     for (const name of selected) params.append("tag", name);
+    replaceSearchParams(params);
+}
+
+function writeFavoritesOnly(favoritesOnly: boolean) {
+    const params = new URLSearchParams(window.location.search);
+    if (favoritesOnly) params.set("fav", "1");
+    else params.delete("fav");
+    replaceSearchParams(params);
+}
+
+function replaceSearchParams(params: URLSearchParams) {
     window.history.replaceState(null, "", params.size > 0 ? `?${params}` : window.location.pathname);
 }

@@ -9,6 +9,7 @@ export type RecipeWithDetails = Recipe & {
     ingredients: Ingredient[];
     steps: Step[];
     tags: string[];
+    lastCookedAt: string | null;
 };
 
 export type RecipeWithTags = Recipe & { tags: string[] };

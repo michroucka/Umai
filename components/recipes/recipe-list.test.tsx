@@ -37,8 +37,8 @@ beforeEach(() => {
     window.history.replaceState(null, "", "/");
 });
 
-function recipe(id: number, name: string, tags: string[]): RecipeWithTags {
-    return { id, name, tags, image: null, prepTime: null, portions: 2 } as RecipeWithTags;
+function recipe(id: number, name: string, tags: string[], favorite = false): RecipeWithTags {
+    return { id, name, tags, favorite, image: null, prepTime: null, portions: 2 } as RecipeWithTags;
 }
 
 const recipes = [recipe(1, "Gulášová polévka", ["Polévka", "Česká"]), recipe(2, "Svíčková", ["Česká"])];
@@ -51,7 +51,7 @@ function chip(name: string) {
 describe("RecipeList tag filter", () => {
     it("ignores an unknown tag in the URL", () => {
         window.history.replaceState(null, "", "/?tag=Neexistuje");
-        render(<RecipeList recipes={recipes} tags={tags} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} />);
 
         expect(screen.getByText("Gulášová polévka")).toBeTruthy();
         expect(screen.getByText("Svíčková")).toBeTruthy();
@@ -60,7 +60,7 @@ describe("RecipeList tag filter", () => {
 
     it("shows the filtered empty state without a create button", async () => {
         const user = userEvent.setup();
-        render(<RecipeList recipes={recipes} tags={tags} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} />);
 
         await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "svíčková");
         await user.click(chip("Polévka"));
@@ -73,7 +73,7 @@ describe("RecipeList tag filter", () => {
     it("writes the selected tag to the URL", async () => {
         const user = userEvent.setup();
         const replaceState = vi.spyOn(window.history, "replaceState");
-        render(<RecipeList recipes={recipes} tags={tags} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} />);
 
         await user.click(chip("Česká"));
 
@@ -83,7 +83,114 @@ describe("RecipeList tag filter", () => {
     });
 
     it("hides the chip row when no tags exist", () => {
-        render(<RecipeList recipes={recipes} tags={[]} />);
+        render(<RecipeList recipes={recipes} tags={[]} recentlyCookedIds={[]} />);
         expect(screen.queryByRole("group", { name: "Filtr štítků" })).toBeNull();
+    });
+});
+
+const favoriteRecipes = [
+    recipe(1, "Miso polévka", ["Polévka", "Asie"]),
+    recipe(2, "Svíčková", ["Česká"], true),
+    recipe(3, "Pad thai", ["Asie"]),
+];
+const favoriteTags = ["Asie", "Česká", "Polévka"];
+
+function favoriteChip() {
+    return chip("Oblíbené");
+}
+
+describe("RecipeList favorites filter", () => {
+    it("writes fav=1 and keeps an existing tag", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, "", "/?tag=Asie");
+        const replaceState = vi.spyOn(window.history, "replaceState");
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} />);
+
+        await user.click(favoriteChip());
+
+        expect(replaceState).toHaveBeenLastCalledWith(null, "", "?tag=Asie&fav=1");
+        expect(favoriteChip().getAttribute("aria-pressed")).toBe("true");
+    });
+
+    it("shows the empty state when no recipe is a favorite", () => {
+        window.history.replaceState(null, "", "/?fav=1");
+        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} />);
+
+        expect(screen.getByText("Nic takového")).toBeTruthy();
+        expect(screen.queryByText("Vytvořit recept")).toBeNull();
+    });
+
+    it("shows the empty state when no favorite has the tag", () => {
+        window.history.replaceState(null, "", "/?fav=1&tag=Asie");
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} />);
+
+        expect(screen.getByText("Nic takového")).toBeTruthy();
+    });
+
+    it("clears tags and favorites with Vše", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, "", "/?fav=1&tag=%C4%8Cesk%C3%A1");
+        const replaceState = vi.spyOn(window.history, "replaceState");
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} />);
+
+        await user.click(chip("Vše"));
+
+        expect(replaceState).toHaveBeenLastCalledWith(null, "", "/");
+        expect(favoriteChip().getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("keeps the chip row with fav=1 when there are no tags and no favorites", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, "", "/?fav=1");
+        const replaceState = vi.spyOn(window.history, "replaceState");
+        render(<RecipeList recipes={recipes} tags={[]} recentlyCookedIds={[]} />);
+
+        await user.click(chip("Vše"));
+
+        expect(replaceState).toHaveBeenLastCalledWith(null, "", "/");
+    });
+
+    it("shows the chip row for a favorite even without tags", () => {
+        render(<RecipeList recipes={favoriteRecipes} tags={[]} recentlyCookedIds={[]} />);
+        expect(favoriteChip()).toBeTruthy();
+    });
+});
+
+describe("RecipeList recently cooked strip", () => {
+    function strip() {
+        return screen.queryByRole("region", { name: "Naposledy vařené" });
+    }
+
+    it("lists recipes in the given order and skips unknown ids", () => {
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[3, 99, 1]} />);
+
+        const headings = within(strip()!).getAllByRole("heading", { level: 3 });
+        expect(headings.map((heading) => heading.textContent)).toEqual(["Pad thai", "Miso polévka"]);
+    });
+
+    it("is absent without cooked recipes", () => {
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} />);
+        expect(strip()).toBeNull();
+    });
+
+    it("is absent while searching", async () => {
+        const user = userEvent.setup();
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[1]} />);
+
+        await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "mi");
+
+        expect(strip()).toBeNull();
+    });
+
+    it("is absent with the favorites filter", () => {
+        window.history.replaceState(null, "", "/?fav=1");
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[2]} />);
+        expect(strip()).toBeNull();
+    });
+
+    it("is absent with a tag filter", () => {
+        window.history.replaceState(null, "", "/?tag=Asie");
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[1]} />);
+        expect(strip()).toBeNull();
     });
 });
