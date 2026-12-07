@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { MotionGlobalConfig } from "motion/react";
 import { recordCook } from "@/lib/actions/record-cook";
+import { readPrepChecks } from "@/lib/recipes/prep-checks";
 import { Recipe } from "@/components/recipes/recipe";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import type { RecipeWithDetails } from "@/lib/types";
@@ -120,6 +121,25 @@ describe("Cook mode", () => {
         await user.click(screen.getByRole("button", { name: "Hotovo" }));
         await screen.findByRole("heading", { name: "Dobrou chuť!" });
         expect(recordCook).toHaveBeenCalledTimes(1);
+    });
+
+    it("clears the detail ticks once the cook is finished", async () => {
+        const user = userEvent.setup();
+        render(<Recipe recipe={pancakes} />, { wrapper: TimersProvider });
+        await user.click(screen.getByRole("checkbox", { name: "Nachystáno: Mouka" }));
+        expect(readPrepChecks(window.localStorage, pancakes.id, Date.now())).toEqual([1]);
+
+        await user.click(screen.getByRole("button", { name: "Vařit" }));
+        await screen.findByRole("dialog", { name: pancakes.name });
+        await user.keyboard("{ArrowRight}{ArrowRight}");
+        await user.click(await screen.findByRole("button", { name: "Hotovo" }));
+        await screen.findByRole("heading", { name: "Dobrou chuť!" });
+        await user.click(screen.getByRole("button", { name: "Zpět na recept" }));
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+        expect(screen.getByRole("checkbox", { name: "Nachystáno: Mouka" }).getAttribute("aria-checked")).toBe("false");
+        expect(readPrepChecks(window.localStorage, pancakes.id, Date.now())).toEqual([]);
+        expect(window.localStorage.length).toBe(0);
     });
 
     it("still shows the hotovo screen when recording the cook fails", async () => {

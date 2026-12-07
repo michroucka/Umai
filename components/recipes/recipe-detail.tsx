@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
 import { RecipeHeading } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
-import { RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
+import { PrepChecks, RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
 import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
 
@@ -27,12 +27,14 @@ export function RecipeDetail({
     portions,
     portionsFactor,
     onPortionsChange,
+    prepChecks,
     onCook,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
     portionsFactor: number;
     onPortionsChange: (portions: number) => void;
+    prepChecks: PrepChecks;
     onCook: () => void;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
@@ -83,7 +85,11 @@ export function RecipeDetail({
                 />
                 <div className="order-2">
                     <RecipePortions portions={portions} onChange={onPortionsChange} />
-                    <RecipeIngredientList ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
+                    <RecipeIngredientList
+                        ingredients={recipe.ingredients}
+                        portionsFactor={portionsFactor}
+                        prepChecks={prepChecks}
+                    />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:min-w-0">

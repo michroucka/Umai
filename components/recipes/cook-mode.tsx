@@ -54,11 +54,13 @@ export function CookMode({
     portions,
     portionsFactor,
     onClose,
+    onCookFinished,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
     portionsFactor: number;
     onClose: () => void;
+    onCookFinished: () => void;
 }) {
     const stepCount = recipe.steps.length;
     const [stepIndex, setStepIndex] = useState(0);
@@ -128,7 +130,8 @@ export function CookMode({
         if (!isDone || cookRecorded.current) return;
         cookRecorded.current = true;
         recordCook(recipe.id).catch(() => {});
-    }, [isDone, recipe.id]);
+        onCookFinished();
+    }, [isDone, recipe.id, onCookFinished]);
 
     useEffect(() => {
         document.addEventListener("keydown", changeStepOnArrowKey);

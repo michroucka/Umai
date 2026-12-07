@@ -168,6 +168,7 @@ Features to add:
   - [x] Manual timer in half minutes, hold +/− to move faster
 - [x] Unit conversion
   - [x] kg/l both ways and quarter fractions; spoon and cup popover from a built-in ingredient table
+- [x] Ingredient check-off in the recipe detail (left out of the detail redesign; cook mode already has it)
 - [ ] Shopping list
 - [ ] Cooking journal (optional)
 - [ ] AI recipe upgrade: improve an existing recipe with AI, e.g. mark the amounts in its steps as scalable `{500 g}` text so they follow the portions (recipes created before scalable text have plain numbers). Shows the proposed changes for review before saving; reuses the AI import setup
