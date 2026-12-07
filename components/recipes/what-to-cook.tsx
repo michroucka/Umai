@@ -185,7 +185,7 @@ export function WhatToCook({
                             <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
                                 <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} />
                             </div>
-                            {pickedMeta && <p className="text-[0.8rem] text-rice-dim mt-2.5">{pickedMeta}</p>}
+                            {pickedMeta && <p className="text-[0.8rem] text-rice-dim mt-5">{pickedMeta}</p>}
                             <div className="grid grid-cols-2 gap-2.5 mt-4">
                                 <Button ref={rerollButton} variant="slate" onClick={() => rollAnother(pickedRecipe.id)}>
                                     <IconArrowsShuffle data-icon="inline-start" />
