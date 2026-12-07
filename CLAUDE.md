@@ -40,6 +40,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=`.
 - `cooks` gets one row per cook-mode session when it reaches "Dobrou chuť!" (`recordCook`, guarded by a ref so stepping back and forward does not count twice). The home page shows the 6 most recently cooked recipes when no search or filter is active; the detail shows "Naposledy vařeno …" counted in calendar days in `Europe/Prague`.
 - "Co dneska?" picks from the visible list minus recipes cooked in the last 7 Prague calendar days (`listRecipeIdsCookedSince`, `buildPickPool`), falling back to the whole list.
+- Ingredient ticks in the detail mean "nachystáno" (prepared). They are stored per recipe in `localStorage` by `lib/recipes/prep-checks.ts`, expire after 12 h and are cleared when cook mode reaches "Dobrou chuť!". The cook mode checklist means "přidáno" (added) and stays separate.
 
 ## Timer push notifications
 
