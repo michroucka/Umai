@@ -163,7 +163,7 @@ Features to add:
 - [x] Favorites and recently cooked. **(user)**: the favorite toggle with a server action and `useOptimistic`
 - [x] "Co dneska?" (what to cook today)
 - [x] Search by ingredient: the home search matches recipe names and ingredient names; every word of the query has to match one of them
-- [ ] Ingredients shown per step
+- [x] Ingredients shown per step: in cook mode (each step lists the ingredients it mentions); the recipe detail keeps the full list
 - [ ] Tap-to-start timers in steps
 - [ ] Unit conversion
 - [ ] Shopping list
