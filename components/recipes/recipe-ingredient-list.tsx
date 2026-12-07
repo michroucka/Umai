@@ -14,14 +14,17 @@ export function IngredientAmount({
     ingredient,
     portionsFactor,
     shouldIgnoreTap,
+    className,
 }: {
     ingredient: Ingredient;
     portionsFactor: number;
     shouldIgnoreTap?: () => boolean;
+    className?: string;
 }) {
-    if (!ingredient.amount) return ingredient.unit;
+    if (!ingredient.amount) return <span className={className}>{ingredient.unit}</span>;
     return (
         <ConvertibleAmount
+            className={className}
             amount={ingredient.amount * portionsFactor}
             unit={ingredient.unit}
             ingredientText={ingredient.name}
@@ -52,7 +55,11 @@ export function RecipeIngredientList({
             <div className="mt-7 mb-3 flex items-baseline justify-between">
                 <h2 className="font-serif text-[1.5625rem]">Suroviny</h2>
                 {prepChecks && hasCheckedIngredient && (
-                    <button type="button" onClick={prepChecks.onClear} className="text-sm text-rice-dim">
+                    <button
+                        type="button"
+                        onClick={prepChecks.onClear}
+                        className="-my-3 -mr-2 min-h-11 px-2 text-sm text-rice-dim"
+                    >
                         Odškrtnout vše
                     </button>
                 )}
@@ -60,7 +67,8 @@ export function RecipeIngredientList({
             <ul>
                 {ingredients.map((ingredient) => {
                     const isChecked = prepChecks?.checkedIds.has(ingredient.id) ?? false;
-                    const checkedTextClass = isChecked && "line-through decoration-rice-dim opacity-45";
+                    const checkedDecorationClass = isChecked && "line-through decoration-rice-dim";
+                    const checkedTextClass = isChecked && "opacity-45";
                     return (
                         <li
                             key={ingredient.id}
@@ -97,10 +105,20 @@ export function RecipeIngredientList({
                                     checkedTextClass,
                                 )}
                             >
-                                <IngredientAmount ingredient={ingredient} portionsFactor={portionsFactor} />
+                                <IngredientAmount
+                                    ingredient={ingredient}
+                                    portionsFactor={portionsFactor}
+                                    className={checkedDecorationClass || undefined}
+                                />
                             </span>
                             <div className="flex-1 min-w-0">
-                                <span className={cn("transition-opacity duration-300", checkedTextClass)}>
+                                <span
+                                    className={cn(
+                                        "transition-opacity duration-300",
+                                        checkedDecorationClass,
+                                        checkedTextClass,
+                                    )}
+                                >
                                     {ingredient.name}
                                 </span>
                                 {ingredient.note && (

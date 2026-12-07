@@ -177,7 +177,7 @@ Expected: FAIL, the ticks are still stored.
 Run: `npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`
 Expected: all pass.
 
-- [ ] **Step 5: Check by hand** at 375 px on a scratch database (`DATABASE_PATH`, `next start`): tick two ingredients in a recipe, reload -> still ticked; another recipe -> nothing ticked; spoon amount still opens the popover; "Odškrtnout vše" clears; tick again, cook to "Dobrou chuť!", back in the detail -> nothing ticked; the cook checklist starts empty.
+- [x] **Step 5: Check by hand** at 375 px on a scratch database (`DATABASE_PATH`, `next start`): tick two ingredients in a recipe, reload -> still ticked; another recipe -> nothing ticked; spoon amount still opens the popover; "Odškrtnout vše" clears; tick again, cook to "Dobrou chuť!", back in the detail -> nothing ticked; the cook checklist starts empty.
 
 - [x] **Step 6: Commit**
 
