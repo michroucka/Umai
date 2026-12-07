@@ -46,7 +46,11 @@ function CookNoteForm({ cookId }: { cookId: number | null }) {
     }
 
     return (
-        <div className="mx-auto mt-6 flex max-w-sm flex-col gap-2 text-left">
+        <div
+            // The step slide is draggable; motion listens for pointerdown natively on it, so stop the event in the capture phase.
+            onPointerDownCapture={(event) => event.stopPropagation()}
+            className="mx-auto mt-6 flex max-w-sm flex-col gap-2 text-left"
+        >
             <Label htmlFor="cook-note">Poznámka na příště</Label>
             <Textarea
                 id="cook-note"

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveCookNote } from "@/lib/actions/cook-notes";
 import { CookDone } from "@/components/recipes/cook-done";
@@ -53,5 +53,14 @@ describe("CookDone note form", () => {
         await userEvent.click(saveButton());
         expect(await screen.findByText("Poznámku se nepodařilo uložit")).toBeTruthy();
         expect(noteField().value).toBe("více soli");
+    });
+
+    it("keeps pointer presses in the form from reaching a draggable parent", () => {
+        const parentPointerDown = vi.fn();
+        const { container } = render(<CookDone cookId={5} />);
+        container.addEventListener("pointerdown", parentPointerDown);
+        fireEvent.pointerDown(noteField());
+        fireEvent.pointerDown(saveButton());
+        expect(parentPointerDown).not.toHaveBeenCalled();
     });
 });
