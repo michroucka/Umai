@@ -170,7 +170,7 @@ Features to add:
   - [x] kg/l both ways and quarter fractions; spoon and cup popover from a built-in ingredient table
 - [x] Ingredient check-off in the recipe detail (left out of the detail redesign; cook mode already has it)
 - [x] Shopping list
-- [ ] Cooking journal (optional)
+- [x] Cooking journal: reduced to cook notes ("Poznámka na příště" on the done screen, listed in the detail); ratings and a history page dropped
 - [ ] AI recipe upgrade: improve an existing recipe with AI, e.g. mark the amounts in its steps as scalable `{500 g}` text so they follow the portions (recipes created before scalable text have plain numbers). Shows the proposed changes for review before saving; reuses the AI import setup
 - [ ] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`

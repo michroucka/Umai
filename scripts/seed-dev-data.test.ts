@@ -77,6 +77,10 @@ describe("seedDevData", () => {
         const cookCount = SAMPLE_RECIPES.reduce((sum, recipe) => sum + (recipe.cookedDaysAgo?.length ?? 0), 0);
         expect(await db.select().from(cooks)).toHaveLength(cookCount);
 
+        const expectedNoteCount = SAMPLE_RECIPES.filter((recipe) => recipe.noteOnLatestCook).length;
+        expect(expectedNoteCount).toBeGreaterThan(0);
+        expect((await db.select().from(cooks)).filter((cook) => cook.note !== null)).toHaveLength(expectedNoteCount);
+
         const recentlyCookedNames = (await listRecentlyCookedRecipeIds()).map(
             (id) => stored.find((recipe) => recipe.id === id)!.name,
         );
