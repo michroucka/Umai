@@ -136,7 +136,7 @@ describe("WhatToCook", () => {
         await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
 
         const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
-        expect(dialog.querySelector("p.text-\\[0\\.8rem\\]")).toBeNull();
+        expect(within(dialog).queryByTestId("picked-meta")).toBeNull();
     });
 
     it("keeps the previous pick dimmed and inert while Jiný rolls, then refocuses Jiný", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { IconArrowsShuffle } from "@tabler/icons-react";
 import { RecipeWithTags } from "@/lib/types";
 import { buildPickPool, pickRecipe } from "@/lib/recipes/pick-recipe";
@@ -156,25 +156,27 @@ export function WhatToCook({
                     </>
                 }
             >
-                <div
-                    className="min-h-16 rounded-2xl bg-ink grid place-items-center my-4 overflow-hidden px-4 py-2"
-                    aria-hidden
-                >
-                    {slotRecipe && (
-                        <motion.p
-                            key={slotTick}
-                            className={cn(
-                                "font-serif text-[1.5625rem] leading-tight max-w-full text-center",
-                                isRolling ? "truncate" : "line-clamp-2 text-balance",
-                            )}
-                            initial={{ y: "-60%", opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{ duration: 0.12, ease: "easeOut" }}
-                        >
-                            {slotRecipe.name}
-                        </motion.p>
-                    )}
-                </div>
+                <MotionConfig reducedMotion="user">
+                    <div
+                        className="min-h-16 rounded-2xl bg-ink grid place-items-center my-4 overflow-hidden px-4 py-2"
+                        aria-hidden
+                    >
+                        {slotRecipe && (
+                            <motion.p
+                                key={slotTick}
+                                className={cn(
+                                    "font-serif text-[1.5625rem] leading-tight max-w-full text-center",
+                                    isRolling ? "truncate" : "line-clamp-2 text-balance",
+                                )}
+                                initial={{ y: "-60%", opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ duration: 0.12, ease: "easeOut" }}
+                            >
+                                {slotRecipe.name}
+                            </motion.p>
+                        )}
+                    </div>
+                </MotionConfig>
                 <p aria-live="polite" className="sr-only">
                     {isRolling ? "" : (pickedRecipe?.name ?? "")}
                 </p>
@@ -185,7 +187,11 @@ export function WhatToCook({
                             <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
                                 <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} />
                             </div>
-                            {pickedMeta && <p className="text-[0.8rem] text-rice-dim mt-5">{pickedMeta}</p>}
+                            {pickedMeta && (
+                                <p data-testid="picked-meta" className="text-[0.8rem] text-rice-dim mt-5">
+                                    {pickedMeta}
+                                </p>
+                            )}
                             <div className="grid grid-cols-2 gap-2.5 mt-4">
                                 <Button ref={rerollButton} variant="slate" onClick={() => rollAnother(pickedRecipe.id)}>
                                     <IconArrowsShuffle data-icon="inline-start" />
