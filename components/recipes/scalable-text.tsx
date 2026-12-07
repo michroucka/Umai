@@ -6,6 +6,11 @@ type ScalableTextProps = {
     factor: number;
 };
 
+export function ScaledAmount({ value, unit, factor }: { value: number; unit: string; factor: number }) {
+    const scaledAmount = formatAmount(value * factor);
+    return <span className="font-semibold">{unit ? `${scaledAmount} ${unit}` : scaledAmount}</span>;
+}
+
 export function ScalableText({ text, factor }: ScalableTextProps) {
     const segments = parseScalable(text);
 
@@ -16,14 +21,7 @@ export function ScalableText({ text, factor }: ScalableTextProps) {
                     return <Fragment key={i}>{segment.value}</Fragment>;
                 }
 
-                const scaledAmount = formatAmount(segment.value * factor);
-                const label = segment.unit ? `${scaledAmount} ${segment.unit}` : scaledAmount;
-
-                return (
-                    <span key={i} className="font-semibold">
-                        {label}
-                    </span>
-                );
+                return <ScaledAmount key={i} value={segment.value} unit={segment.unit} factor={factor} />;
             })}
         </>
     );

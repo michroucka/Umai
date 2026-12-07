@@ -1,7 +1,8 @@
 import { Fragment } from "react";
 import { StepTimeButton } from "@/components/recipes/step-time-button";
+import { ScaledAmount } from "@/components/recipes/scalable-text";
 import { splitStepTimes } from "@/lib/timers/step-times";
-import { formatAmount, parseScalable } from "@/lib/utils";
+import { parseScalable } from "@/lib/utils";
 
 type CookStepTextProps = {
     text: string;
@@ -16,13 +17,7 @@ export function CookStepText({ text, factor, stepId, stepNumber, recipe }: CookS
         <>
             {parseScalable(text).map((segment, i) => {
                 if (segment.type === "amount") {
-                    const scaledAmount = formatAmount(segment.value * factor);
-                    const label = segment.unit ? `${scaledAmount} ${segment.unit}` : scaledAmount;
-                    return (
-                        <span key={i} className="font-semibold">
-                            {label}
-                        </span>
-                    );
+                    return <ScaledAmount key={i} value={segment.value} unit={segment.unit} factor={factor} />;
                 }
 
                 return (
