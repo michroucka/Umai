@@ -4,18 +4,10 @@ import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import {
-    Autocomplete,
-    AutocompleteInput,
-    AutocompleteItem,
-    AutocompleteList,
-    AutocompletePopup,
-    AutocompleteTrigger,
-} from "@/components/ui/autocomplete";
+import { UnitAutocomplete } from "@/components/recipes/unit-autocomplete";
 import { Button } from "@/components/ui/button";
 import { IconChevronDown, IconChevronUp, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
-import { UNITS } from "@/lib/units";
 
 const ingredientLabelClass = "text-[.85rem] font-normal text-rice-dim";
 const ingredientInputClass =
@@ -172,33 +164,17 @@ export function RecipeIngredientsField({
                                         name={`ingredients.${index}.unit`}
                                         control={control}
                                         render={({ field, fieldState }) => (
-                                            <Autocomplete
+                                            <UnitAutocomplete
                                                 value={field.value}
                                                 onValueChange={(value) => {
                                                     field.onChange(value);
                                                     void trigger("ingredients");
                                                 }}
-                                                items={UNITS}
-                                                mode="none"
-                                                openOnInputClick
-                                            >
-                                                <AutocompleteInput
-                                                    placeholder="Jednotka"
-                                                    className="h-auto w-1/2 rounded-none border-0 border-l border-line bg-transparent shadow-none dark:bg-transparent [&_input]:h-auto [&_input]:py-3 [&_input]:md:text-base"
-                                                    aria-invalid={isSubmitted && !isLast && fieldState.invalid}
-                                                >
-                                                    <AutocompleteTrigger />
-                                                </AutocompleteInput>
-                                                <AutocompletePopup>
-                                                    <AutocompleteList>
-                                                        {(unit) => (
-                                                            <AutocompleteItem key={unit} value={unit}>
-                                                                {unit}
-                                                            </AutocompleteItem>
-                                                        )}
-                                                    </AutocompleteList>
-                                                </AutocompletePopup>
-                                            </Autocomplete>
+                                                onBlur={field.onBlur}
+                                                invalid={isSubmitted && !isLast && fieldState.invalid}
+                                                className="w-1/2 border-l border-line"
+                                                inputClassName="h-auto py-3 md:text-base"
+                                            />
                                         )}
                                     />
                                 </InputGroup>
