@@ -53,6 +53,13 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - On iOS push works only in the app added to the home screen.
 - The notification shows even when the app is open: on iOS the worker cannot tell that the app is in the foreground. With notifications on (permission granted and push configured) the app does not ring its chime, the notification announces the timer; without them the chime rings.
 
+## AI recipe upgrade
+
+- "Vylepšit pomocí AI" in the detail menu opens the upgrade page (`components/recipes/recipe-upgrade.tsx`). It calls `proposeRecipeUpgrade` on mount (one paid request, guarded by a ref) and shows a word diff of the changed steps and ingredient notes (`lib/recipes/text-diff.ts`). "Doladit" sends the current proposal plus a note (`AI_NOTE_MAX_LENGTH`) for a new proposal; "Uložit" calls `applyRecipeUpgrade`.
+- Server actions are in `lib/actions/upgrade-recipe.ts`, the shared rules (Zod `upgradeProposalSchema`, `validateUpgradeProposal`, `buildUpgradeMessage`, `applyUpgradeProposal`) in `lib/recipes/recipe-upgrade.ts`; the amount rules are shared with the import (`lib/import/scalable-amount-rules.ts`). A proposal is valid only with the same step ids in the same order, every ingredient id and no blanked existing note.
+- Saving updates steps and ingredient notes in place, so ids stay (shopping list ticks keep carrying over) and the action redirects to the detail with `RedirectType.replace`. The AI may add ingredient notes but never remove or blank existing ones.
+- E2E: `e2e/fake-anthropic-api.mjs` answers an upgrade request (system prompt contains "vylepšuje uložený recept") with the recipe's steps plus "Přidejte {1} lžíci."
+
 ## Shopping list
 
 - `/shopping` is backed by `shopping_recipes` (one row per recipe on the list, with the chosen portions) and `shopping_items` (own items have `recipe_id`, `amount` and `unit` NULL; recipe items copy the ingredient name and its amount scaled to the portions). Deleting a recipe removes its rows by cascade.
