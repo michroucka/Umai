@@ -36,6 +36,10 @@ ${SCALABLE_AMOUNT_RULES}
 
 Uživatel může připojit poznámku k aktuálnímu návrhu (např. "máslo v kroku 4 je jen na vymazání formy"). Uprav podle ní návrh: má přednost před pravidly o tom, kam a jak množství doplnit a jak kroky formulovat. Ani podle poznámky ale neodstraňuj ani nevyprazdňuj existující poznámky surovin a neměň názvy, množství ani jednotky surovin, ani počet a pořadí kroků.`;
 
+const recipeIdSchema = z.number().int().positive();
+const INVALID_PROPOSAL_ERROR = "AI vrátila neplatný návrh, zkus to znovu.";
+const STALE_ERROR = "Recept se mezitím změnil, načti vylepšení znovu.";
+
 const refineSchema = z.object({
     proposal: upgradeProposalSchema,
     note: z.string().trim().min(1).max(AI_NOTE_MAX_LENGTH),
@@ -53,8 +57,12 @@ export async function proposeRecipeUpgrade(
         return { ok: false, error: "Poznámku pro AI se nepodařilo zpracovat." };
     }
 
+    if (!recipeIdSchema.safeParse(recipeId).success) return { ok: false, error: "Recept neexistuje." };
     const recipe = loadUpgradeRecipe(recipeId);
     if (!recipe) return { ok: false, error: "Recept neexistuje." };
+    if (parsedRefine && !validateUpgradeProposal(recipe, parsedRefine.data.proposal)) {
+        return { ok: false, error: STALE_ERROR };
+    }
 
     try {
         const client = new Anthropic();
@@ -73,11 +81,11 @@ export async function proposeRecipeUpgrade(
 
         if (response.stop_reason === "refusal") return { ok: false, error: "Model odmítl recept zpracovat." };
         if (response.stop_reason === "max_tokens") return { ok: false, error: "Recept je příliš dlouhý." };
-        if (!response.parsed_output) return { ok: false, error: "Nepodařilo se rozpoznat recept." };
+        if (!response.parsed_output) return { ok: false, error: INVALID_PROPOSAL_ERROR };
 
         const proposal = response.parsed_output;
         if (!validateUpgradeProposal(recipe, proposal)) {
-            return { ok: false, error: "AI vrátila neplatný návrh, zkus to znovu." };
+            return { ok: false, error: INVALID_PROPOSAL_ERROR };
         }
         return { ok: true, proposal };
     } catch (e) {
@@ -89,7 +97,9 @@ export async function proposeRecipeUpgrade(
 
 export async function applyRecipeUpgrade(recipeId: number, proposal: UpgradeProposal): Promise<{ error: string }> {
     await requireDevice();
-    const staleError = { error: "Recept se mezitím změnil, načti vylepšení znovu." };
+    const staleError = { error: STALE_ERROR };
+
+    if (!recipeIdSchema.safeParse(recipeId).success) return staleError;
 
     const parsed = upgradeProposalSchema.safeParse(proposal);
     if (!parsed.success) return staleError;

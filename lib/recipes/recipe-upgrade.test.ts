@@ -100,6 +100,7 @@ describe("validateUpgradeProposal", () => {
         ["swapped step order", (p: UpgradeProposal) => p.steps.reverse()],
         ["blank content", (p: UpgradeProposal) => (p.steps[0].content = "  ")],
         ["unknown ingredient id", (p: UpgradeProposal) => (p.ingredientNotes[0].id = 99)],
+        ["duplicate ingredient id", (p: UpgradeProposal) => (p.ingredientNotes[1].id = p.ingredientNotes[0].id)],
         ["missing ingredient", (p: UpgradeProposal) => p.ingredientNotes.pop()],
         ["removed note", (p: UpgradeProposal) => (p.ingredientNotes[0].note = null)],
         ["blanked note", (p: UpgradeProposal) => (p.ingredientNotes[0].note = "  ")],
@@ -167,10 +168,16 @@ describe("applyUpgradeProposal", () => {
         const second = await insertRecipe("Jiný");
         const proposal = echo(loadUpgradeRecipe(first.recipe.id)!);
         proposal.steps[0] = { id: second.steps[0].id, content: "Cizí" };
+        proposal.steps[1].content = "Změněný platný krok";
+        proposal.ingredientNotes[0].note = "změněná poznámka";
 
         expect(applyUpgradeProposal(first.recipe.id, proposal)).toBe("stale");
 
-        expect((await db.select().from(steps)).map((s) => s.content)).not.toContain("Cizí");
+        const storedContents = (await db.select().from(steps)).map((s) => s.content);
+        expect(storedContents).not.toContain("Cizí");
+        expect(storedContents).not.toContain("Změněný platný krok");
+        const [banana] = await db.select().from(ingredients).where(eq(ingredients.id, first.ingredients[0].id));
+        expect(banana.note).toBe("zralé");
     });
 
     it("returns stale when the recipe was deleted", async () => {

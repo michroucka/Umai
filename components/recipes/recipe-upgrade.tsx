@@ -27,7 +27,8 @@ export function RecipeUpgrade({ recipeId, recipe }: { recipeId: number; recipe: 
             const result = await proposeRecipeUpgrade(recipeId);
             if (result.ok) setProposal(result.proposal);
             else setLoadError(result.error);
-        } catch {
+        } catch (caught) {
+            unstable_rethrow(caught);
             setLoadError(REQUEST_FAILED_ERROR);
         }
     }
@@ -108,7 +109,8 @@ function UpgradeReview({
             } else {
                 setError(result.error);
             }
-        } catch {
+        } catch (caught) {
+            unstable_rethrow(caught);
             setError(REQUEST_FAILED_ERROR);
         } finally {
             setPendingRequest(null);

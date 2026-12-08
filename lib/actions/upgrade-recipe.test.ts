@@ -19,6 +19,15 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
+const parseMock = vi.hoisted(() => vi.fn());
+vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
+    const original = await importOriginal<typeof import("@anthropic-ai/sdk")>();
+    class MockAnthropic extends original.default {
+        beta = { messages: { parse: parseMock } } as unknown as InstanceType<typeof original.default>["beta"];
+    }
+    return { ...original, default: Object.assign(MockAnthropic, original.default) };
+});
+
 const STALE_ERROR = "Recept se mezitím změnil, načti vylepšení znovu.";
 
 function mockDeviceCookie(token: string | undefined) {
@@ -104,6 +113,14 @@ describe("applyRecipeUpgrade", () => {
         expect(await storedStepContents(recipe.id)).toEqual(["Smíchej mouku s mlékem."]);
     });
 
+    it("returns the stale error for an invalid recipe id", async () => {
+        const proposal: UpgradeProposal = { steps: [], ingredientNotes: [] };
+
+        for (const invalidId of [0, -1, 1.5, Number.NaN]) {
+            expect(await applyRecipeUpgrade(invalidId, proposal)).toEqual({ error: STALE_ERROR });
+        }
+    });
+
     it("rejects a request without a paired device and writes nothing", async () => {
         const { recipe, ingredient, step } = await insertRecipe();
         mockDeviceCookie(undefined);
@@ -136,6 +153,81 @@ describe("proposeRecipeUpgrade", () => {
 
         expect(fetchSpy).not.toHaveBeenCalled();
         fetchSpy.mockRestore();
+    });
+
+    it.each([0, -1, 1.5, Number.NaN])(
+        "returns an error for the invalid recipe id %s before calling the AI",
+        async (id) => {
+            process.env.ANTHROPIC_API_KEY = "test-key";
+            const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+            expect(await proposeRecipeUpgrade(id)).toEqual({ ok: false, error: "Recept neexistuje." });
+
+            expect(fetchSpy).not.toHaveBeenCalled();
+            fetchSpy.mockRestore();
+        },
+    );
+
+    it("returns the stale error for a refine proposal that no longer matches the recipe, without calling the AI", async () => {
+        const { recipe, ingredient, step } = await insertRecipe();
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const fetchSpy = vi.spyOn(globalThis, "fetch");
+        parseMock.mockClear();
+        const staleProposal: UpgradeProposal = {
+            steps: [{ id: step.id + 1000, content: "Smíchej mouku s mlékem." }],
+            ingredientNotes: [{ id: ingredient.id, note: null }],
+        };
+
+        expect(await proposeRecipeUpgrade(recipe.id, { proposal: staleProposal, note: "Máslo jen na formu" })).toEqual({
+            ok: false,
+            error: STALE_ERROR,
+        });
+
+        expect(parseMock).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
+        fetchSpy.mockRestore();
+    });
+
+    describe("with a mocked AI response", () => {
+        beforeEach(() => {
+            process.env.ANTHROPIC_API_KEY = "test-key";
+            parseMock.mockReset();
+        });
+
+        it("returns the proposal when the parsed output is valid", async () => {
+            const { recipe, ingredient, step } = await insertRecipe();
+            const proposal: UpgradeProposal = {
+                steps: [{ id: step.id, content: "Smíchej {200 g} mouky s mlékem." }],
+                ingredientNotes: [{ id: ingredient.id, note: null }],
+            };
+            parseMock.mockResolvedValue({ stop_reason: "end_turn", parsed_output: proposal });
+
+            expect(await proposeRecipeUpgrade(recipe.id)).toEqual({ ok: true, proposal });
+        });
+
+        it("returns the invalid proposal error when the parsed output does not match the recipe", async () => {
+            const { recipe, ingredient } = await insertRecipe();
+            const proposal: UpgradeProposal = {
+                steps: [{ id: 999999, content: "Cizí krok" }],
+                ingredientNotes: [{ id: ingredient.id, note: null }],
+            };
+            parseMock.mockResolvedValue({ stop_reason: "end_turn", parsed_output: proposal });
+
+            expect(await proposeRecipeUpgrade(recipe.id)).toEqual({
+                ok: false,
+                error: "AI vrátila neplatný návrh, zkus to znovu.",
+            });
+        });
+
+        it("returns the invalid proposal error when the output could not be parsed", async () => {
+            const { recipe } = await insertRecipe();
+            parseMock.mockResolvedValue({ stop_reason: "end_turn", parsed_output: null });
+
+            expect(await proposeRecipeUpgrade(recipe.id)).toEqual({
+                ok: false,
+                error: "AI vrátila neplatný návrh, zkus to znovu.",
+            });
+        });
     });
 
     it.each([
