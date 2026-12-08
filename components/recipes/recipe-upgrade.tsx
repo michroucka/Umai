@@ -8,9 +8,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { applyRecipeUpgrade, proposeRecipeUpgrade } from "@/lib/actions/upgrade-recipe";
 import type { UpgradeProposal, UpgradeRecipe } from "@/lib/recipes/recipe-upgrade";
+import { AI_NOTE_MAX_LENGTH } from "@/lib/recipes/ai-note";
 import { diffText, hasTextChanged } from "@/lib/recipes/text-diff";
 
-const AI_NOTE_MAX_LENGTH = 1000;
 const REQUEST_FAILED_ERROR = "Spojení se nepodařilo, zkus to znovu.";
 const SAVE_FAILED_ERROR = "Recept se nepodařilo uložit. Zkus to znovu.";
 
@@ -37,7 +37,8 @@ export function RecipeUpgrade({ recipeId, recipe }: { recipeId: number; recipe: 
         if (firstRequestSent.current) return;
         firstRequestSent.current = true;
         void requestFirstProposal();
-    });
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only the first proposal is requested on mount; retries go through the button.
+    }, []);
 
     if (proposal) {
         return <UpgradeReview recipeId={recipeId} recipe={recipe} proposal={proposal} onProposal={setProposal} />;
@@ -120,11 +121,12 @@ function UpgradeReview({
         try {
             const result = await applyRecipeUpgrade(recipeId, proposal);
             setError(result.error);
+            setPendingRequest(null);
         } catch (caught) {
             // A successful save redirects, which reaches the client as a rejected action that Next has to handle.
+            // The buttons stay disabled until the navigation replaces this page.
             unstable_rethrow(caught);
             setError(SAVE_FAILED_ERROR);
-        } finally {
             setPendingRequest(null);
         }
     }
@@ -133,7 +135,7 @@ function UpgradeReview({
         <div className="mt-4.5">
             {hasChanges ? (
                 <p className="text-rice-dim">
-                    Změněno {changedStepCount} z {recipe.steps.length} kroků
+                    Změněné kroky: {changedStepCount}/{recipe.steps.length}
                 </p>
             ) : (
                 <p className="rounded-card bg-slate p-4 text-rice-dim">AI nenašla nic k doplnění.</p>

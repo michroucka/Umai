@@ -64,7 +64,7 @@ describe("RecipeUpgrade", () => {
                 <RecipeUpgrade recipeId={7} recipe={recipe} />
             </StrictMode>,
         );
-        expect(await screen.findByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(await screen.findByText("Změněné kroky: 1/2")).toBeTruthy();
         expect(proposeMock).toHaveBeenCalledExactlyOnceWith(7);
     });
 
@@ -74,7 +74,7 @@ describe("RecipeUpgrade", () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
         expect(screen.getByText("AI upravuje recept…")).toBeTruthy();
         pending.resolve({ ok: true, proposal: changedProposal });
-        expect(await screen.findByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(await screen.findByText("Změněné kroky: 1/2")).toBeTruthy();
         expect(screen.queryByText("AI upravuje recept…")).toBeNull();
     });
 
@@ -102,7 +102,7 @@ describe("RecipeUpgrade", () => {
             proposal: { ...changedProposal, ingredientNotes: unchangedProposal.ingredientNotes },
         });
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         expect(screen.queryByText("Poznámky u surovin")).toBeNull();
     });
 
@@ -122,7 +122,7 @@ describe("RecipeUpgrade", () => {
 
     it("enables refining only for a note with text", async () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         expect(refineButton().disabled).toBe(true);
         await userEvent.type(noteField(), " ");
         expect(refineButton().disabled).toBe(true);
@@ -132,7 +132,7 @@ describe("RecipeUpgrade", () => {
 
     it("refines with the current proposal and the note, then clears the note", async () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         proposeMock.mockResolvedValue({ ok: true, proposal: unchangedProposal });
         await userEvent.type(noteField(), "nic neměň");
         await userEvent.click(refineButton());
@@ -143,29 +143,29 @@ describe("RecipeUpgrade", () => {
 
     it("keeps the proposal visible and blocks both buttons while refining", async () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         const pending = deferred<ProposeResult>();
         proposeMock.mockReturnValue(pending.promise);
         await userEvent.type(noteField(), "víc soli");
         await userEvent.click(refineButton());
         expect(refineButton().disabled).toBe(true);
         expect(saveButton().disabled).toBe(true);
-        expect(screen.getByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(screen.getByText("Změněné kroky: 1/2")).toBeTruthy();
         await userEvent.click(refineButton());
         expect(proposeMock).toHaveBeenCalledTimes(2);
         pending.resolve({ ok: true, proposal: changedProposal });
-        expect(await screen.findByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(await screen.findByText("Změněné kroky: 1/2")).toBeTruthy();
     });
 
     it("keeps the note and shows the error when refining fails", async () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         proposeMock.mockResolvedValue({ ok: false, error: "AI vrátila neplatný návrh, zkus to znovu." });
         await userEvent.type(noteField(), "víc soli");
         await userEvent.click(refineButton());
         expect(await screen.findByText("AI vrátila neplatný návrh, zkus to znovu.")).toBeTruthy();
         expect(noteField().value).toBe("víc soli");
-        expect(screen.getByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(screen.getByText("Změněné kroky: 1/2")).toBeTruthy();
     });
 
     it("offers a retry when the first request fails", async () => {
@@ -173,13 +173,13 @@ describe("RecipeUpgrade", () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
         expect(await screen.findByText("Chybí ANTHROPIC_API_KEY v .env.")).toBeTruthy();
         await userEvent.click(screen.getByRole("button", { name: "Zkusit znovu" }));
-        expect(await screen.findByText("Změněno 1 z 2 kroků")).toBeTruthy();
+        expect(await screen.findByText("Změněné kroky: 1/2")).toBeTruthy();
         expect(proposeMock).toHaveBeenCalledTimes(2);
     });
 
     it("saves the proposal and shows the returned error", async () => {
         render(<RecipeUpgrade recipeId={7} recipe={recipe} />);
-        await screen.findByText("Změněno 1 z 2 kroků");
+        await screen.findByText("Změněné kroky: 1/2");
         await userEvent.click(saveButton());
         expect(applyMock).toHaveBeenCalledExactlyOnceWith(7, changedProposal);
         expect(await screen.findByText("Recept se mezitím změnil, načti vylepšení znovu.")).toBeTruthy();

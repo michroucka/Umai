@@ -8,6 +8,7 @@ import * as z from "zod";
 import { requireDevice } from "@/lib/auth/session";
 import { describeAnthropicError } from "@/lib/ai/anthropic-errors";
 import { SCALABLE_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
+import { AI_NOTE_MAX_LENGTH } from "@/lib/recipes/ai-note";
 import {
     applyUpgradeProposal,
     buildUpgradeMessage,
@@ -37,7 +38,7 @@ Uživatel může připojit poznámku k aktuálnímu návrhu (např. "máslo v kr
 
 const refineSchema = z.object({
     proposal: upgradeProposalSchema,
-    note: z.string().trim().min(1).max(1000),
+    note: z.string().trim().min(1).max(AI_NOTE_MAX_LENGTH),
 });
 
 export async function proposeRecipeUpgrade(
