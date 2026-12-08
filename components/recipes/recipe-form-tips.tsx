@@ -51,6 +51,20 @@ export function FormTips() {
     );
 }
 
+export function UpgradeTips() {
+    return (
+        <>
+            <TipCard title="Co AI dělá">
+                Doplní do kroků množství surovin ve složených závorkách, třeba <Code>{"{150 g} cukru"}</Code>, aby se
+                přepočítala při změně porcí. Názvy, množství surovin ani počet kroků nemění.
+            </TipCard>
+            <TipCard title="Doladění">
+                Když se něco nelíbí, napiš to do poznámky pro AI a dej Doladit. Uloží se až po stisknutí Uložit.
+            </TipCard>
+        </>
+    );
+}
+
 function TipCard({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="rounded-card bg-[linear-gradient(140deg,#2b3530,var(--color-slate))] p-4.5">

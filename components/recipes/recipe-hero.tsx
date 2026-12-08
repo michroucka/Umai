@@ -1,6 +1,6 @@
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { Button } from "@/components/ui/button";
-import { IconChevronLeft, IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconChevronLeft, IconDots, IconPencil, IconSparkles, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { FavoriteButton } from "@/components/recipes/favorite-button";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
@@ -56,6 +56,12 @@ export function RecipeHero({
                                 <Link href={`/recipes/${id}/edit`}>
                                     <IconPencil />
                                     Upravit
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                                <Link href={`/recipes/${id}/upgrade`}>
+                                    <IconSparkles />
+                                    Vylepšit pomocí AI
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
