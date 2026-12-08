@@ -1,0 +1,145 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { devices, ingredients, pairingCodes, recipes, steps } from "@/db/schema";
+import { applyRecipeUpgrade, proposeRecipeUpgrade } from "@/lib/actions/upgrade-recipe";
+import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
+import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
+import type { UpgradeProposal } from "@/lib/recipes/recipe-upgrade";
+
+vi.mock("next/headers", () => ({ cookies: vi.fn() }));
+vi.mock("next/navigation", () => ({
+    redirect: vi.fn((url: string) => {
+        throw new Error(`NEXT_REDIRECT ${url}`);
+    }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const STALE_ERROR = "Recept se mezitím změnil, načti vylepšení znovu.";
+
+function mockDeviceCookie(token: string | undefined) {
+    vi.mocked(cookies).mockResolvedValue({
+        get: (name: string) => (name === DEVICE_COOKIE_NAME && token ? { name, value: token } : undefined),
+        set: vi.fn(),
+    } as unknown as Awaited<ReturnType<typeof cookies>>);
+}
+
+async function insertRecipe() {
+    const [recipe] = await db.insert(recipes).values({ name: "Palačinky", portions: 4 }).returning();
+    const [ingredient] = await db
+        .insert(ingredients)
+        .values({ recipeId: recipe.id, name: "Mouka", amount: 200, unit: "g", note: null })
+        .returning();
+    const [step] = await db
+        .insert(steps)
+        .values({ recipeId: recipe.id, stepOrder: 0, content: "Smíchej mouku s mlékem." })
+        .returning();
+    return { recipe, ingredient, step };
+}
+
+async function storedStepContents(recipeId: number) {
+    const rows = await db.select().from(steps).where(eq(steps.recipeId, recipeId)).orderBy(asc(steps.stepOrder));
+    return rows.map((row) => row.content);
+}
+
+const originalApiKey = process.env.ANTHROPIC_API_KEY;
+
+beforeEach(async () => {
+    await db.delete(recipes);
+    await db.delete(devices);
+    await db.delete(pairingCodes);
+
+    const { code } = await createPairingCode();
+    const paired = await redeemPairingCode(code, "Kuchyně");
+    if (!paired) throw new Error("pairing failed");
+    mockDeviceCookie(paired.token);
+    vi.mocked(revalidatePath).mockClear();
+});
+
+afterEach(() => {
+    if (originalApiKey === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = originalApiKey;
+});
+
+describe("applyRecipeUpgrade", () => {
+    it("saves the proposal, refreshes the detail and redirects to it", async () => {
+        const { recipe, ingredient, step } = await insertRecipe();
+        const proposal: UpgradeProposal = {
+            steps: [{ id: step.id, content: "Smíchej {200 g} mouky s mlékem." }],
+            ingredientNotes: [{ id: ingredient.id, note: "hladká" }],
+        };
+
+        await expect(applyRecipeUpgrade(recipe.id, proposal)).rejects.toThrow(`NEXT_REDIRECT /recipes/${recipe.id}`);
+
+        expect(await storedStepContents(recipe.id)).toEqual(["Smíchej {200 g} mouky s mlékem."]);
+        expect(revalidatePath).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+    });
+
+    it("returns the stale error for a step id of another recipe and writes nothing", async () => {
+        const { recipe, ingredient } = await insertRecipe();
+        const { step: foreignStep } = await insertRecipe();
+        const proposal: UpgradeProposal = {
+            steps: [{ id: foreignStep.id, content: "Cizí krok" }],
+            ingredientNotes: [{ id: ingredient.id, note: null }],
+        };
+
+        expect(await applyRecipeUpgrade(recipe.id, proposal)).toEqual({ error: STALE_ERROR });
+
+        expect(await storedStepContents(recipe.id)).toEqual(["Smíchej mouku s mlékem."]);
+        expect(await storedStepContents(foreignStep.recipeId)).toEqual(["Smíchej mouku s mlékem."]);
+        expect(revalidatePath).not.toHaveBeenCalled();
+    });
+
+    it("returns the stale error for a malformed proposal", async () => {
+        const { recipe, step } = await insertRecipe();
+        const malformed = { steps: [{ id: String(step.id), content: 42 }] } as unknown as UpgradeProposal;
+
+        expect(await applyRecipeUpgrade(recipe.id, malformed)).toEqual({ error: STALE_ERROR });
+
+        expect(await storedStepContents(recipe.id)).toEqual(["Smíchej mouku s mlékem."]);
+    });
+
+    it("rejects a request without a paired device and writes nothing", async () => {
+        const { recipe, ingredient, step } = await insertRecipe();
+        mockDeviceCookie(undefined);
+
+        await expect(
+            applyRecipeUpgrade(recipe.id, {
+                steps: [{ id: step.id, content: "Změněno" }],
+                ingredientNotes: [{ id: ingredient.id, note: null }],
+            }),
+        ).rejects.toThrow("NEXT_REDIRECT");
+
+        expect(await storedStepContents(recipe.id)).toEqual(["Smíchej mouku s mlékem."]);
+    });
+});
+
+describe("proposeRecipeUpgrade", () => {
+    it("returns the API key error when the key is missing", async () => {
+        const { recipe } = await insertRecipe();
+        delete process.env.ANTHROPIC_API_KEY;
+
+        expect(await proposeRecipeUpgrade(recipe.id)).toEqual({ ok: false, error: "Chybí ANTHROPIC_API_KEY v .env." });
+    });
+
+    it("returns an error for an unknown recipe before calling the AI", async () => {
+        const { recipe } = await insertRecipe();
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+        expect(await proposeRecipeUpgrade(recipe.id + 100)).toEqual({ ok: false, error: "Recept neexistuje." });
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+        fetchSpy.mockRestore();
+    });
+
+    it("rejects a request without a paired device", async () => {
+        const { recipe } = await insertRecipe();
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        mockDeviceCookie(undefined);
+
+        await expect(proposeRecipeUpgrade(recipe.id)).rejects.toThrow("NEXT_REDIRECT");
+    });
+});

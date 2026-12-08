@@ -1,4 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
+import * as z from "zod";
 import { db } from "@/db";
 import { ingredients, recipes, steps } from "@/db/schema";
 
@@ -12,6 +13,34 @@ export type UpgradeProposal = {
     steps: { id: number; content: string }[];
     ingredientNotes: { id: number; note: string | null }[];
 };
+
+export const upgradeProposalSchema = z.object({
+    steps: z
+        .array(
+            z.object({
+                id: z.number().int().describe("Id kroku z receptu"),
+                content: z
+                    .string()
+                    .describe(
+                        'Text kroku; každé množství suroviny ve {složených závorkách}, např. "Nakrájejte {1} cibuli"',
+                    ),
+            }),
+        )
+        .describe("Všechny kroky receptu ve stejném pořadí a se stejnými id"),
+    ingredientNotes: z
+        .array(
+            z.object({
+                id: z.number().int().describe("Id suroviny z receptu"),
+                note: z
+                    .string()
+                    .nullable()
+                    .describe(
+                        'Poznámka k surovině, nebo null, pokud žádnou nemá; množství ve {složených závorkách}, např. "cca {85 g}"',
+                    ),
+            }),
+        )
+        .describe("Poznámky všech surovin receptu se stejnými id"),
+}) satisfies z.ZodType<UpgradeProposal>;
 
 const isBlank = (text: string | null) => text === null || text.trim() === "";
 

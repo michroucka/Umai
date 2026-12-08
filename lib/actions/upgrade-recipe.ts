@@ -1,0 +1,88 @@
+"use server";
+
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireDevice } from "@/lib/auth/session";
+import { describeAnthropicError } from "@/lib/ai/anthropic-errors";
+import { SCALABLE_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
+import {
+    applyUpgradeProposal,
+    buildUpgradeMessage,
+    loadUpgradeRecipe,
+    upgradeProposalSchema,
+    validateUpgradeProposal,
+    type UpgradeProposal,
+} from "@/lib/recipes/recipe-upgrade";
+
+export type ProposeResult = { ok: true; proposal: UpgradeProposal } | { ok: false; error: string };
+
+const SYSTEM_PROMPT = `Jsi asistent, který vylepšuje uložený recept v české receptové aplikaci.
+
+Dostaneš recept jako JSON: seznam surovin (id, název, množství, jednotka, poznámka) a kroky postupu (id, text). Tvým úkolem je doplnit do kroků množství surovin:
+
+- Ke každé surovině doplň její množství do kroku, ve kterém se používá, a zapiš ho ve {složených závorkách}, např. "Přidejte {200 g} mouky".
+- Pád, slovosled a formulaci měň jen tolik, kolik je kvůli doplněnému množství nutné. Zachovej význam, nepřidávej ani neubírej žádné informace a kroky.
+- Pokud se surovina používá ve více krocích a z receptu není jasné, jak se její množství mezi ně dělí, množství nedoplňuj.
+- Surovině bez poznámky můžeš přidat krátkou poznámku, pokud pomůže (např. jak se její množství dělí mezi kroky). Existující poznámku nikdy neodstraňuj ani nevyprazdňuj.
+- Množství, která už v krocích a poznámkách jsou, dej také do {složených závorek}.
+- Na nic jiného nesahej: názvy, množství a jednotky surovin, počet ani pořadí kroků se nemění.
+- Vrať všechny kroky a poznámky všech surovin s jejich id ve stejném pořadí, v jakém jsi je dostal, i ty, které se nezměnily.
+
+${SCALABLE_AMOUNT_RULES}
+
+Uživatel může připojit poznámku k aktuálnímu návrhu (např. "máslo v kroku 4 je jen na vymazání formy"). Ta má přednost před pravidly výše – uprav podle ní návrh.`;
+
+export async function proposeRecipeUpgrade(
+    recipeId: number,
+    refine?: { proposal: UpgradeProposal; note: string },
+): Promise<ProposeResult> {
+    await requireDevice();
+    if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: "Chybí ANTHROPIC_API_KEY v .env." };
+
+    const recipe = loadUpgradeRecipe(recipeId);
+    if (!recipe) return { ok: false, error: "Recept neexistuje." };
+
+    try {
+        const client = new Anthropic();
+        const response = await client.beta.messages.parse({
+            model: "claude-sonnet-5-5",
+            max_tokens: 16000,
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default",
+            output_config: {
+                effort: "low",
+                format: betaZodOutputFormat(upgradeProposalSchema),
+            },
+            system: SYSTEM_PROMPT,
+            messages: [{ role: "user", content: buildUpgradeMessage(recipe, refine) }],
+        });
+
+        if (response.stop_reason === "refusal") return { ok: false, error: "Model odmítl recept zpracovat." };
+        if (response.stop_reason === "max_tokens") return { ok: false, error: "Recept je příliš dlouhý." };
+        if (!response.parsed_output) return { ok: false, error: "Nepodařilo se rozpoznat recept." };
+
+        const proposal = response.parsed_output;
+        if (!validateUpgradeProposal(recipe, proposal)) {
+            return { ok: false, error: "AI vrátila neplatný návrh, zkus to znovu." };
+        }
+        return { ok: true, proposal };
+    } catch (e) {
+        const message = describeAnthropicError(e);
+        if (message) return { ok: false, error: message };
+        throw e;
+    }
+}
+
+export async function applyRecipeUpgrade(recipeId: number, proposal: UpgradeProposal): Promise<{ error: string }> {
+    await requireDevice();
+    const staleError = { error: "Recept se mezitím změnil, načti vylepšení znovu." };
+
+    const parsed = upgradeProposalSchema.safeParse(proposal);
+    if (!parsed.success) return staleError;
+    if (applyUpgradeProposal(recipeId, parsed.data) === "stale") return staleError;
+
+    revalidatePath(`/recipes/${recipeId}`);
+    redirect(`/recipes/${recipeId}`);
+}
