@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -14,6 +15,7 @@ vi.mock("next/navigation", () => ({
     redirect: vi.fn((url: string) => {
         throw new Error(`NEXT_REDIRECT ${url}`);
     }),
+    RedirectType: { push: "push", replace: "replace" },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
@@ -75,6 +77,7 @@ describe("applyRecipeUpgrade", () => {
 
         expect(await storedStepContents(recipe.id)).toEqual(["Smíchej {200 g} mouky s mlékem."]);
         expect(revalidatePath).toHaveBeenCalledWith(`/recipes/${recipe.id}`);
+        expect(redirect).toHaveBeenCalledWith(`/recipes/${recipe.id}`, "replace");
     });
 
     it("returns the stale error for a step id of another recipe and writes nothing", async () => {
@@ -133,6 +136,38 @@ describe("proposeRecipeUpgrade", () => {
 
         expect(fetchSpy).not.toHaveBeenCalled();
         fetchSpy.mockRestore();
+    });
+
+    it.each([
+        ["a blank note", "   "],
+        ["a note that is too long", "x".repeat(1001)],
+    ])("rejects %s before calling the AI", async (_, note) => {
+        const { recipe, ingredient, step } = await insertRecipe();
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const fetchSpy = vi.spyOn(globalThis, "fetch");
+        const proposal: UpgradeProposal = {
+            steps: [{ id: step.id, content: "Smíchej mouku s mlékem." }],
+            ingredientNotes: [{ id: ingredient.id, note: null }],
+        };
+
+        expect(await proposeRecipeUpgrade(recipe.id, { proposal, note })).toEqual({
+            ok: false,
+            error: "Poznámku pro AI se nepodařilo zpracovat.",
+        });
+
+        expect(fetchSpy).not.toHaveBeenCalled();
+        fetchSpy.mockRestore();
+    });
+
+    it("rejects a malformed refine proposal before calling the AI", async () => {
+        const { recipe } = await insertRecipe();
+        process.env.ANTHROPIC_API_KEY = "test-key";
+        const malformed = { steps: "nic", ingredientNotes: [] } as unknown as UpgradeProposal;
+
+        expect(await proposeRecipeUpgrade(recipe.id, { proposal: malformed, note: "Máslo jen na formu" })).toEqual({
+            ok: false,
+            error: "Poznámku pro AI se nepodařilo zpracovat.",
+        });
     });
 
     it("rejects a request without a paired device", async () => {

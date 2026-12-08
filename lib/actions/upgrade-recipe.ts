@@ -3,7 +3,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
+import * as z from "zod";
 import { requireDevice } from "@/lib/auth/session";
 import { describeAnthropicError } from "@/lib/ai/anthropic-errors";
 import { SCALABLE_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
@@ -26,13 +27,18 @@ Dostaneš recept jako JSON: seznam surovin (id, název, množství, jednotka, po
 - Pád, slovosled a formulaci měň jen tolik, kolik je kvůli doplněnému množství nutné. Zachovej význam, nepřidávej ani neubírej žádné informace a kroky.
 - Pokud se surovina používá ve více krocích a z receptu není jasné, jak se její množství mezi ně dělí, množství nedoplňuj.
 - Surovině bez poznámky můžeš přidat krátkou poznámku, pokud pomůže (např. jak se její množství dělí mezi kroky). Existující poznámku nikdy neodstraňuj ani nevyprazdňuj.
-- Množství, která už v krocích a poznámkách jsou, dej také do {složených závorek}.
-- Na nic jiného nesahej: názvy, množství a jednotky surovin, počet ani pořadí kroků se nemění.
+- Množství, která už v krocích nebo poznámkách jsou uvedena, dej také do {složených závorek}.
+- Na nic jiného nesahej: neměň názvy, množství ani jednotky surovin, ani počet a pořadí kroků.
 - Vrať všechny kroky a poznámky všech surovin s jejich id ve stejném pořadí, v jakém jsi je dostal, i ty, které se nezměnily.
 
 ${SCALABLE_AMOUNT_RULES}
 
-Uživatel může připojit poznámku k aktuálnímu návrhu (např. "máslo v kroku 4 je jen na vymazání formy"). Ta má přednost před pravidly výše – uprav podle ní návrh.`;
+Uživatel může připojit poznámku k aktuálnímu návrhu (např. "máslo v kroku 4 je jen na vymazání formy"). Uprav podle ní návrh: má přednost před pravidly o tom, kam a jak množství doplnit a jak kroky formulovat. Ani podle poznámky ale neodstraňuj ani nevyprazdňuj existující poznámky surovin a neměň názvy, množství ani jednotky surovin, ani počet a pořadí kroků.`;
+
+const refineSchema = z.object({
+    proposal: upgradeProposalSchema,
+    note: z.string().trim().min(1).max(1000),
+});
 
 export async function proposeRecipeUpgrade(
     recipeId: number,
@@ -40,6 +46,11 @@ export async function proposeRecipeUpgrade(
 ): Promise<ProposeResult> {
     await requireDevice();
     if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: "Chybí ANTHROPIC_API_KEY v .env." };
+
+    const parsedRefine = refine === undefined ? undefined : refineSchema.safeParse(refine);
+    if (parsedRefine && !parsedRefine.success) {
+        return { ok: false, error: "Poznámku pro AI se nepodařilo zpracovat." };
+    }
 
     const recipe = loadUpgradeRecipe(recipeId);
     if (!recipe) return { ok: false, error: "Recept neexistuje." };
@@ -56,7 +67,7 @@ export async function proposeRecipeUpgrade(
                 format: betaZodOutputFormat(upgradeProposalSchema),
             },
             system: SYSTEM_PROMPT,
-            messages: [{ role: "user", content: buildUpgradeMessage(recipe, refine) }],
+            messages: [{ role: "user", content: buildUpgradeMessage(recipe, parsedRefine?.data) }],
         });
 
         if (response.stop_reason === "refusal") return { ok: false, error: "Model odmítl recept zpracovat." };
@@ -84,5 +95,5 @@ export async function applyRecipeUpgrade(recipeId: number, proposal: UpgradeProp
     if (applyUpgradeProposal(recipeId, parsed.data) === "stale") return staleError;
 
     revalidatePath(`/recipes/${recipeId}`);
-    redirect(`/recipes/${recipeId}`);
+    redirect(`/recipes/${recipeId}`, RedirectType.replace);
 }
