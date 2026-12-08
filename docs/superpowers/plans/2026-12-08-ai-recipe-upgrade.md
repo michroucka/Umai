@@ -41,11 +41,11 @@
 
 - Produces: `SCALABLE_AMOUNT_RULES: string` (the whole "## Přepočítávaná množství (POVINNÉ)" section of today's import prompt, from its heading to and including the "Než odpověď vrátíš…" paragraph, verbatim). `describeAnthropicError(error: unknown): string | null` returns the import's current messages for `AuthenticationError` ("Neplatný API klíč."), `RateLimitError` ("Příliš mnoho požadavků, zkus to za chvíli."), `APIError` (`Chyba AI (${status}): ${message}`), `null` otherwise.
 
-- [ ] **Step 1: Write the failing test** `lib/ai/anthropic-errors.test.ts`: construct `new Anthropic.AuthenticationError(401, {}, "x", new Headers())` etc. (check the constructor signature in `node_modules/@anthropic-ai/sdk`), assert the three messages above and `describeAnthropicError(new Error("x")) === null`.
-- [ ] **Step 2: Run** `npx vitest run lib/ai/anthropic-errors.test.ts` -> FAIL (module missing).
-- [ ] **Step 3: Implement** both modules; `import-recipe.ts` interpolates `SCALABLE_AMOUNT_RULES` into its prompt (the resulting prompt string must be byte-identical to today's) and in its `catch` returns `{ ok: false, error }` when `describeAnthropicError` gives a message, else rethrows.
-- [ ] **Step 4: Run** `npx vitest run lib/ai lib/import && npm run typecheck` -> PASS.
-- [ ] **Step 5: Commit** `Share scalable amount rules and AI error messages`
+- [x] **Step 1: Write the failing test** `lib/ai/anthropic-errors.test.ts`: construct `new Anthropic.AuthenticationError(401, {}, "x", new Headers())` etc. (check the constructor signature in `node_modules/@anthropic-ai/sdk`), assert the three messages above and `describeAnthropicError(new Error("x")) === null`.
+- [x] **Step 2: Run** `npx vitest run lib/ai/anthropic-errors.test.ts` -> FAIL (module missing).
+- [x] **Step 3: Implement** both modules; `import-recipe.ts` interpolates `SCALABLE_AMOUNT_RULES` into its prompt (the resulting prompt string must be byte-identical to today's) and in its `catch` returns `{ ok: false, error }` when `describeAnthropicError` gives a message, else rethrows.
+- [x] **Step 4: Run** `npx vitest run lib/ai lib/import && npm run typecheck` -> PASS.
+- [x] **Step 5: Commit** `Share scalable amount rules and AI error messages`
 
 ### Task 2: Upgrade proposal domain module
 
@@ -69,15 +69,15 @@ Validation rules: proposal step ids equal the recipe step ids in the same order;
 
 `applyUpgradeProposal` loads the recipe itself, returns `"stale"` when it is missing or `validateUpgradeProposal` fails, otherwise in one `db.transaction` updates `steps.content` (trimmed) and `ingredients.note` (trimmed, blank -> NULL) by id, both also filtered by `recipeId`, and returns `"saved"`.
 
-- [ ] **Step 1: Write the failing tests** (DB tests like `lib/actions/cook-notes.test.ts`, insert recipe + ingredients + steps directly):
+- [x] **Step 1: Write the failing tests** (DB tests like `lib/actions/cook-notes.test.ts`, insert recipe + ingredients + steps directly):
   - `loadUpgradeRecipe` returns steps in `stepOrder` order and `null` for an unknown id.
   - `buildUpgradeMessage` contains `<recept>` with the JSON; without refine contains no `<navrh>`; with refine contains `<navrh>` and the trimmed note.
   - `validateUpgradeProposal`: true for an exact echo; false for unknown step id, missing step, extra step, swapped step order, blank content, unknown ingredient id, missing ingredient, saved note "zralé" -> `null`, saved note "zralé" -> `"  "`; true for saved `null` -> `"{1} do těsta"`; true for a recipe with no steps and no ingredients and an empty proposal.
   - `applyUpgradeProposal`: updates content and notes, step and ingredient ids unchanged, other columns (amount, unit, stepOrder) unchanged; returns `"stale"` and writes nothing when a step id belongs to another recipe or the recipe was deleted.
-- [ ] **Step 2: Run** `npx vitest run lib/recipes/recipe-upgrade.test.ts` -> FAIL.
-- [ ] **Step 3: Implement** `lib/recipes/recipe-upgrade.ts`.
-- [ ] **Step 4: Run** the same command -> PASS.
-- [ ] **Step 5: Commit** `Validate and apply recipe upgrade proposals`
+- [x] **Step 2: Run** `npx vitest run lib/recipes/recipe-upgrade.test.ts` -> FAIL.
+- [x] **Step 3: Implement** `lib/recipes/recipe-upgrade.ts`.
+- [x] **Step 4: Run** the same command -> PASS.
+- [x] **Step 5: Commit** `Validate and apply recipe upgrade proposals`
 
 ### Task 3: Server actions
 
@@ -99,11 +99,11 @@ System prompt (Czech; write it out, it is spec content; it starts with "Jsi asis
 
 `applyRecipeUpgrade`: `requireDevice()`; `"stale"` -> `{ error: "Recept se mezitím změnil, načti vylepšení znovu." }`; `"saved"` -> `revalidatePath` + `redirect`.
 
-- [ ] **Step 1: Write the failing tests** (mock `next/headers`, `next/navigation`, `next/cache` as in `cook-notes.test.ts`): `applyRecipeUpgrade` saves and throws `NEXT_REDIRECT /recipes/{id}` with `revalidatePath` called; returns the stale error for a foreign step id; both actions reject without a device cookie; `proposeRecipeUpgrade` returns the API key error when `ANTHROPIC_API_KEY` is unset and "Recept neexistuje." for an unknown id (with a key set; no network call happens before the recipe check).
-- [ ] **Step 2: Run** `npx vitest run lib/actions/upgrade-recipe.test.ts` -> FAIL.
-- [ ] **Step 3: Implement** `lib/actions/upgrade-recipe.ts`.
-- [ ] **Step 4: Run** the same command and `npm run typecheck` -> PASS.
-- [ ] **Step 5: Commit** `Propose and apply recipe upgrades with AI`
+- [x] **Step 1: Write the failing tests** (mock `next/headers`, `next/navigation`, `next/cache` as in `cook-notes.test.ts`): `applyRecipeUpgrade` saves and throws `NEXT_REDIRECT /recipes/{id}` with `revalidatePath` called; returns the stale error for a foreign step id; both actions reject without a device cookie; `proposeRecipeUpgrade` returns the API key error when `ANTHROPIC_API_KEY` is unset and "Recept neexistuje." for an unknown id (with a key set; no network call happens before the recipe check).
+- [x] **Step 2: Run** `npx vitest run lib/actions/upgrade-recipe.test.ts` -> FAIL.
+- [x] **Step 3: Implement** `lib/actions/upgrade-recipe.ts`.
+- [x] **Step 4: Run** the same command and `npm run typecheck` -> PASS.
+- [x] **Step 5: Commit** `Propose and apply recipe upgrades with AI`
 
 ### Task 4: Word diff helper
 
@@ -116,11 +116,11 @@ System prompt (Czech; write it out, it is spec content; it starts with "Jsi asis
 
 - Produces: `type DiffSegment = { text: string; kind: "same" | "added" | "removed" }`; `diffText(before: string, after: string): DiffSegment[]`; `hasTextChanged(before: string | null, after: string | null): boolean` (compares trimmed, `null` = `""`).
 
-- [ ] **Step 1: Write the failing tests:** `diffText("Přidejte mouku.", "Přidejte {250 g} mouky.")` contains a `removed` segment with "mouku" and an `added` segment containing "{250 g}" and "mouky", and joining `same`+`added` texts gives the new string, joining `same`+`removed` gives the old one; identical texts give one `same` segment; `diffText("", "{1} do těsta")` is one `added` segment; `hasTextChanged(null, " ")` false, `hasTextChanged("a", "a ")` false, `hasTextChanged("a", "b")` true.
-- [ ] **Step 2: Run** `npx vitest run lib/recipes/text-diff.test.ts` -> FAIL.
-- [ ] **Step 3: Implement** with `diffWords`.
-- [ ] **Step 4: Run** -> PASS.
-- [ ] **Step 5: Commit** `Add word diff helper`
+- [x] **Step 1: Write the failing tests:** `diffText("Přidejte mouku.", "Přidejte {250 g} mouky.")` contains a `removed` segment with "mouku" and an `added` segment containing "{250 g}" and "mouky", and joining `same`+`added` texts gives the new string, joining `same`+`removed` gives the old one; identical texts give one `same` segment; `diffText("", "{1} do těsta")` is one `added` segment; `hasTextChanged(null, " ")` false, `hasTextChanged("a", "a ")` false, `hasTextChanged("a", "b")` true.
+- [x] **Step 2: Run** `npx vitest run lib/recipes/text-diff.test.ts` -> FAIL.
+- [x] **Step 3: Implement** with `diffWords`.
+- [x] **Step 4: Run** -> PASS.
+- [x] **Step 5: Commit** `Add word diff helper`
 
 ### Task 5: Upgrade page, review screen and menu item
 
@@ -138,11 +138,11 @@ Page: `requireDevice()`, `loadUpgradeRecipe(Number(id))`, `notFound()` when null
 
 Component behaviour: on mount requests the first proposal once (guard with a ref so a strict mode remount does not send a second request); waiting state "AI upravuje recept…" with `Spinner`; first-load error shows the message and "Zkusit znovu". Review per the spec, layout A: summary, one card "Krok N" per step (changed -> diff with removed `line-through text-danger`, added highlighted in nori-light; unchanged -> "Beze změny"), "Poznámky u surovin" with only changed notes labelled by ingredient name, nothing changed -> "AI nenašla nic k doplnění." and "Uložit" disabled. Textarea "Poznámky pro AI"; "Doladit" disabled when the note is blank or any request runs, sends `{ proposal, note }`, keeps the old proposal visible while waiting, replaces it and clears the note on success, shows the error under the buttons on failure. "Uložit" calls `applyRecipeUpgrade` (rethrow the redirect with `unstable_rethrow` like `recipe-form.tsx`), shows the returned error. Diff marks must be easy to read on a phone.
 
-- [ ] **Step 1: Write the failing tests** (jsdom, mock `@/lib/actions/upgrade-recipe`): first request sent once even when rendered in `<StrictMode>`; shows "AI upravuje recept…" while pending; renders "Změněno 1 z 2 kroků", the removed and added text of the changed step and "Beze změny" for the other; shows "Poznámky u surovin" with an added note and hides the section when no note changed; nothing changed -> "AI nenašla nic k doplnění." and "Uložit" disabled; "Doladit" disabled for " " and enabled for text, clicking sends `{ proposal, note }` and clears the field; error from the first request shows "Zkusit znovu" which requests again; `applyRecipeUpgrade` error is shown.
-- [ ] **Step 2: Run** `npx vitest run components/recipes/recipe-upgrade.test.tsx` -> FAIL.
-- [ ] **Step 3: Implement** page, component and menu item.
-- [ ] **Step 4: Run** `npx vitest run components/recipes && npm run typecheck && npm run lint` -> PASS.
-- [ ] **Step 5: Commit** `Review and save AI recipe upgrades`
+- [x] **Step 1: Write the failing tests** (jsdom, mock `@/lib/actions/upgrade-recipe`): first request sent once even when rendered in `<StrictMode>`; shows "AI upravuje recept…" while pending; renders "Změněno 1 z 2 kroků", the removed and added text of the changed step and "Beze změny" for the other; shows "Poznámky u surovin" with an added note and hides the section when no note changed; nothing changed -> "AI nenašla nic k doplnění." and "Uložit" disabled; "Doladit" disabled for " " and enabled for text, clicking sends `{ proposal, note }` and clears the field; error from the first request shows "Zkusit znovu" which requests again; `applyRecipeUpgrade` error is shown.
+- [x] **Step 2: Run** `npx vitest run components/recipes/recipe-upgrade.test.tsx` -> FAIL.
+- [x] **Step 3: Implement** page, component and menu item.
+- [x] **Step 4: Run** `npx vitest run components/recipes && npm run typecheck && npm run lint` -> PASS.
+- [x] **Step 5: Commit** `Review and save AI recipe upgrades`
 
 ### Task 6: E2E, docs and roadmap
 
@@ -153,9 +153,9 @@ Component behaviour: on mount requests the first proposal once (guard with a ref
 
 Fake API: when the request's `system` contains "vylepšuje uložený recept" (Task 3), parse the JSON between `<recept>` and `</recept>` in the user message and answer with `{ steps: recipe.steps.map(s => ({ id: s.id, content: s.content + " Přidejte {1} lžíci." })), ingredientNotes: recipe.ingredients.map(i => ({ id: i.id, note: i.note })) }`; otherwise the existing import answer. Update the header comment.
 
-- [ ] **Step 1: Write the spec** `e2e/upgrade.spec.ts`: pair, create a recipe by hand (like `cook-notes.spec.ts`) with step "Udělej to.", open it, "Další možnosti" -> "Vylepšit pomocí AI", expect "Změněno 1 z 1 kroků" and the added text "{1} lžíci." visible, click "Uložit", expect the detail URL and the step text "Udělej to. Přidejte 1 lžíci." (scalable text renders without braces; check how `ScalableText` displays it), then `deleteOpenRecipe`.
-- [ ] **Step 2: Run** `npm run test:e2e -- upgrade.spec.ts` -> FAIL before the fake API change, then extend the fake API.
-- [ ] **Step 3: Run** `npm run test:e2e` -> all PASS.
-- [ ] **Step 4: Docs:** `CLAUDE.md` section "AI recipe upgrade" (3-5 lines: page, actions, shared rules, in-place save keeps ids, AI may add but not remove notes); tick the roadmap item.
-- [ ] **Step 5: Run** `npm run format:check && npm run lint && npm run typecheck && npm test` -> PASS.
-- [ ] **Step 6: Commit** `Test and document the AI recipe upgrade`
+- [x] **Step 1: Write the spec** `e2e/upgrade.spec.ts`: pair, create a recipe by hand (like `cook-notes.spec.ts`) with step "Udělej to.", open it, "Další možnosti" -> "Vylepšit pomocí AI", expect "Změněno 1 z 1 kroků" and the added text "{1} lžíci." visible, click "Uložit", expect the detail URL and the step text "Udělej to. Přidejte 1 lžíci." (scalable text renders without braces; check how `ScalableText` displays it), then `deleteOpenRecipe`.
+- [x] **Step 2: Run** `npm run test:e2e -- upgrade.spec.ts` -> FAIL before the fake API change, then extend the fake API.
+- [x] **Step 3: Run** `npm run test:e2e` -> all PASS.
+- [x] **Step 4: Docs:** `CLAUDE.md` section "AI recipe upgrade" (3-5 lines: page, actions, shared rules, in-place save keeps ids, AI may add but not remove notes); tick the roadmap item.
+- [x] **Step 5: Run** `npm run format:check && npm run lint && npm run typecheck && npm test` -> PASS.
+- [x] **Step 6: Commit** `Test and document the AI recipe upgrade`

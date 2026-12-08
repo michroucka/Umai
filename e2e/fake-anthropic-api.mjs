@@ -2,7 +2,9 @@
 // so the browser cannot mock it. playwright.config.ts starts it on the port given as the first
 // argument and points ANTHROPIC_BASE_URL here.
 //
-// POST /v1/messages     answers with FAKE_RECIPE as structured output, or a 400 when the text contains "CHYBA"
+// POST /v1/messages     answers with FAKE_RECIPE as structured output, or a 400 when the text contains "CHYBA";
+//                       a recipe upgrade request (system prompt "vylepšuje uložený recept") gets the recipe's own
+//                       steps with a scalable amount appended instead
 // GET  /last-request    returns the body of the last POST, so a test can check what the app sent
 
 import { createServer } from "node:http";
@@ -28,6 +30,21 @@ function sendJson(response, status, body) {
     response.end(JSON.stringify(body));
 }
 
+function isUpgradeRequest(body) {
+    const system = typeof body.system === "string" ? body.system : JSON.stringify(body.system);
+    return system.includes("vylepšuje uložený recept");
+}
+
+function buildUpgradeAnswer(body) {
+    const content = body.messages[0].content;
+    const text = typeof content === "string" ? content : content.map((block) => block.text).join("");
+    const recipe = JSON.parse(text.match(/<recept>([\s\S]*?)<\/recept>/)[1]);
+    return {
+        steps: recipe.steps.map((step) => ({ id: step.id, content: `${step.content} Přidejte {1} lžíci.` })),
+        ingredientNotes: recipe.ingredients.map((ingredient) => ({ id: ingredient.id, note: ingredient.note })),
+    };
+}
+
 const server = createServer(async (request, response) => {
     if (request.method === "GET" && request.url === "/last-request") {
         sendJson(response, 200, lastRequestBody);
@@ -46,12 +63,14 @@ const server = createServer(async (request, response) => {
         return;
     }
 
+    const answer = isUpgradeRequest(lastRequestBody) ? buildUpgradeAnswer(lastRequestBody) : FAKE_RECIPE;
+
     sendJson(response, 200, {
         id: "msg_e2e",
         type: "message",
         role: "assistant",
         model: lastRequestBody.model,
-        content: [{ type: "text", text: JSON.stringify(FAKE_RECIPE) }],
+        content: [{ type: "text", text: JSON.stringify(answer) }],
         stop_reason: "end_turn",
         stop_sequence: null,
         usage: { input_tokens: 1, output_tokens: 1 },
