@@ -173,7 +173,7 @@ Features to add:
 - [x] Cooking journal: reduced to cook notes ("Poznámka na příště" on the done screen, listed in the detail); ratings and a history page dropped
 - [x] AI recipe upgrade: improve an existing recipe with AI, e.g. mark the amounts in its steps as scalable `{500 g}` text so they follow the portions (recipes created before scalable text have plain numbers). Shows the proposed changes for review before saving; reuses the AI import setup
 - [x] Ingredient amount ranges ("10–12 ks", own branch and PR): a nullable `amountMax` column plus a migration, the recipe form field, display and scaling in the detail, cook mode and shopping list (summing ranges), the import schema and a prompt rule.
-- [ ] Import from a photo
+- [x] Import from a photo
 - [ ] PWA share target (`method: "GET"`), incl. Instagram and TikTok links; continues to the import after pairing via `next`
 - [ ] JSON backup
 - [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.

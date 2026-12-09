@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildImportMessage } from "@/lib/import/import-prompt";
+import {
+    MAX_PHOTO_BASE64_LENGTH,
+    buildImportMessage,
+    buildPhotoImportContent,
+    validateImportPhotos,
+} from "@/lib/import/import-prompt";
 
 describe("buildImportMessage", () => {
     it("lists the existing tags after the source", () => {
@@ -20,5 +25,38 @@ describe("buildImportMessage", () => {
 
     it("ignores blank instructions", () => {
         expect(buildImportMessage("Recept", "   ", [])).toBe("Recept\n\nExistující štítky: žádné");
+    });
+});
+
+describe("buildPhotoImportContent", () => {
+    it("puts the photos in order before the text", () => {
+        expect(buildPhotoImportContent(["AAA", "BBB"], "bez cibule", ["Polévka"])).toEqual([
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAA" } },
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "BBB" } },
+            {
+                type: "text",
+                text: "Fotky receptu (2) v pořadí stránek.\n\nDoplňující pokyny uživatele:\nbez cibule\n\nExistující štítky: Polévka",
+            },
+        ]);
+    });
+});
+
+describe("validateImportPhotos", () => {
+    it("accepts 1 to 8 base64 strings", () => {
+        expect(validateImportPhotos(["QUJD"])).toBeNull();
+        expect(validateImportPhotos(Array(8).fill("QUJD"))).toBeNull();
+    });
+    it("refuses an empty list", () => {
+        expect(validateImportPhotos([])).toBe("Přidej aspoň jednu fotku.");
+    });
+    it("refuses more than 8 photos", () => {
+        expect(validateImportPhotos(Array(9).fill("QUJD"))).toBe("Najednou jde nahrát nejvýš 8 fotek.");
+    });
+    it("refuses non-strings, non-base64 and oversized photos", () => {
+        const invalid = "Fotku se nepodařilo zpracovat.";
+        expect(validateImportPhotos("QUJD")).toBe(invalid);
+        expect(validateImportPhotos([42])).toBe(invalid);
+        expect(validateImportPhotos(["data:image/jpeg;base64,QUJD"])).toBe(invalid);
+        expect(validateImportPhotos(["A".repeat(MAX_PHOTO_BASE64_LENGTH + 1)])).toBe(invalid);
     });
 });

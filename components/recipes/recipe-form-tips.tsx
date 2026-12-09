@@ -1,9 +1,19 @@
 import type { ReactNode } from "react";
 
-export function ImportTips({ source }: { source: "link" | "text" }) {
+export function ImportTips({ source }: { source: "link" | "text" | "photo" }) {
     return (
         <>
-            {source === "link" ? (
+            {source === "photo" ? (
+                <>
+                    <TipCard title="Jak fotit">
+                        Vyfoť celou stránku ostře, při dobrém světle a bez stínu od telefonu. Jeden import je jeden
+                        recept – když má víc stránek, přidej je v pořadí.
+                    </TipCard>
+                    <TipCard title="Ručně psané recepty">
+                        AI přečte i rukopis. Co nepřečte, vynechá – množství si proto ve formuláři zkontroluj.
+                    </TipCard>
+                </>
+            ) : source === "link" ? (
                 <>
                     <TipCard title="Které odkazy fungují">
                         Nejlíp receptové weby, které mají recept ve strukturovaných datech – to má většina velkých
