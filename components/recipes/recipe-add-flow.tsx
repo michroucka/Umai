@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
-import { IconFileText, IconLink, IconPencil, type Icon } from "@tabler/icons-react";
+import { IconCamera, IconFileText, IconLink, IconPencil, IconPhotoPlus, IconX, type Icon } from "@tabler/icons-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { RecipeEditorLayout } from "@/components/recipes/recipe-editor-layout";
 import { RecipeForm } from "@/components/recipes/recipe-form";
@@ -11,15 +11,24 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { importRecipe, type ImportedRecipe } from "@/lib/actions/import-recipe";
+import {
+    importRecipe,
+    importRecipeFromPhotos,
+    type ImportedRecipe,
+    type ImportResult,
+} from "@/lib/actions/import-recipe";
+import { MAX_IMPORT_PHOTOS } from "@/lib/import/import-prompt";
+import { resizePhoto } from "@/lib/import/resize-photo";
 import { FORM_VIEW_PARAM } from "@/lib/recipes/form-view-param";
 import { cn } from "@/lib/utils";
 
-type ImportSource = "link" | "text";
+type ImportSource = "link" | "text" | "photo";
 
-type ImportDraft = { source: ImportSource; link: string; text: string; instructions: string };
+type ImportDraft = { source: ImportSource; link: string; text: string; photos: File[]; instructions: string };
 
-const emptyImportDraft: ImportDraft = { source: "link", link: "", text: "", instructions: "" };
+const emptyImportDraft: ImportDraft = { source: "link", link: "", text: "", photos: [], instructions: "" };
+
+const PHOTO_READ_ERROR = "Fotku se nepodařilo načíst. Zkus ji vyfotit znovu.";
 
 const fieldLabelClass = "block text-[.85rem] text-rice-dim mt-5.5 mb-2";
 const textareaClass =
@@ -78,17 +87,28 @@ function RecipeImportView({
     onImported: (recipe: ImportedRecipe) => void;
     onManual: () => void;
 }) {
-    const { source, link, text, instructions } = draft;
+    const { source, link, text, photos, instructions } = draft;
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
-    const input = source === "link" ? link : text;
+    const textInput = source === "link" ? link : text;
+    const canImport = source === "photo" ? photos.length > 0 : textInput.trim() !== "";
+
+    async function importFromPhotos(): Promise<ImportResult> {
+        let resizedPhotos: string[];
+        try {
+            resizedPhotos = await Promise.all(photos.map(resizePhoto));
+        } catch {
+            return { ok: false, error: PHOTO_READ_ERROR };
+        }
+        return importRecipeFromPhotos(resizedPhotos, instructions);
+    }
 
     function handleImport(event: React.FormEvent) {
         event.preventDefault();
         setError(null);
         startTransition(async () => {
-            const result = await importRecipe(input, instructions);
+            const result = source === "photo" ? await importFromPhotos() : await importRecipe(textInput, instructions);
             if (result.ok) {
                 onImported(result.recipe);
             } else {
@@ -141,7 +161,7 @@ function RecipeImportView({
                             />
                         </span>
                     </label>
-                ) : (
+                ) : source === "text" ? (
                     <label className="block">
                         <span className={fieldLabelClass}>Text receptu</span>
                         <Textarea
@@ -152,6 +172,12 @@ function RecipeImportView({
                             className={cn(textareaClass, "min-h-45")}
                         />
                     </label>
+                ) : (
+                    <PhotoPicker
+                        photos={photos}
+                        onChange={(photos) => onDraftChange({ ...draft, photos })}
+                        disabled={isPending}
+                    />
                 )}
 
                 <label className="block">
@@ -165,7 +191,7 @@ function RecipeImportView({
                     />
                 </label>
 
-                <Button type="submit" className="w-full mt-3" disabled={isPending || !input.trim()}>
+                <Button type="submit" className="w-full mt-3" disabled={isPending || !canImport}>
                     {isPending ? (
                         <>
                             <Spinner className="size-5" /> Zpracovávám…
@@ -183,7 +209,111 @@ function RecipeImportView({
 const sourceOptions: { value: ImportSource; label: string; Icon: Icon }[] = [
     { value: "link", label: "Odkaz", Icon: IconLink },
     { value: "text", label: "Text", Icon: IconFileText },
+    { value: "photo", label: "Fotka", Icon: IconCamera },
 ];
+
+function PhotoPicker({
+    photos,
+    onChange,
+    disabled,
+}: {
+    photos: File[];
+    onChange: (photos: File[]) => void;
+    disabled: boolean;
+}) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [droppedOverLimit, setDroppedOverLimit] = useState(false);
+    const isFull = photos.length >= MAX_IMPORT_PHOTOS;
+
+    function addPhotos(pickedFiles: File[]) {
+        const room = MAX_IMPORT_PHOTOS - photos.length;
+        setDroppedOverLimit(pickedFiles.length > room);
+        onChange([...photos, ...pickedFiles.slice(0, room)]);
+    }
+
+    function removePhoto(index: number) {
+        setDroppedOverLimit(false);
+        onChange(photos.filter((_, photoIndex) => photoIndex !== index));
+    }
+
+    return (
+        <div>
+            <div className="flex items-baseline justify-between">
+                <span className={fieldLabelClass}>Fotky receptu</span>
+                <span className="text-[.85rem] text-rice-dim tabular-nums">
+                    {photos.length}/{MAX_IMPORT_PHOTOS}
+                </span>
+            </div>
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                aria-label="Přidat fotky"
+                tabIndex={-1}
+                disabled={disabled || isFull}
+                className="sr-only"
+                onChange={(event) => {
+                    addPhotos(Array.from(event.target.files ?? []));
+                    // Lets the same files be picked again; the input would not fire change otherwise.
+                    event.target.value = "";
+                }}
+            />
+            {photos.length > 0 && (
+                <div className="mb-3 grid grid-cols-4 gap-2">
+                    {photos.map((photo, index) => (
+                        <div key={index} className="relative aspect-square overflow-hidden rounded-xl bg-slate">
+                            <PhotoThumbnail photo={photo} />
+                            <Button
+                                type="button"
+                                variant="glass"
+                                size="icon-xs"
+                                aria-label={`Odebrat fotku ${index + 1}`}
+                                onClick={() => removePhoto(index)}
+                                disabled={disabled}
+                                className="absolute top-1 right-1 rounded-full"
+                            >
+                                <IconX />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            )}
+            {!isFull && (
+                <Button
+                    variant="slate"
+                    type="button"
+                    className="w-full"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={disabled}
+                >
+                    <IconPhotoPlus /> Přidat fotky
+                </Button>
+            )}
+            {droppedOverLimit && (
+                <p className="mt-2 text-[.85rem] text-rice-dim">
+                    Najednou jde nahrát nejvýš {MAX_IMPORT_PHOTOS} fotek.
+                </p>
+            )}
+        </div>
+    );
+}
+
+function PhotoThumbnail({ photo }: { photo: File }) {
+    // A ref callback with cleanup (React 19) creates the object URL only while the img is mounted,
+    // so it is revoked on removal and on unmount, also under Strict Mode's double mount.
+    const showPhoto = useCallback(
+        (img: HTMLImageElement) => {
+            const objectUrl = URL.createObjectURL(photo);
+            img.src = objectUrl;
+            return () => URL.revokeObjectURL(objectUrl);
+        },
+        [photo],
+    );
+
+    // eslint-disable-next-line @next/next/no-img-element -- blob: previews; the /_next/image optimizer cannot fetch them
+    return <img ref={showPhoto} alt="" className="size-full object-cover" />;
+}
 
 function SourceSwitch({
     value,
@@ -199,8 +329,9 @@ function SourceSwitch({
             <span
                 aria-hidden
                 className={cn(
-                    "absolute inset-y-0.75 left-0.75 w-[calc(50%-3px)] rounded-full bg-nori-light transition-transform duration-300 ease-spring",
+                    "absolute inset-y-0.75 left-0.75 w-[calc((100%-6px)/3)] rounded-full bg-nori-light transition-transform duration-300 ease-spring",
                     value === "text" && "translate-x-full",
+                    value === "photo" && "translate-x-[200%]",
                 )}
             />
             {sourceOptions.map(({ value: optionValue, label, Icon }) => (

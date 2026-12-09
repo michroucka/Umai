@@ -3,9 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecipeAddFlow } from "@/components/recipes/recipe-add-flow";
-import { importRecipe, type ImportedRecipe, type ImportResult } from "@/lib/actions/import-recipe";
+import {
+    importRecipe,
+    importRecipeFromPhotos,
+    type ImportedRecipe,
+    type ImportResult,
+} from "@/lib/actions/import-recipe";
+import { resizePhoto } from "@/lib/import/resize-photo";
 
-vi.mock("@/lib/actions/import-recipe", () => ({ importRecipe: vi.fn() }));
+vi.mock("@/lib/actions/import-recipe", () => ({ importRecipe: vi.fn(), importRecipeFromPhotos: vi.fn() }));
+vi.mock("@/lib/import/resize-photo", () => ({ resizePhoto: vi.fn() }));
 vi.mock("@/lib/actions/create-recipe", () => ({ createRecipe: vi.fn() }));
 vi.mock("@/lib/actions/update-recipe", () => ({ updateRecipe: vi.fn() }));
 
@@ -39,6 +46,8 @@ vi.mock("next/navigation", async () => {
 });
 
 const importRecipeMock = vi.mocked(importRecipe);
+const importRecipeFromPhotosMock = vi.mocked(importRecipeFromPhotos);
+const resizePhotoMock = vi.mocked(resizePhoto);
 
 const importedPancakes: ImportedRecipe = {
     name: "Palačinky",
@@ -57,6 +66,12 @@ const importedPancakes: ImportedRecipe = {
 beforeEach(() => {
     window.history.replaceState(null, "", "/recipes/new");
     importRecipeMock.mockReset();
+    importRecipeFromPhotosMock.mockReset();
+    resizePhotoMock.mockReset();
+    resizePhotoMock.mockImplementation(async (file) => `b64-${file.name}`);
+    // jsdom has no object URLs.
+    URL.createObjectURL = vi.fn((file: Blob) => `blob:${(file as File).name}`);
+    URL.revokeObjectURL = vi.fn();
 });
 
 afterEach(cleanup);
@@ -86,6 +101,14 @@ async function importFromLink(user: ReturnType<typeof userEvent.setup>, result: 
     importRecipeMock.mockResolvedValue(result);
     await user.type(screen.getByLabelText("Odkaz na recept"), "https://example.com/palacinky");
     await user.click(importButton());
+}
+
+function photoFiles(...names: string[]) {
+    return names.map((name) => new File(["photo"], name, { type: "image/jpeg" }));
+}
+
+async function pickPhotos(user: ReturnType<typeof userEvent.setup>, ...names: string[]) {
+    await user.upload(screen.getByLabelText("Přidat fotky"), photoFiles(...names));
 }
 
 describe("RecipeAddFlow", () => {
@@ -213,5 +236,95 @@ describe("RecipeAddFlow", () => {
 
         const tips = within(screen.getByRole("complementary", { name: "Tipy" }));
         expect(tips.getByRole("heading", { name: "Množství, která se přepočítají" })).toBeTruthy();
+    });
+
+    describe("photo source", () => {
+        it("imports the picked photos in order with the instructions", async () => {
+            const user = renderFlow();
+            importRecipeFromPhotosMock.mockResolvedValue({ ok: true, recipe: importedPancakes });
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+            await pickPhotos(user, "a.jpg", "b.jpg");
+            await user.type(screen.getByLabelText("Doplňující pokyny (nepovinné)"), "bez cibule");
+            await user.click(importButton());
+
+            expect(importRecipeFromPhotosMock).toHaveBeenCalledWith(["b64-a.jpg", "b64-b.jpg"], "bez cibule");
+            expect(await screen.findByDisplayValue("Palačinky")).toBe(nameField());
+            expect(importRecipeMock).not.toHaveBeenCalled();
+        });
+
+        it("removes a photo", async () => {
+            const user = renderFlow();
+            importRecipeFromPhotosMock.mockResolvedValue({ ok: true, recipe: importedPancakes });
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+            await pickPhotos(user, "a.jpg", "b.jpg");
+            await user.click(screen.getByRole("button", { name: "Odebrat fotku 1" }));
+
+            expect(screen.getByText("1/8")).toBeTruthy();
+            await user.click(importButton());
+            expect(importRecipeFromPhotosMock).toHaveBeenCalledWith(["b64-b.jpg"], "");
+        });
+
+        it("keeps only 8 photos", async () => {
+            const user = renderFlow();
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+            await pickPhotos(user, ...Array.from({ length: 9 }, (_, index) => `${index + 1}.jpg`));
+
+            expect(screen.getByText("8/8")).toBeTruthy();
+            expect(screen.getByText("Najednou jde nahrát nejvýš 8 fotek.")).toBeTruthy();
+            expect(screen.queryByRole("button", { name: "Přidat fotky" })).toBeNull();
+            expect(screen.getAllByRole("button", { name: /^Odebrat fotku/ })).toHaveLength(8);
+        });
+
+        it("disables Importovat without photos", async () => {
+            const user = renderFlow();
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+
+            expect(screen.getByText("0/8")).toBeTruthy();
+            expect(importButton().disabled).toBe(true);
+            await pickPhotos(user, "a.jpg");
+            expect(importButton().disabled).toBe(false);
+        });
+
+        it("shows an error when a photo cannot be read", async () => {
+            const user = renderFlow();
+            resizePhotoMock.mockRejectedValueOnce(new Error("decode failed"));
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+            await pickPhotos(user, "a.heic");
+            await user.click(importButton());
+
+            expect((await screen.findByRole("alert")).textContent).toBe(
+                "Fotku se nepodařilo načíst. Zkus ji vyfotit znovu.",
+            );
+            expect(importRecipeFromPhotosMock).not.toHaveBeenCalled();
+        });
+
+        it("keeps the photos after going back from the form", async () => {
+            const user = renderFlow();
+            importRecipeFromPhotosMock.mockResolvedValue({ ok: true, recipe: importedPancakes });
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+            await pickPhotos(user, "a.jpg", "b.jpg");
+            await user.click(importButton());
+            await screen.findByDisplayValue("Palačinky");
+
+            navigateHistoryTo("/recipes/new");
+
+            expect(screen.getByText("2/8")).toBeTruthy();
+            expect(screen.getByRole("button", { name: "Odebrat fotku 2" })).toBeTruthy();
+        });
+
+        it("shows the photo tips", async () => {
+            const user = renderFlow();
+            const tips = () => within(screen.getByRole("complementary", { name: "Tipy" }));
+
+            await user.click(screen.getByRole("button", { name: "Fotka" }));
+
+            expect(tips().getByRole("heading", { name: "Jak fotit" })).toBeTruthy();
+            expect(tips().getByRole("heading", { name: "Ručně psané recepty" })).toBeTruthy();
+        });
     });
 });
