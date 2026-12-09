@@ -8,7 +8,7 @@ import { capitalize, fetchRecipeSource, parseUrl } from "@/lib/import/recipe-sou
 import { requireDevice } from "@/lib/auth/session";
 import { SCALABLE_AMOUNT_RULES, STEP_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
 import { describeAnthropicError } from "@/lib/ai/anthropic-errors";
-import { buildImportMessage } from "@/lib/import/import-prompt";
+import { buildImportMessage, buildPhotoImportContent, validateImportPhotos } from "@/lib/import/import-prompt";
 import { withExistingSpelling } from "@/lib/recipes/tag-names";
 import { listTagNames } from "@/lib/recipes/tags";
 
@@ -51,7 +51,7 @@ export type ImportResult = { ok: true; recipe: ImportedRecipe } | { ok: false; e
 
 const SYSTEM_PROMPT = `Jsi asistent, který převádí recepty do strukturované podoby pro českou receptovou aplikaci.
 
-Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo jako text webové stránky či text vložený uživatelem. Vrať recept v požadovaném formátu:
+Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo jako text webové stránky, text vložený uživatelem, nebo jako fotky stránek kuchařky či ručně psaného receptu. Vrať recept v požadovaném formátu:
 
 - Vše přelož do přirozené češtiny (název, popis, ingredience, kroky). Pokud je recept už česky, jen ho učeš.
 - Jednotky převeď na metrické. Preferuj tyto jednotky: ${UNITS.join(", ")} - ale s rozumem - vždy použij co nejlogičtější jednotku - např. u česneku stroužky atd. Cups, oz, lb apod. převeď na g nebo ml (u sypkých surovin raději na gramy). Kusové suroviny (vejce, cibule) mají jednotku "ks". Teploty převeď na °C.
@@ -64,6 +64,7 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - imageUrl je absolutní URL hlavního obrázku receptu, pokud je v podkladech, jinak null.
 - description je krátký popis (1–2 věty), nebo null.
 - tags: 1–4 krátké štítky (kategorie, kuchyně, typ jídla, např. Polévka, Česká, Rychlovka). Přednostně vyber ze seznamu existujících štítků v přesném znění; nový navrhni jen, když žádný existující nesedí.
+- U fotek: recept může pokračovat přes víc fotek v daném pořadí; jiné recepty na stejné stránce vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null.
 - Nic si nevymýšlej – pokud nějaká informace v podkladech není, použij null.
 
 ${STEP_AMOUNT_RULES}
@@ -91,7 +92,27 @@ export async function importRecipe(input: string, instructions?: string): Promis
     }
 
     const existingTags = await listTagNames();
+    return requestImportedRecipe(buildImportMessage(source, instructions, existingTags), existingTags);
+}
 
+export async function importRecipeFromPhotos(photos: string[], instructions?: string): Promise<ImportResult> {
+    await requireDevice();
+    if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: "Chybí ANTHROPIC_API_KEY v .env." };
+    const photosError = validateImportPhotos(photos);
+    if (photosError) return { ok: false, error: photosError };
+
+    const existingTags = await listTagNames();
+    const result = await requestImportedRecipe(
+        buildPhotoImportContent(photos, instructions, existingTags),
+        existingTags,
+    );
+    return result.ok ? { ok: true, recipe: { ...result.recipe, imageUrl: null } } : result;
+}
+
+async function requestImportedRecipe(
+    content: string | Anthropic.Beta.BetaContentBlockParam[],
+    existingTags: string[],
+): Promise<ImportResult> {
     try {
         const client = new Anthropic();
         const response = await client.beta.messages.parse({
@@ -107,7 +128,7 @@ export async function importRecipe(input: string, instructions?: string): Promis
             messages: [
                 {
                     role: "user",
-                    content: buildImportMessage(source, instructions, existingTags),
+                    content,
                 },
             ],
         });
