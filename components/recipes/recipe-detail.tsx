@@ -79,7 +79,8 @@ export function RecipeDetail({
 
             {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
                 photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
-            <div className="contents lg:block lg:sticky lg:top-[calc(var(--status-bar-strip)+1.75rem)] lg:self-start lg:max-h-[calc(100dvh-var(--status-bar-strip)-3.5rem)] lg:overflow-y-auto lg:pb-6 lg:[scrollbar-width:thin]">
+            {/* The scroll area clips the photo glow, so it reaches 1.5rem past the column on top and sides and the padding gives it room. */}
+            <div className="contents lg:-mx-6 lg:-mt-6 lg:block lg:sticky lg:top-[calc(var(--status-bar-strip)+0.25rem)] lg:self-start lg:max-h-[calc(100dvh-var(--status-bar-strip)-2rem)] lg:overflow-y-auto lg:px-6 lg:pt-6 lg:pb-6 lg:[scrollbar-width:thin]">
                 <RecipeHero
                     image={recipe.image}
                     id={recipe.id}

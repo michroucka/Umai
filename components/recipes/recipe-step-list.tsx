@@ -1,6 +1,6 @@
 import { Step } from "@/lib/types";
 import { pluralize } from "@/lib/utils";
-import { ScalableText } from "@/components/recipes/scalable-text";
+import { STEP_AMOUNT_CHIP, ScalableText } from "@/components/recipes/scalable-text";
 
 const stepPluralForms = { one: "krok", few: "kroky", other: "kroků" };
 
@@ -20,7 +20,11 @@ export function RecipeStepList({ steps, portionsFactor }: { steps: Step[]; porti
                             {index + 1}
                         </span>
                         <span className="whitespace-pre-wrap">
-                            <ScalableText text={step.content} factor={portionsFactor} />
+                            <ScalableText
+                                text={step.content}
+                                factor={portionsFactor}
+                                amountClassName={STEP_AMOUNT_CHIP}
+                            />
                         </span>
                     </li>
                 ))}
