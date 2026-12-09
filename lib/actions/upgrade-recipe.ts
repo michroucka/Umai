@@ -22,7 +22,7 @@ export type ProposeResult = { ok: true; proposal: UpgradeProposal } | { ok: fals
 
 const SYSTEM_PROMPT = `Jsi asistent, který vylepšuje uložený recept v české receptové aplikaci.
 
-Dostaneš recept jako JSON: seznam surovin (id, název, množství, jednotka, poznámka) a kroky postupu (id, text). Tvým úkolem je doplnit do kroků množství surovin:
+Dostaneš recept jako JSON: seznam surovin (id, název, množství amount, u rozsahu horní mez amountMax, jednotka, poznámka) a kroky postupu (id, text). Tvým úkolem je doplnit do kroků množství surovin:
 
 - Nepřidávej ani neubírej žádné informace a kroky.
 - Surovině bez poznámky můžeš přidat krátkou poznámku, pokud pomůže (např. jak se její množství dělí mezi kroky). Existující poznámku nikdy neodstraňuj ani nevyprazdňuj.

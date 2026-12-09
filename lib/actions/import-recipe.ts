@@ -22,6 +22,12 @@ const importedRecipeSchema = z.object({
         z.object({
             name: z.string(),
             amount: z.number().nullable(),
+            amountMax: z
+                .number()
+                .nullable()
+                .describe(
+                    'Horní mez rozsahu množství, např. 12 u "10–12 ks" (amount je pak 10); u jednoho množství null',
+                ),
             unit: z.string(),
             note: z
                 .string()
@@ -50,6 +56,7 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - Vše přelož do přirozené češtiny (název, popis, ingredience, kroky). Pokud je recept už česky, jen ho učeš.
 - Jednotky převeď na metrické. Preferuj tyto jednotky: ${UNITS.join(", ")} - ale s rozumem - vždy použij co nejlogičtější jednotku - např. u česneku stroužky atd. Cups, oz, lb apod. převeď na g nebo ml (u sypkých surovin raději na gramy). Kusové suroviny (vejce, cibule) mají jednotku "ks". Teploty převeď na °C.
 - U surovin bez množství (sůl, pepř "podle chuti") dej amount null a unit "dle chuti" nebo "dle potřeby".
+- Rozsah množství v seznamu surovin (např. "10–12 ks", "6–8 lžic") dej do amount (dolní mez) a amountMax (horní mez), nikdy do note. U jednoho množství je amountMax null.
 - Název suroviny piš krátce, v 1. pádě a s velkým počátečním písmenem (např. "Cibule", "Černý pepř"); upřesnění jako "nadrobno nakrájená" dej do note (malým písmenem). Pokud note obsahuje jakékoli množství (i přibližný přepočet jako "cca 85 g"), platí pro něj pravidlo o složených závorkách níže.
 - Kroky postupu seskup do ucelených fází přípravy (typicky 3–8 kroků, např. "příprava těsta", "příprava náplně", "pečení"). Jeden krok = několik souvisejících vět, ne jedna věta. Vynech triviální kroky jako "připravte si všechny suroviny" nebo "předehřejte troubu" samostatně – předehřátí zmiň v kroku, kam logicky patří. Kroky piš bez číslování a nadpisů na začátku.
 - portions je počet porcí; pokud není uveden, odhadni ho rozumně podle množství.

@@ -57,6 +57,11 @@ describe("describeConversion", () => {
         expect(describeConversion(1, "hrnek", "mouka")).toBe("1 hrnek ≈ 160 g · 240 ml");
     });
 
+    it("converts both ends of a range", () => {
+        expect(describeConversion(2, "lžíce", "smetana", 3)).toBe("2–3 lžíce ≈ 30–45 g · 30–45 ml");
+        expect(describeConversion(2, "lžíce", "Dračí ovoce", 3)).toBe("2–3 lžíce = 30–45 ml");
+    });
+
     it("is null for units that are not spoons or cups", () => {
         expect(describeConversion(200, "g", "mouka")).toBeNull();
     });

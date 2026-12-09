@@ -24,7 +24,7 @@ const importedPancakes: ImportedRecipe = {
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,
-    ingredients: [{ name: "Mouka", amount: 500, unit: "g", note: null }],
+    ingredients: [{ name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null }],
     steps: ["Smíchej mouku s mlékem."],
     tags: [],
 };
@@ -190,6 +190,96 @@ describe("RecipeForm", () => {
         expect(formData.get("minutes")).toBe("30");
         expect(JSON.parse(formData.get("tags") as string)).toEqual(["Sladké"]);
         expect(createRecipeMock).not.toHaveBeenCalled();
+    });
+
+    describe("amount range", () => {
+        const savedEggs = {
+            ...savedPancakes,
+            ingredients: [{ id: 1, recipeId: 7, name: "Vejce", amount: 10, amountMax: 12, unit: "ks", note: null }],
+        } as unknown as RecipeWithDetails;
+
+        function amountMaxInputs() {
+            return screen.getAllByLabelText<HTMLInputElement>("do");
+        }
+
+        function submittedIngredients(mock: typeof createRecipeMock | typeof updateRecipeMock) {
+            return JSON.parse(submittedFormData(mock).get("ingredients") as string);
+        }
+
+        it("fills the upper end of a saved range and keeps it on save", async () => {
+            const user = userEvent.setup();
+            render(<RecipeForm defaultRecipe={savedEggs} existingTags={existingTags} />);
+            expect(amountMaxInputs()[0].value).toBe("12");
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(updateRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedIngredients(updateRecipeMock)[0]).toEqual({
+                name: "Vejce",
+                amount: 10,
+                amountMax: 12,
+                unit: "ks",
+            });
+        });
+
+        it("fills an imported range and drops an imported upper end below the amount", async () => {
+            renderNewForm({
+                ...importedPancakes,
+                ingredients: [
+                    { name: "Vejce", amount: 10, amountMax: 12, unit: "ks", note: null },
+                    { name: "Mléko", amount: 500, amountMax: 300, unit: "ml", note: null },
+                ],
+            });
+
+            expect(amountMaxInputs().map((input) => input.value)).toEqual(["12", "", ""]);
+        });
+
+        it("submits a typed upper end with a decimal comma", async () => {
+            const user = renderNewForm(importedPancakes);
+
+            await user.type(amountMaxInputs()[0], "750,5");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedIngredients(createRecipeMock)[0]).toMatchObject({ amount: 500, amountMax: 750.5 });
+        });
+
+        it("refuses an upper end that is not above the amount", async () => {
+            const user = renderNewForm(importedPancakes);
+
+            await user.type(amountMaxInputs()[0], "400");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            expect(await screen.findByText("Musí být víc než množství")).toBeTruthy();
+            await waitFor(() => expect(amountMaxInputs()[0].getAttribute("aria-invalid")).toBe("true"));
+            expect(createRecipeMock).not.toHaveBeenCalled();
+        });
+
+        it("clears the range error once the amount is lowered", async () => {
+            const user = renderNewForm(importedPancakes);
+            await user.type(amountMaxInputs()[0], "400");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+            expect(await screen.findByText("Musí být víc než množství")).toBeTruthy();
+
+            const amountInput = document.querySelector<HTMLInputElement>('input[name="ingredients.0.amount"]')!;
+            await user.clear(amountInput);
+            await user.type(amountInput, "300");
+
+            await waitFor(() => expect(screen.queryByText("Musí být víc než množství")).toBeNull());
+        });
+
+        it("refuses an upper end without an amount", async () => {
+            const user = renderNewForm({
+                ...importedPancakes,
+                ingredients: [{ ...importedPancakes.ingredients[0], amount: null, unit: "špetka" }],
+            });
+
+            await user.type(amountMaxInputs()[0], "2");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            expect(await screen.findByText("Musí být víc než množství")).toBeTruthy();
+            expect(createRecipeMock).not.toHaveBeenCalled();
+        });
     });
 
     describe("while saving", () => {

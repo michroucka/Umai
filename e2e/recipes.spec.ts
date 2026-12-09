@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { addIngredient, deleteOpenRecipe, pairDevice } from "./helpers";
 
-test("edit a recipe's name, ingredient and step", async ({ page }) => {
+test("edit a recipe's name, ingredient and step, keeping an amount range", async ({ page }) => {
     await pairDevice(page);
     await page.goto("/recipes/new");
     await page.getByRole("button", { name: "Ručně" }).click();
     await page.getByLabel("Název receptu").fill("Bramborová polévka");
     await addIngredient(page, 0, { name: "Brambory", amount: "500", unit: "g" });
+    await addIngredient(page, 1, { name: "Stroužky česneku", amount: "10", amountMax: "12", unit: "ks" });
     await page.locator('[name="steps.0.content"]').fill("Oloupej a nakrájej.");
     await page.getByRole("button", { name: "Uložit" }).click();
     await expect(page).toHaveURL("/");
@@ -16,6 +17,7 @@ test("edit a recipe's name, ingredient and step", async ({ page }) => {
     await page.getByRole("menuitem", { name: "Upravit" }).click();
     await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
     await expect(page.getByLabel("Název receptu")).toHaveValue("Bramborová polévka");
+    await expect(page.locator('[name="ingredients.1.amountMax"]')).toHaveValue("12");
 
     await page.getByLabel("Název receptu").fill("Česneková polévka");
     await page.locator('[name="ingredients.0.amount"]').fill("800");
@@ -26,6 +28,13 @@ test("edit a recipe's name, ingredient and step", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Česneková polévka" })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "Brambory" })).toContainText("800 g");
     await expect(page.getByText("Oloupej, nakrájej a uvař.")).toBeVisible();
+    const garlic = page.getByRole("listitem").filter({ hasText: "Stroužky česneku" });
+    await expect(garlic).toContainText("10–12 ks");
+
+    await page.getByRole("button", { name: "Přidat porci" }).click();
+    await page.getByRole("button", { name: "Přidat porci" }).click();
+    await expect(page.getByRole("status")).toHaveText("4porce");
+    await expect(garlic).toContainText("20–24 ks");
 
     await deleteOpenRecipe(page);
     await expect(page.getByText("Česneková polévka")).toBeHidden();

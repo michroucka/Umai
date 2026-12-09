@@ -3,25 +3,27 @@
 import { useState } from "react";
 import { IconArrowsExchange } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatQuantity } from "@/lib/recipes/quantity";
+import { formatQuantityRange } from "@/lib/recipes/quantity";
 import { describeConversion } from "@/lib/recipes/spoon-conversion";
 import { cn } from "@/lib/utils";
 
 export function ConvertibleAmount({
     amount,
+    amountMax = null,
     unit,
     ingredientText,
     className,
     shouldIgnoreTap,
 }: {
     amount: number;
+    amountMax?: number | null;
     unit: string;
     ingredientText: string;
     className?: string;
     shouldIgnoreTap?: () => boolean;
 }) {
-    const formatted = formatQuantity(amount, unit);
-    const conversion = describeConversion(amount, unit, ingredientText);
+    const formatted = formatQuantityRange(amount, amountMax, unit);
+    const conversion = describeConversion(amount, unit, ingredientText, amountMax);
     const [initialFormatted] = useState(formatted);
     const [hasChanged, setHasChanged] = useState(false);
     if (!hasChanged && formatted !== initialFormatted) setHasChanged(true);

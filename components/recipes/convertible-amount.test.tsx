@@ -14,7 +14,7 @@ import type { Ingredient } from "@/lib/types";
 
 afterEach(cleanup);
 
-const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 1, unit: "lžíce", note: null };
+const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 1, amountMax: null, unit: "lžíce", note: null };
 
 describe("ConvertibleAmount", () => {
     it("opens the conversion of a spoon amount", async () => {
@@ -45,6 +45,22 @@ describe("ConvertibleAmount", () => {
         rerender(<ConvertibleAmount amount={250.0001} unit="g" ingredientText="Mouka" />);
 
         expect(screen.getByText("250 g").className).not.toContain("animate-amount-flash");
+    });
+
+    it("shows and converts a range", async () => {
+        render(<ConvertibleAmount amount={2} amountMax={3} unit="lžíce" ingredientText="smetana" />);
+
+        await userEvent.click(screen.getByRole("button", { name: "2–3 lžíce, převést" }));
+
+        expect(await screen.findByText("2–3 lžíce ≈ 30–45 g · 30–45 ml")).toBeTruthy();
+    });
+
+    it("flashes a range when its upper end changes", () => {
+        const { rerender } = render(<ConvertibleAmount amount={10} amountMax={12} unit="ks" ingredientText="Vejce" />);
+
+        rerender(<ConvertibleAmount amount={10} amountMax={14} unit="ks" ingredientText="Vejce" />);
+
+        expect(screen.getByText("10–14 ks").className).toContain("animate-amount-flash");
     });
 
     it("shows other units as plain text", () => {
@@ -129,6 +145,13 @@ describe("ingredient lists", () => {
         expect(screen.getByRole("button", { name: "2 lžíce, převést" })).toBeTruthy();
     });
 
+    it("RecipeIngredientList scales both ends of a range", () => {
+        const eggs: Ingredient = { ...oil, name: "Vejce", amount: 10, amountMax: 12, unit: "ks" };
+        const { container } = render(<RecipeIngredientList ingredients={[eggs]} portionsFactor={2} />);
+
+        expect(container.textContent).toContain("20–24 ks");
+    });
+
     it("CookStepIngredients offers the conversion of a spoon amount", () => {
         render(<CookStepIngredients ingredients={[oil]} portionsFactor={1} />);
 
@@ -147,5 +170,21 @@ describe("ingredient lists", () => {
 
         expect(screen.queryByRole("button", { name: /převést/ })).toBeNull();
         expect(screen.getByRole("checkbox").textContent).toContain("1 lžíce");
+    });
+
+    it("the cook checklist and step ingredients show a scaled range", () => {
+        const spoonRange: Ingredient = { ...oil, amount: 1, amountMax: 2 };
+        render(
+            <CookIngredientChecklist
+                ingredients={[spoonRange]}
+                portionsFactor={2}
+                checkedIds={new Set()}
+                onToggle={vi.fn()}
+            />,
+        );
+        render(<CookStepIngredients ingredients={[spoonRange]} portionsFactor={2} />);
+
+        expect(screen.getByRole("checkbox").textContent).toContain("2–4 lžíce");
+        expect(screen.getByRole("button", { name: "2–4 lžíce, převést" })).toBeTruthy();
     });
 });

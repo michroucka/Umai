@@ -5,7 +5,14 @@ import { ingredients, recipes, steps } from "@/db/schema";
 
 export type UpgradeRecipe = {
     name: string;
-    ingredients: { id: number; name: string; amount: number | null; unit: string; note: string | null }[];
+    ingredients: {
+        id: number;
+        name: string;
+        amount: number | null;
+        amountMax: number | null;
+        unit: string;
+        note: string | null;
+    }[];
     steps: { id: number; content: string }[];
 };
 
@@ -53,6 +60,7 @@ export function loadUpgradeRecipe(recipeId: number): UpgradeRecipe | null {
             id: ingredients.id,
             name: ingredients.name,
             amount: ingredients.amount,
+            amountMax: ingredients.amountMax,
             unit: ingredients.unit,
             note: ingredients.note,
         })

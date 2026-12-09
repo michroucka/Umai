@@ -13,6 +13,7 @@ test("import a recipe from text, review it in the form and save it", async ({ pa
 
     await expect(page.getByLabel("Název receptu")).toHaveValue("Guacamole");
     await expect(page.locator('[name="ingredients.0.name"]')).toHaveValue("Avokádo");
+    await expect(page.locator('[name="ingredients.0.amountMax"]')).toHaveValue("3");
     await expect(page.getByRole("button", { name: "Odebrat štítek Polévka" })).toBeVisible();
     const sentRequest = await (await request.get(`${FAKE_ANTHROPIC_URL}/last-request`)).json();
     const sentText = JSON.stringify(sentRequest.messages);
@@ -23,8 +24,8 @@ test("import a recipe from text, review it in the form and save it", async ({ pa
     await expect(page).toHaveURL("/");
     await page.getByText("Guacamole").click();
     await expect(page.getByRole("heading", { name: "Guacamole" })).toBeVisible();
-    await expect(page.getByRole("listitem").filter({ hasText: "Avokádo" })).toContainText("2 ks");
-    await expect(page.getByText("Rozmačkej 2 avokáda vidličkou a zakápni limetkou.")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Avokádo" })).toContainText("2–3 ks");
+    await expect(page.getByText("Rozmačkej 2–3 avokáda vidličkou a zakápni limetkou.")).toBeVisible();
 
     await deleteOpenRecipe(page);
     await expect(page.getByText("Guacamole")).toBeHidden();

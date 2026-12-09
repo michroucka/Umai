@@ -24,9 +24,9 @@ const pancakes: RecipeWithDetails = {
     cookNotes: [],
     tags: [],
     ingredients: [
-        { id: 1, recipeId: 1, name: "Mouka", amount: 500, unit: "g", note: null },
-        { id: 2, recipeId: 1, name: "Mléko", amount: 0.5, unit: "l", note: "nebo {100 ml} smetany" },
-        { id: 3, recipeId: 1, name: "Sůl", amount: null, unit: "dle chuti", note: null },
+        { id: 1, recipeId: 1, name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null },
+        { id: 2, recipeId: 1, name: "Mléko", amount: 0.5, amountMax: null, unit: "l", note: "nebo {100 ml} smetany" },
+        { id: 3, recipeId: 1, name: "Sůl", amount: null, amountMax: null, unit: "dle chuti", note: null },
     ],
     steps: [{ id: 1, recipeId: 1, stepOrder: 0, content: "Smíchej {500 g} mouky s mlékem." }],
 };

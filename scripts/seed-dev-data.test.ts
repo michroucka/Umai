@@ -4,6 +4,7 @@ import { asc, eq } from "drizzle-orm";
 import { cooks, ingredients, recipeTags, recipes, shoppingItems, shoppingRecipes, steps, tags } from "@/db/schema";
 import { listRecentCooks } from "@/lib/recipes/cooks";
 import { parseScalable } from "@/lib/utils";
+import { normalizeAmountMax } from "@/lib/recipes/amount-range";
 import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
 
 // The script writes with plain SQL; use the same in-memory database the app modules use.
@@ -52,6 +53,10 @@ describe("seedDevData", () => {
             .where(eq(steps.recipeId, ramen.id))
             .orderBy(asc(steps.stepOrder));
         expect(ramenIngredients).toHaveLength(SAMPLE_RECIPES[0].ingredients.length);
+        expect(ramenIngredients.find((ingredient) => ingredient.name === "česnek")).toMatchObject({
+            amount: 6,
+            amountMax: 8,
+        });
         expect(ramenSteps.map((step) => step.content)).toEqual(SAMPLE_RECIPES[0].steps);
     });
 
@@ -98,6 +103,7 @@ describe("seedDevData", () => {
         const recipeItems = items.filter((item) => item.recipeId === firstRecipe.id);
         expect(recipeItems.map((item) => item.name)).toEqual(SAMPLE_RECIPES[0].ingredients.map((item) => item.name));
         expect(recipeItems[0]).toMatchObject({ amount: 1.5, unit: "kg", checked: false });
+        expect(recipeItems.find((item) => item.name === "česnek")).toMatchObject({ amount: 6, amountMax: 8 });
         const ownItems = items.filter((item) => item.recipeId === null);
         expect(ownItems.map((item) => item.name)).toEqual(["Mléko", "Pečivo"]);
         expect(ownItems.every((item) => item.amount === null && item.unit === null)).toBe(true);
@@ -116,6 +122,17 @@ describe("seedDevData", () => {
 
         expect(deletedCount).toBe(SAMPLE_RECIPES.length);
         expect(await db.select().from(recipes)).toHaveLength(SAMPLE_RECIPES.length);
+    });
+
+    it("writes only ranges whose upper end is above the amount", () => {
+        const ranges = SAMPLE_RECIPES.flatMap((recipe) => recipe.ingredients).filter(
+            (ingredient) => ingredient.amountMax !== undefined,
+        );
+
+        expect(ranges.length).toBeGreaterThan(0);
+        for (const ingredient of ranges) {
+            expect(normalizeAmountMax(ingredient.amount, ingredient.amountMax)).toBe(ingredient.amountMax);
+        }
     });
 
     it("writes only amounts the app can scale", () => {

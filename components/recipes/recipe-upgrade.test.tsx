@@ -15,8 +15,8 @@ const applyMock = vi.mocked(applyRecipeUpgrade);
 const recipe: UpgradeRecipe = {
     name: "Bábovka",
     ingredients: [
-        { id: 11, name: "Cukr", amount: 150, unit: "g", note: null },
-        { id: 12, name: "Máslo", amount: 200, unit: "g", note: "změklé" },
+        { id: 11, name: "Cukr", amount: 150, amountMax: null, unit: "g", note: null },
+        { id: 12, name: "Máslo", amount: 200, amountMax: null, unit: "g", note: "změklé" },
     ],
     steps: [
         { id: 21, content: "Máslo utřete s cukrem do pěny." },

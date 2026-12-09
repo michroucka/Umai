@@ -16,7 +16,7 @@ async function insertBabovka() {
     const [recipe] = await db.insert(recipes).values({ name: "Bábovka", portions: 4 }).returning();
     await db.insert(ingredients).values([
         { recipeId: recipe.id, name: "Mouka", amount: 200, unit: "g" },
-        { recipeId: recipe.id, name: "Vejce", amount: 3, unit: "" },
+        { recipeId: recipe.id, name: "Vejce", amount: 3, amountMax: 4, unit: "" },
         { recipeId: recipe.id, name: "Sůl", amount: null, unit: "dle chuti" },
     ]);
     return recipe;
@@ -95,9 +95,9 @@ describe("putRecipeInList", () => {
 
         const { items } = await getShoppingList();
         expect(items).toHaveLength(3);
-        expect(items.find((i) => i.name === "Mouka")).toMatchObject({ amount: 400, unit: "g" });
-        expect(items.find((i) => i.name === "Vejce")).toMatchObject({ amount: 6, unit: "" });
-        expect(items.find((i) => i.name === "Sůl")).toMatchObject({ amount: null, unit: "dle chuti" });
+        expect(items.find((i) => i.name === "Mouka")).toMatchObject({ amount: 400, amountMax: null, unit: "g" });
+        expect(items.find((i) => i.name === "Vejce")).toMatchObject({ amount: 6, amountMax: 8, unit: "" });
+        expect(items.find((i) => i.name === "Sůl")).toMatchObject({ amount: null, amountMax: null, unit: "dle chuti" });
         for (const item of items) {
             expect(item.recipeId).toBe(recipe.id);
             expect(item.ingredientId).not.toBeNull();

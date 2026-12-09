@@ -15,6 +15,7 @@ function recipeItem(overrides: Partial<ShoppingItem>): ShoppingItem {
         ingredientId: null,
         name: "Mouka",
         amount: null,
+        amountMax: null,
         unit: "",
         checked: false,
         createdAt: "2026-12-07T10:00:00.000Z",
@@ -80,6 +81,39 @@ describe("mergeShoppingItems", () => {
             recipeItem({ id: 2, name: "vejce", amount: 2, unit: "" }),
         ];
         expect(mergeShoppingItems(items, recipes).map((row) => row.quantity)).toEqual(["5"]);
+    });
+
+    it("sums the lower and upper ends of ranges separately", () => {
+        const rows = mergeShoppingItems(
+            [
+                recipeItem({ id: 1, name: "Vejce", amount: 2, amountMax: 3, unit: "ks", recipeId: 1 }),
+                recipeItem({ id: 2, name: "Vejce", amount: 1, unit: "ks", recipeId: 2 }),
+            ],
+            recipes,
+        );
+
+        expect(rows.map((row) => row.quantity)).toEqual(["3–4 ks"]);
+    });
+
+    it("converts both ends of a range into the base unit", () => {
+        const rows = mergeShoppingItems(
+            [
+                recipeItem({ id: 1, name: "Mouka", amount: 500, amountMax: 700, unit: "g" }),
+                recipeItem({ id: 2, name: "Mouka", amount: 0.3, amountMax: 0.5, unit: "kg" }),
+            ],
+            recipes,
+        );
+
+        expect(rows.map((row) => row.quantity)).toEqual(["800 g–1,2 kg"]);
+    });
+
+    it("shows a single range item as its range", () => {
+        const rows = mergeShoppingItems(
+            [recipeItem({ id: 1, name: "Vejce", amount: 10, amountMax: 12, unit: "ks" })],
+            recipes,
+        );
+
+        expect(rows.map((row) => row.quantity)).toEqual(["10–12 ks"]);
     });
 
     it("shows the unit text when no item has an amount", () => {

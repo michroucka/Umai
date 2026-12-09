@@ -51,6 +51,7 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
             ingredientId: null,
             name,
             amount: null,
+            amountMax: null,
             unit: null,
             checked: false,
             createdAt: new Date().toISOString(),

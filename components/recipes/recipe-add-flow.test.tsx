@@ -47,8 +47,8 @@ const importedPancakes: ImportedRecipe = {
     prepTimeMinutes: 30,
     imageUrl: null,
     ingredients: [
-        { name: "Mouka", amount: 500, unit: "g", note: null },
-        { name: "Mléko", amount: 0.5, unit: "l", note: null },
+        { name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null },
+        { name: "Mléko", amount: 0.5, amountMax: null, unit: "l", note: null },
     ],
     steps: ["Smíchej {500 g} mouky s mlékem."],
     tags: ["Sladké"],

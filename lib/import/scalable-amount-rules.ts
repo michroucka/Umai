@@ -6,6 +6,7 @@ export const STEP_AMOUNT_RULES = `## Množství v krocích (POVINNÉ)
 - Kvůli doplněnému množství klidně změň pád, slovosled i formulaci věty. Zachovej ale význam kroku.
 - Pokud se surovina používá ve více krocích a z receptu není jasné, jak se její množství mezi ně dělí, množství nedoplňuj.
 - Suroviny bez množství (sůl, pepř "podle chuti") nech v krocích bez množství.
+- Surovinu s rozsahem množství (má amountMax) zapiš v kroku jako dva údaje a jednotku dej až do druhého, např. "Rozšlehejte {10}–{12 ks} vajec" nebo "Přidejte {6}–{8 lžic} mouky".
 
 Příklady doplnění množství:
 - ✅ "Přidejte {2 lžíce} cukru."  ❌ "Přidejte cukr ({2 lžíce})."  ❌ "Přidejte cukr {2 lžíce}."

@@ -29,11 +29,14 @@ export async function pairDevice(
 export async function addIngredient(
     page: Page,
     index: number,
-    ingredient: { name: string; amount: string; unit: string },
+    ingredient: { name: string; amount: string; amountMax?: string; unit: string },
 ) {
     // Typing into the last, empty row adds a new empty row below it.
     await page.locator(`[name="ingredients.${index}.name"]`).fill(ingredient.name);
     await page.locator(`[name="ingredients.${index}.amount"]`).fill(ingredient.amount);
+    if (ingredient.amountMax) {
+        await page.locator(`[name="ingredients.${index}.amountMax"]`).fill(ingredient.amountMax);
+    }
     await page.getByRole("combobox", { name: "Jednotka" }).nth(index).fill(ingredient.unit);
     await page.getByRole("option", { name: ingredient.unit, exact: true }).click();
 }

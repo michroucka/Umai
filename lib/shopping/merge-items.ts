@@ -1,4 +1,4 @@
-import { formatQuantity } from "@/lib/recipes/quantity";
+import { formatQuantityRange } from "@/lib/recipes/quantity";
 import { tagKey } from "@/lib/recipes/tag-names";
 import type { ShoppingItem, ShoppingListRecipe } from "@/lib/types";
 
@@ -30,14 +30,19 @@ function unitGroup(unit: string): UnitGroup {
     }
 }
 
+// An item without an upper end adds its amount to both sums, so "2–3 ks" plus "1 ks" makes "3–4 ks".
 function quantityOf(group: ShoppingItem[]): string {
     const { displayUnit } = unitGroup(group[0].unit ?? "");
-    const amounts = group.flatMap((item) => (item.amount ? [item.amount * unitGroup(item.unit ?? "").toBase] : []));
-    if (amounts.length === 0) return displayUnit;
-    return formatQuantity(
-        amounts.reduce((sum, amount) => sum + amount, 0),
-        displayUnit,
-    );
+    const itemsWithAmount = group.filter((item) => item.amount);
+    if (itemsWithAmount.length === 0) return displayUnit;
+    let minSum = 0;
+    let maxSum = 0;
+    for (const item of itemsWithAmount) {
+        const { toBase } = unitGroup(item.unit ?? "");
+        minSum += item.amount! * toBase;
+        maxSum += (item.amountMax ?? item.amount!) * toBase;
+    }
+    return formatQuantityRange(minSum, maxSum > minSum ? maxSum : null, displayUnit);
 }
 
 // Optimistic items carry negative temporary ids; they go after real ones so they do not jump on refresh.

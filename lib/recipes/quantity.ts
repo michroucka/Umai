@@ -8,10 +8,12 @@ function roundMetric(amount: number): number {
     return Math.max(0.5, Math.round(amount * 2) / 2);
 }
 
-function formatMetric(amount: number, baseUnit: "g" | "ml", largeUnit: "kg" | "l"): string {
+type QuantityParts = { number: string; unit: string };
+
+function formatMetric(amount: number, baseUnit: "g" | "ml", largeUnit: "kg" | "l"): QuantityParts {
     const rounded = roundMetric(amount);
-    if (rounded >= 1000) return `${czechNumber(1).format(rounded / 1000)} ${largeUnit}`;
-    return `${czechNumber(1).format(rounded)} ${baseUnit}`;
+    if (rounded >= 1000) return { number: czechNumber(1).format(rounded / 1000), unit: largeUnit };
+    return { number: czechNumber(1).format(rounded), unit: baseUnit };
 }
 
 function formatQuarters(amount: number): string {
@@ -21,7 +23,7 @@ function formatQuarters(amount: number): string {
     return `${whole > 0 ? czechNumber(0).format(whole) : ""}${fraction}`;
 }
 
-export function formatQuantity(amount: number, unit: string): string {
+function formatQuantityParts(amount: number, unit: string): QuantityParts {
     switch (unit.toLowerCase()) {
         case "g":
             return formatMetric(amount, "g", "kg");
@@ -32,6 +34,25 @@ export function formatQuantity(amount: number, unit: string): string {
         case "l":
             return formatMetric(amount * 1000, "ml", "l");
         default:
-            return [formatQuarters(amount), unit].filter(Boolean).join(" ");
+            return { number: formatQuarters(amount), unit };
     }
+}
+
+function joinParts({ number, unit }: QuantityParts): string {
+    return [number, unit].filter(Boolean).join(" ");
+}
+
+export function formatQuantity(amount: number, unit: string): string {
+    return joinParts(formatQuantityParts(amount, unit));
+}
+
+// Both ends share the unit when they format to the same one ("10–12 ks"), otherwise each keeps its own
+// ("800 g–1,2 kg"). Ends that round to the same text collapse to a single amount.
+export function formatQuantityRange(amount: number, amountMax: number | null | undefined, unit: string): string {
+    const lower = formatQuantityParts(amount, unit);
+    if (amountMax == null) return joinParts(lower);
+    const upper = formatQuantityParts(amountMax, unit);
+    if (joinParts(lower) === joinParts(upper)) return joinParts(lower);
+    if (lower.unit === upper.unit) return joinParts({ number: `${lower.number}–${upper.number}`, unit: lower.unit });
+    return `${joinParts(lower)}–${joinParts(upper)}`;
 }

@@ -16,7 +16,7 @@ async function insertRecipe(name = "Palačinky") {
     const insertedIngredients = await db
         .insert(ingredients)
         .values([
-            { recipeId: recipe.id, name: "Banán", amount: 2, unit: "ks", note: "zralé" },
+            { recipeId: recipe.id, name: "Banán", amount: 2, amountMax: 3, unit: "ks", note: "zralé" },
             { recipeId: recipe.id, name: "Mouka", amount: 200, unit: "g", note: null },
         ])
         .returning();
@@ -40,8 +40,8 @@ function echo(recipe: UpgradeRecipe): UpgradeProposal {
 const sampleRecipe: UpgradeRecipe = {
     name: "Test",
     ingredients: [
-        { id: 1, name: "Banán", amount: 2, unit: "ks", note: "zralé" },
-        { id: 2, name: "Mouka", amount: 200, unit: "g", note: null },
+        { id: 1, name: "Banán", amount: 2, amountMax: null, unit: "ks", note: "zralé" },
+        { id: 2, name: "Mouka", amount: 200, amountMax: null, unit: "g", note: null },
     ],
     steps: [
         { id: 10, content: "A" },
@@ -63,6 +63,18 @@ describe("loadUpgradeRecipe", () => {
         expect(loaded?.name).toBe("Palačinky");
         expect(loaded?.steps.map((step) => step.content)).toEqual(["Nachystej", "Smíchej"]);
         expect(loaded?.ingredients.map((ingredient) => ingredient.name)).toEqual(["Banán", "Mouka"]);
+    });
+
+    it("includes the upper end of an amount range, so the message shows it", async () => {
+        const inserted = await insertRecipe();
+
+        const loaded = loadUpgradeRecipe(inserted.recipe.id)!;
+
+        expect(loaded.ingredients.map(({ amount, amountMax }) => [amount, amountMax])).toEqual([
+            [2, 3],
+            [200, null],
+        ]);
+        expect(buildUpgradeMessage(loaded)).toContain('"amount":2,"amountMax":3');
     });
 
     it("returns null for an unknown id", () => {

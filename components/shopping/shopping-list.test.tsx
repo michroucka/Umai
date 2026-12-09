@@ -44,6 +44,7 @@ function item(overrides: Partial<ShoppingItem> & Pick<ShoppingItem, "id" | "name
         recipeId: null,
         ingredientId: null,
         amount: null,
+        amountMax: null,
         unit: null,
         checked: false,
         createdAt: "2026-12-07T10:00:00.000Z",
