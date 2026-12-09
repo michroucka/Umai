@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { StepTimeButton } from "@/components/recipes/step-time-button";
-import { ScaledAmount, textAfterAmount } from "@/components/recipes/scalable-text";
+import { STEP_AMOUNT_CHIP, ScaledAmount, textAfterAmount } from "@/components/recipes/scalable-text";
 import { splitStepTimes } from "@/lib/timers/step-times";
 import { parseScalable } from "@/lib/utils";
 
@@ -28,6 +28,7 @@ export function CookStepText({ text, factor, stepId, stepNumber, recipe, shouldI
                             factor={factor}
                             ingredientText={textAfterAmount(segments, i)}
                             shouldIgnoreTap={shouldIgnoreTap}
+                            className={STEP_AMOUNT_CHIP}
                         />
                     );
                 }

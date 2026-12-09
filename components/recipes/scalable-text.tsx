@@ -7,7 +7,10 @@ type ScalableTextProps = {
     text: string;
     factor: number;
     convertAmounts?: boolean;
+    amountClassName?: string;
 };
+
+export const STEP_AMOUNT_CHIP = "rounded-md bg-nori px-1.5 py-0.5 font-semibold whitespace-nowrap text-rice";
 
 const INGREDIENT_WORDS_AFTER_AMOUNT = 4;
 
@@ -24,25 +27,32 @@ export function ScaledAmount({
     factor,
     ingredientText = "",
     shouldIgnoreTap,
+    className = "font-semibold",
 }: {
     value: number;
     unit: string;
     factor: number;
     ingredientText?: string;
     shouldIgnoreTap?: () => boolean;
+    className?: string;
 }) {
     return (
         <ConvertibleAmount
             amount={value * factor}
             unit={unit}
             ingredientText={ingredientText}
-            className="font-semibold"
+            className={className}
             shouldIgnoreTap={shouldIgnoreTap}
         />
     );
 }
 
-export function ScalableText({ text, factor, convertAmounts = true }: ScalableTextProps) {
+export function ScalableText({
+    text,
+    factor,
+    convertAmounts = true,
+    amountClassName = "font-semibold",
+}: ScalableTextProps) {
     const segments = parseScalable(text);
 
     return (
@@ -54,7 +64,7 @@ export function ScalableText({ text, factor, convertAmounts = true }: ScalableTe
 
                 if (!convertAmounts) {
                     return (
-                        <span key={i} className="font-semibold">
+                        <span key={i} className={amountClassName}>
                             {formatQuantity(segment.value * factor, segment.unit)}
                         </span>
                     );
@@ -67,6 +77,7 @@ export function ScalableText({ text, factor, convertAmounts = true }: ScalableTe
                         unit={segment.unit}
                         factor={factor}
                         ingredientText={textAfterAmount(segments, i)}
+                        className={amountClassName}
                     />
                 );
             })}

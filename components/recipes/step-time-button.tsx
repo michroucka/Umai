@@ -41,7 +41,7 @@ export function StepTimeButton({
             aria-disabled={active || undefined}
             aria-label={active ? `Časovač ${durationLabel} běží` : `Spustit časovač ${durationLabel}`}
             onClick={startTimer}
-            className={`font-semibold underline decoration-yuzu decoration-2 underline-offset-4 ${active ? "text-yuzu" : ""}`}
+            className={`rounded-full px-2 py-0.5 font-semibold text-yuzu whitespace-nowrap ring-1 ring-yuzu/60 ring-inset ${active ? "bg-yuzu-soft" : ""}`}
         >
             <IconAlarm aria-hidden="true" className="mr-[.2em] inline size-[.8em] align-baseline" />
             {text}
