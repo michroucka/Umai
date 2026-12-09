@@ -36,13 +36,16 @@ export function putRecipeInList(recipeId: number, portions: number, skippedIngre
         tx.delete(shoppingItems).where(eq(shoppingItems.recipeId, recipeId)).run();
 
         if (ingredientsToBuy.length === 0) return;
+        const scaleToPortions = (amount: number | null) =>
+            amount === null ? null : (amount * portions) / recipe.portions;
         tx.insert(shoppingItems)
             .values(
                 ingredientsToBuy.map((ingredient) => ({
                     recipeId,
                     ingredientId: ingredient.id,
                     name: ingredient.name,
-                    amount: ingredient.amount === null ? null : (ingredient.amount * portions) / recipe.portions,
+                    amount: scaleToPortions(ingredient.amount),
+                    amountMax: scaleToPortions(ingredient.amountMax),
                     unit: ingredient.unit,
                     checked: checkedIngredientIds.has(ingredient.id),
                     createdAt: now,
