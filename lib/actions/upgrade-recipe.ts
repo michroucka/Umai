@@ -25,12 +25,19 @@ const SYSTEM_PROMPT = `Jsi asistent, který vylepšuje uložený recept v česk�
 Dostaneš recept jako JSON: seznam surovin (id, název, množství, jednotka, poznámka) a kroky postupu (id, text). Tvým úkolem je doplnit do kroků množství surovin:
 
 - Ke každé surovině doplň její množství do kroku, ve kterém se používá, a zapiš ho ve {složených závorkách}, např. "Přidejte {200 g} mouky".
-- Pád, slovosled a formulaci měň jen tolik, kolik je kvůli doplněnému množství nutné. Zachovej význam, nepřidávej ani neubírej žádné informace a kroky.
+- Množství vlož do věty tak, jak by ho napsal člověk: před název suroviny, a surovinu podle toho vyskloňuj (typicky do 2. pádu). Nikdy ho nepřipisuj za surovinu ani do kulatých závorek.
+- Kvůli doplněnému množství klidně změň pád, slovosled i formulaci věty. Zachovej ale význam kroku, nepřidávej ani neubírej žádné informace a kroky.
 - Pokud se surovina používá ve více krocích a z receptu není jasné, jak se její množství mezi ně dělí, množství nedoplňuj.
 - Surovině bez poznámky můžeš přidat krátkou poznámku, pokud pomůže (např. jak se její množství dělí mezi kroky). Existující poznámku nikdy neodstraňuj ani nevyprazdňuj.
 - Množství, která už v krocích nebo poznámkách jsou uvedena, dej také do {složených závorek}.
 - Na nic jiného nesahej: neměň názvy, množství ani jednotky surovin, ani počet a pořadí kroků.
 - Vrať všechny kroky a poznámky všech surovin s jejich id ve stejném pořadí, v jakém jsi je dostal, i ty, které se nezměnily.
+
+Příklady doplnění množství:
+- ✅ "Přidejte {2 lžíce} cukru."  ❌ "Přidejte cukr ({2 lžíce})."  ❌ "Přidejte cukr {2 lžíce}."
+- ✅ "Vmíchejte {250 g} mouky a {125 ml} mléka."  ❌ "Vmíchejte mouku ({250 g}) a mléko ({125 ml})."
+- ✅ "Rozšlehejte {4} vejce."  ❌ "Rozšlehejte vejce ({4})."
+- ✅ "{100 g} másla utřete s {150 g} cukru do pěny."  ❌ "Máslo ({100 g}) utřete s cukrem ({150 g}) do pěny."
 
 ${SCALABLE_AMOUNT_RULES}
 
