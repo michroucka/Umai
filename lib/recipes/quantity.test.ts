@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatQuantity } from "@/lib/recipes/quantity";
+import { formatQuantity, formatQuantityRange } from "@/lib/recipes/quantity";
 
 describe("formatQuantity", () => {
     it("switches grams to kilograms from 1000", () => {
@@ -41,5 +41,27 @@ describe("formatQuantity", () => {
     });
     it("hides floating point noise from portion scaling", () => {
         expect(formatQuantity(200 * (3 / 4), "g")).toBe("150 g");
+    });
+});
+
+describe("formatQuantityRange", () => {
+    it("shares the unit when both ends use the same one", () => {
+        expect(formatQuantityRange(10, 12, "ks")).toBe("10–12 ks");
+        expect(formatQuantityRange(800, 900, "g")).toBe("800–900 g");
+        expect(formatQuantityRange(0.5, 1, "lžíce")).toBe("½–1 lžíce");
+        expect(formatQuantityRange(1, 1.5, "kg")).toBe("1–1,5 kg");
+    });
+    it("keeps both units when the ends switch units", () => {
+        expect(formatQuantityRange(800, 1200, "g")).toBe("800 g–1,2 kg");
+    });
+    it("formats unitless counts", () => {
+        expect(formatQuantityRange(2, 3, "")).toBe("2–3");
+    });
+    it("returns a single amount without an upper end", () => {
+        expect(formatQuantityRange(10, null, "ks")).toBe("10 ks");
+        expect(formatQuantityRange(10, undefined, "ks")).toBe("10 ks");
+    });
+    it("returns a single amount when both ends round to the same text", () => {
+        expect(formatQuantityRange(1000, 1001, "g")).toBe("1 kg");
     });
 });

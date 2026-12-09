@@ -1,5 +1,5 @@
 import { removeDiacritics } from "@/lib/utils";
-import { formatQuantity } from "./quantity";
+import { formatQuantityRange } from "./quantity";
 
 export type SpoonUnit = "lžíce" | "lžička" | "hrnek";
 
@@ -110,13 +110,24 @@ export function gramsPerTablespoon(ingredientText: string): number | null {
     return best?.grams ?? null;
 }
 
-export function describeConversion(amount: number, unit: string, ingredientText: string): string | null {
+export function describeConversion(
+    amount: number,
+    unit: string,
+    ingredientText: string,
+    amountMax?: number | null,
+): string | null {
     const spoonUnit = spoonUnitOf(unit);
     if (!spoonUnit) return null;
-    const tablespoons = amount * TABLESPOONS_PER_UNIT[spoonUnit];
-    const volume = formatQuantity(tablespoons * MILLILITRES_PER_TABLESPOON, "ml");
+    const tablespoonsPerUnit = TABLESPOONS_PER_UNIT[spoonUnit];
+    const convert = (factor: number, targetUnit: string) =>
+        formatQuantityRange(
+            amount * tablespoonsPerUnit * factor,
+            amountMax == null ? null : amountMax * tablespoonsPerUnit * factor,
+            targetUnit,
+        );
+    const volume = convert(MILLILITRES_PER_TABLESPOON, "ml");
     const gramsPerSpoon = gramsPerTablespoon(ingredientText);
-    const original = formatQuantity(amount, unit);
+    const original = formatQuantityRange(amount, amountMax, unit);
     if (gramsPerSpoon === null) return `${original} = ${volume}`;
-    return `${original} ≈ ${formatQuantity(tablespoons * gramsPerSpoon, "g")} · ${volume}`;
+    return `${original} ≈ ${convert(gramsPerSpoon, "g")} · ${volume}`;
 }
