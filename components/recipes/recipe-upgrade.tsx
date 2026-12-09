@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { unstable_rethrow } from "next/navigation";
+import { EstimatedProgress } from "@/components/recipes/estimated-progress";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
@@ -56,12 +57,7 @@ export function RecipeUpgrade({ recipeId, recipe }: { recipeId: number; recipe: 
         );
     }
 
-    return (
-        <p className="mt-10 flex items-center justify-center gap-3 text-rice-dim">
-            <Spinner aria-hidden className="size-5" />
-            AI upravuje recept…
-        </p>
-    );
+    return <EstimatedProgress label="AI upravuje recept…" />;
 }
 
 function UpgradeReview({
