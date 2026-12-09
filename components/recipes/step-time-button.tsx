@@ -43,7 +43,7 @@ export function StepTimeButton({
             onClick={startTimer}
             className={`rounded-full px-2 py-0.5 font-semibold text-yuzu whitespace-nowrap ring-1 ring-yuzu/60 ring-inset ${active ? "bg-yuzu-soft" : ""}`}
         >
-            <IconAlarm aria-hidden="true" className="mr-[.2em] inline size-[.8em] align-baseline" />
+            <IconAlarm aria-hidden="true" className="mr-[.2em] inline size-[.8em] align-[-0.06em]" />
             {text}
         </button>
     );
