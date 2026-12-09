@@ -13,7 +13,7 @@ import Database from "better-sqlite3";
 const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 
 /**
- * @typedef {{ name: string, amount: number | null, unit: string, note?: string }} SampleIngredient
+ * @typedef {{ name: string, amount: number | null, amountMax?: number, unit: string, note?: string }} SampleIngredient
  * @typedef {{ name: string, description: string | null, prepTime: number | null, portions: number,
  *             daysAgo: number, favorite?: boolean, cookedDaysAgo?: number[], noteOnLatestCook?: string, tags: string[],
  *             ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
@@ -36,12 +36,12 @@ export const SAMPLE_RECIPES = [
             { name: "sójová omáčka", amount: 150, unit: "ml" },
             { name: "mirin", amount: 100, unit: "ml" },
             { name: "zázvor", amount: 30, unit: "g" },
-            { name: "česnek", amount: 6, unit: "stroužků" },
+            { name: "česnek", amount: 6, amountMax: 8, unit: "stroužků" },
             { name: "jarní cibulka", amount: 4, unit: "ks" },
         ],
         steps: [
             "Kosti zalij studenou vodou, přiveď k varu a 10 min povař. Vodu slij a kosti opláchni.",
-            "Kosti zalij {3 l} čisté vody, přidej zázvor a česnek a vař zprudka asi 4 h, dokud vývar nezbělá.",
+            "Kosti zalij {3 l} čisté vody, přidej zázvor a {6}–{8 stroužků} česneku a vař zprudka asi 4 h, dokud vývar nezbělá.",
             "Bůček sroluj, svaž provázkem a duš v {150 ml} sójové omáčky s {100 ml} mirinu a trochou vody 2 h.",
             "Vejce vař 6 min 30 s, zchlaď v ledové vodě, oloupej a nech přes noc v marinádě z bůčku.",
             "Uvař nudle podle návodu, rozděl do misek, zalij vývarem a přidej plátky bůčku, půlky vajec a cibulku.",
@@ -346,13 +346,13 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     );
     const insertCook = sqlite.prepare("INSERT INTO cooks (recipe_id, cooked_at, note) VALUES (?, ?, ?)");
     const insertIngredient = sqlite.prepare(
-        "INSERT INTO ingredients (recipe_id, name, note, amount, unit) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO ingredients (recipe_id, name, note, amount, amount_max, unit) VALUES (?, ?, ?, ?, ?, ?)",
     );
     const insertShoppingRecipe = sqlite.prepare(
         "INSERT INTO shopping_recipes (recipe_id, portions, added_at) VALUES (?, ?, ?)",
     );
     const insertShoppingItem = sqlite.prepare(
-        "INSERT INTO shopping_items (recipe_id, ingredient_id, name, amount, unit, checked, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)",
+        "INSERT INTO shopping_items (recipe_id, ingredient_id, name, amount, amount_max, unit, checked, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
     );
     const insertStep = sqlite.prepare("INSERT INTO steps (recipe_id, step_order, content) VALUES (?, ?, ?)");
 
@@ -389,6 +389,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
                     ingredient.name,
                     ingredient.note ?? null,
                     ingredient.amount,
+                    ingredient.amountMax ?? null,
                     ingredient.unit,
                 );
                 if (isOnShoppingList) {
@@ -397,6 +398,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
                         ingredientId,
                         ingredient.name,
                         ingredient.amount,
+                        ingredient.amountMax ?? null,
                         ingredient.unit,
                         now.toISOString(),
                     );
@@ -411,7 +413,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
         }
 
         for (const ownItemName of OWN_SHOPPING_ITEMS) {
-            insertShoppingItem.run(null, null, ownItemName, null, null, now.toISOString());
+            insertShoppingItem.run(null, null, ownItemName, null, null, null, now.toISOString());
         }
 
         return { recipeCount: SAMPLE_RECIPES.length, deletedCount };

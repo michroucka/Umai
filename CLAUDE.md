@@ -71,9 +71,16 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 ## Unit conversion
 
-- `formatQuantity` (`lib/recipes/quantity.ts`) is the only amount formatter: g/ml switch to kg/l from 1000 and back below it, other units round to quarters (¼ ½ ¾).
+- `formatQuantity` (`lib/recipes/quantity.ts`) is the only amount formatter: g/ml switch to kg/l from 1000 and back below it, other units round to quarters (¼ ½ ¾). `formatQuantityRange` formats a range with it.
 - Amounts in lžíce, lžička or hrnek open a popover with grams and millilitres (`ConvertibleAmount`). The grams per lžíce table lives in `lib/recipes/spoon-conversion.ts`, matched by word stems without diacritics; the earliest match wins, so in step text only the words after the amount up to the first punctuation count.
 - The cook checklist has no popover (also not in its notes, `convertAmounts={false}`): its row is a button.
+
+## Amount ranges
+
+- `ingredients.amount_max` and `shopping_items.amount_max` (`amountMax`) hold the upper end of a range ("10–12 ks"). It is set only when `amount` is set and `amountMax > amount`; `normalizeAmountMax` (`lib/recipes/amount-range.ts`) enforces this in `createRecipe`, `updateRecipe` and the import mapping, so a bad AI range is dropped silently. The form field "do" refuses it ("Musí být víc než množství").
+- `formatQuantityRange` shares the unit when both ends format to the same one ("800–900 g") and keeps both otherwise ("800 g–1,2 kg"). Both ends scale with the portions; the spoon popover converts both.
+- The shopping list copies `amountMax` scaled like `amount`; merged rows sum lower and upper ends separately (an item without a range adds its amount to both).
+- The import schema has `amountMax` (null for a single amount); the step rule writes a range as `{10}–{12 ks}`. The upgrade gets `amountMax` in its recipe JSON.
 
 ## How to work with the user
 
