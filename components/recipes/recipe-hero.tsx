@@ -58,7 +58,7 @@ export function RecipeHero({
                                     Upravit
                                 </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
+                            <DropdownMenuItem asChild className="whitespace-nowrap">
                                 <Link href={`/recipes/${id}/upgrade`}>
                                     <IconSparkles />
                                     Vylepšit pomocí AI
