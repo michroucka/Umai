@@ -24,7 +24,7 @@ const importedPancakes: ImportedRecipe = {
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,
-    ingredients: [{ name: "Mouka", amount: 500, unit: "g", note: null }],
+    ingredients: [{ name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null }],
     steps: ["Smíchej mouku s mlékem."],
     tags: [],
 };
@@ -220,6 +220,18 @@ describe("RecipeForm", () => {
                 amountMax: 12,
                 unit: "ks",
             });
+        });
+
+        it("fills an imported range and drops an imported upper end below the amount", async () => {
+            renderNewForm({
+                ...importedPancakes,
+                ingredients: [
+                    { name: "Vejce", amount: 10, amountMax: 12, unit: "ks", note: null },
+                    { name: "Mléko", amount: 500, amountMax: 300, unit: "ml", note: null },
+                ],
+            });
+
+            expect(amountMaxInputs().map((input) => input.value)).toEqual(["12", "", ""]);
         });
 
         it("submits a typed upper end with a decimal comma", async () => {

@@ -24,6 +24,7 @@ import { updateRecipe } from "@/lib/actions/update-recipe";
 import { ImportedRecipe } from "@/lib/actions/import-recipe";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
 import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
+import { normalizeAmountMax } from "@/lib/recipes/amount-range";
 
 export type RecipeFormValues = z.input<typeof recipeSchema>;
 
@@ -123,10 +124,11 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
         portions: Math.max(1, Math.round(recipe.portions)),
 
         ingredients: [
-            ...recipe.ingredients.map(({ name, note, amount, unit }) => ({
+            ...recipe.ingredients.map(({ name, note, amount, amountMax, unit }) => ({
                 name,
                 note: note ?? undefined,
                 amount: amount || undefined,
+                amountMax: normalizeAmountMax(amount, amountMax) ?? undefined,
                 unit,
             })),
             { name: "", note: undefined, amount: undefined, amountMax: undefined, unit: "" },

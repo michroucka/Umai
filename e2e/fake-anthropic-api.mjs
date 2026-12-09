@@ -16,10 +16,10 @@ const FAKE_RECIPE = {
     prepTimeMinutes: 10,
     imageUrl: null,
     ingredients: [
-        { name: "Avokádo", amount: 2, unit: "ks", note: "zralé" },
-        { name: "Limetka", amount: 1, unit: "ks", note: null },
+        { name: "Avokádo", amount: 2, amountMax: 3, unit: "ks", note: "zralé" },
+        { name: "Limetka", amount: 1, amountMax: null, unit: "ks", note: null },
     ],
-    steps: ["Rozmačkej {2} avokáda vidličkou a zakápni limetkou."],
+    steps: ["Rozmačkej {2}–{3} avokáda vidličkou a zakápni limetkou."],
     tags: ["Polévka"],
 };
 
