@@ -62,7 +62,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 ## Import from a photo
 
-- The "Fotka" source of the import takes up to 8 photos. The browser resizes each one at a time to a JPEG (`lib/import/resize-photo.ts`: longest side 1600 px, quality 0.85, retried at 0.7 over `MAX_PHOTO_BASE64_LENGTH`) and sends them to `importRecipeFromPhotos` (`lib/actions/import-recipe.ts`), which checks them with `validateImportPhotos` (`lib/import/import-prompt.ts`).
+- The "Fotka" source of the import takes up to 8 photos. The browser resizes each one at a time to a JPEG (`lib/import/resize-photo.ts`: longest side 1568 px, EXIF orientation applied, quality 0.85, retried at 0.7 over `MAX_PHOTO_BASE64_LENGTH`) and sends them to `importRecipeFromPhotos` (`lib/actions/import-recipe.ts`), which checks them with `validateImportPhotos` (`lib/import/import-prompt.ts`).
 - One Claude request gets all photos as image blocks; the photos are not stored, so `imageUrl` is always null.
 - E2E: `e2e/fake-anthropic-api.mjs` answers image requests with the same Guacamole recipe; the spec reads `/last-request` to check the image blocks.
 

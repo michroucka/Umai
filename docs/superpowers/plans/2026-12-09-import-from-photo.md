@@ -18,7 +18,7 @@ result handling with `importRecipe`.
 - At most 8 photos per import (`MAX_IMPORT_PHOTOS = 8`), at least 1.
 - Resize: longer side at most 1600 px (`PHOTO_MAX_SIDE = 1600`), JPEG quality 0.85; never upscale.
 - Server accepts each photo as a base64 JPEG string without a data URL prefix, at most 2 000 000 base64
-  characters each (`MAX_PHOTO_BASE64_LENGTH`); 8 × 2 MB stays under `bodySizeLimit: "10mb"`.
+  characters each (`MAX_PHOTO_BASE64_LENGTH`); 8 × 2 MB stays under `bodySizeLimit: "10mb"`. (Ruled during execution: the cap is 1 000 000 and the max side 1568 px, see `lib/import/import-prompt.ts` and `lib/import/resize-photo.ts`.)
 - `imageUrl` of a photo import is always null.
 - UI copy in Czech; code, comments, commits in English. No em dash anywhere; arrows as `->`.
 - Files with `"use server"` export only async actions: helpers go in plain modules.

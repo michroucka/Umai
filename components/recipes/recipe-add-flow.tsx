@@ -29,6 +29,7 @@ type ImportDraft = { source: ImportSource; link: string; text: string; photos: F
 const emptyImportDraft: ImportDraft = { source: "link", link: "", text: "", photos: [], instructions: "" };
 
 const PHOTO_READ_ERROR = "Fotku se nepodařilo načíst. Zkus ji vyfotit znovu.";
+export const IMPORT_REQUEST_ERROR = "Import se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.";
 
 const fieldLabelClass = "block text-[.85rem] text-rice-dim mt-5.5 mb-2";
 const textareaClass =
@@ -111,7 +112,13 @@ function RecipeImportView({
         event.preventDefault();
         setError(null);
         startTransition(async () => {
-            const result = source === "photo" ? await importFromPhotos() : await importRecipe(textInput, instructions);
+            let result: ImportResult;
+            try {
+                result = source === "photo" ? await importFromPhotos() : await importRecipe(textInput, instructions);
+            } catch {
+                // A dropped connection or a refused upload rejects the action; keep the draft instead of crashing.
+                result = { ok: false, error: IMPORT_REQUEST_ERROR };
+            }
             if (result.ok) {
                 onImported(result.recipe);
             } else {

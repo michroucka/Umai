@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { RecipeAddFlow } from "@/components/recipes/recipe-add-flow";
+import { IMPORT_REQUEST_ERROR, RecipeAddFlow } from "@/components/recipes/recipe-add-flow";
 import {
     importRecipe,
     importRecipeFromPhotos,
@@ -180,6 +180,17 @@ describe("RecipeAddFlow", () => {
         expect(screen.getByLabelText("Odkaz na recept")).toBeTruthy();
         expect(screen.queryByLabelText("Název receptu")).toBeNull();
         expect(window.location.search).toBe("");
+    });
+
+    it("shows an error instead of crashing when the import request fails", async () => {
+        const user = renderFlow();
+        importRecipeMock.mockRejectedValue(new Error("Failed to fetch"));
+
+        await user.type(screen.getByLabelText("Odkaz na recept"), "https://example.com/recept");
+        await user.click(screen.getByRole("button", { name: "Importovat" }));
+
+        expect((await screen.findByRole("alert")).textContent).toBe(IMPORT_REQUEST_ERROR);
+        expect(screen.getByLabelText("Odkaz na recept")).toBeTruthy();
     });
 
     it("returns to the import view on back and shows the imported form again on forward", async () => {

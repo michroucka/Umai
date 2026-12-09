@@ -1,11 +1,12 @@
 import { MAX_PHOTO_BASE64_LENGTH } from "@/lib/import/import-prompt";
 
-const PHOTO_MAX_SIDE = 1600;
+// Claude scales larger images down to this longest side anyway.
+const PHOTO_MAX_SIDE = 1568;
 const PHOTO_QUALITY = 0.85;
 const PHOTO_FALLBACK_QUALITY = 0.7;
 
 export async function resizePhoto(file: File): Promise<string> {
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     try {
