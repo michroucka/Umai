@@ -277,6 +277,19 @@
   animation: none;
 }
 
+/* the tapped card photo grows into the detail photo (names set by lib/recipes/photo-morph.ts) */
+::view-transition-group(recipe-photo) {
+  animation-duration: 0.48s;
+  animation-timing-function: var(--ease-smooth);
+  z-index: 50;
+}
+::view-transition-old(recipe-photo),
+::view-transition-new(recipe-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.48s;
+}
+
 ::view-transition-old(.nav-forward) {
   animation: screen-out-left 0.48s var(--ease-smooth) both;
 }

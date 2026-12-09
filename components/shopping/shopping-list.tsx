@@ -86,7 +86,7 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
     }
 
     return (
-        <div className="flex flex-col gap-7">
+        <div className="mt-5 flex flex-col gap-7">
             <OwnItemForm onAdd={addOwnItem} />
 
             {recipes.length > 0 && (

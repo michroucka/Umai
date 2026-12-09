@@ -24,6 +24,22 @@ export function formatLastCooked(cookedAt: string, now: Date) {
     return `Naposledy vařeno před ${daysAgo} dny`;
 }
 
+const pragueDayMonth = new Intl.DateTimeFormat("cs-CZ", {
+    timeZone: "Europe/Prague",
+    day: "numeric",
+    month: "numeric",
+});
+const pragueYear = new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", year: "numeric" });
+
+export function formatCookedDay(cookedAt: string, now: Date) {
+    const cookedDate = new Date(cookedAt);
+    const daysAgo = pragueDayNumber(now) - pragueDayNumber(cookedDate);
+    if (daysAgo <= 0) return "dnes";
+    if (daysAgo === 1) return "včera";
+    if (pragueYear.format(cookedDate) !== pragueYear.format(now)) return formatPragueDate(cookedAt);
+    return pragueDayMonth.format(cookedDate);
+}
+
 const PRAGUE_UTC_OFFSETS_HOURS_LARGEST_FIRST = [2, 1];
 
 export function startOfPragueDayDaysAgo(now: Date, days: number) {

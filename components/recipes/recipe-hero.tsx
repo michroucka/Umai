@@ -2,6 +2,8 @@ import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { Button } from "@/components/ui/button";
 import { IconChevronLeft, IconDots, IconPencil, IconSparkles, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { PHOTO_MORPH_MS, PHOTO_MORPH_NAME, endPhotoMorph, isPhotoMorphing } from "@/lib/recipes/photo-morph";
 import { FavoriteButton } from "@/components/recipes/favorite-button";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
 import {
@@ -24,6 +26,17 @@ export function RecipeHero({
     onDelete: () => void;
 }) {
     const homeListHref = useHomeListHref();
+    const [isMorphTarget, setIsMorphTarget] = useState(() => isPhotoMorphing(id));
+
+    // The name goes away after the morph, so leaving the detail later slides the photo with the page.
+    useEffect(() => {
+        if (!isMorphTarget) return;
+        const timeout = setTimeout(() => {
+            endPhotoMorph();
+            setIsMorphTarget(false);
+        }, PHOTO_MORPH_MS);
+        return () => clearTimeout(timeout);
+    }, [isMorphTarget]);
 
     return (
         <div className="-mx-5 md:mx-0 relative isolate">
@@ -34,7 +47,10 @@ export function RecipeHero({
             >
                 <RecipePhoto src={image} id={id} />
             </div>
-            <div className="aspect-square rounded-b-sheet overflow-hidden md:aspect-16/10 md:rounded-card lg:aspect-4/3">
+            <div
+                className="aspect-square rounded-b-sheet overflow-hidden md:aspect-16/10 md:rounded-card lg:aspect-4/3"
+                style={isMorphTarget ? { viewTransitionName: PHOTO_MORPH_NAME } : undefined}
+            >
                 <RecipePhoto src={image} id={id} />
             </div>
             <div className="absolute top-4 inset-x-4 flex justify-between z-10">

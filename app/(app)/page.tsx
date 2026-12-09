@@ -6,8 +6,8 @@ import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import Link from "next/link";
 import { requireDevice } from "@/lib/auth/session";
 import { PageTransition } from "@/components/layout/page-transition";
-import { RECENT_COOK_DAYS, listRecentlyCookedRecipeIds, listRecipeIdsCookedSince } from "@/lib/recipes/cooks";
-import { startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
+import { RECENT_COOK_DAYS, listRecentCooks, listRecipeIdsCookedSince } from "@/lib/recipes/cooks";
+import { formatCookedDay, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 import { getTagsByRecipe, listTagNames } from "@/lib/recipes/tags";
 import { getIngredientNamesByRecipe } from "@/lib/recipes/ingredient-names";
 
@@ -16,15 +16,21 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
     // The proxy only checks that a cookie exists; a revoked device still has one.
     const device = await requireDevice();
-    const [allRecipes, tagsByRecipe, ingredientNamesByRecipe, tagNames, recentlyCookedIds, cookedThisWeekIds] =
+    const [allRecipes, tagsByRecipe, ingredientNamesByRecipe, tagNames, recentCooks, cookedThisWeekIds] =
         await Promise.all([
             db.select().from(recipes),
             getTagsByRecipe(),
             getIngredientNamesByRecipe(),
             listTagNames(),
-            listRecentlyCookedRecipeIds(),
+            listRecentCooks(),
             listRecipeIdsCookedSince(startOfPragueDayDaysAgo(new Date(), RECENT_COOK_DAYS - 1)),
         ]);
+    const now = new Date();
+    // Labelled here, so the server and the browser never disagree about "dnes" around midnight.
+    const recentCookDays = recentCooks.map((cook) => ({
+        recipeId: cook.recipeId,
+        day: formatCookedDay(cook.lastCookedAt, now),
+    }));
     const recipesWithTags = allRecipes.map((recipe) => ({
         ...recipe,
         tags: tagsByRecipe.get(recipe.id) ?? [],
@@ -59,7 +65,7 @@ export default async function Home() {
                 <RecipeList
                     recipes={recipesWithTags}
                     tags={tagNames}
-                    recentlyCookedIds={recentlyCookedIds}
+                    recentCookDays={recentCookDays}
                     cookedThisWeekIds={cookedThisWeekIds}
                 />
             </div>

@@ -48,14 +48,15 @@ export async function listCookNotes(recipeId: number): Promise<CookNote[]> {
     return rows.map((row) => ({ ...row, note: row.note! }));
 }
 
-export async function listRecentlyCookedRecipeIds(limit = 6) {
+export async function listRecentCooks(limit = 6) {
+    const lastCookedAt = max(cooks.cookedAt);
     const rows = await db
-        .select({ recipeId: cooks.recipeId })
+        .select({ recipeId: cooks.recipeId, lastCookedAt })
         .from(cooks)
         .groupBy(cooks.recipeId)
-        .orderBy(desc(max(cooks.cookedAt)))
+        .orderBy(desc(lastCookedAt))
         .limit(limit);
-    return rows.map((row) => row.recipeId);
+    return rows.map((row) => ({ recipeId: row.recipeId, lastCookedAt: row.lastCookedAt! }));
 }
 
 export async function getLastCookedAt(recipeId: number) {

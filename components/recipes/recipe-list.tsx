@@ -4,7 +4,7 @@ import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipes/recipe-card";
-import { RecentlyCooked } from "@/components/recipes/recently-cooked";
+import { RecentlyCooked, type RecentCookDay } from "@/components/recipes/recently-cooked";
 import { TagFilter } from "@/components/recipes/tag-filter";
 import { WhatToCook } from "@/components/recipes/what-to-cook";
 import { RecipeWithTags } from "@/lib/types";
@@ -17,12 +17,12 @@ import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
 export function RecipeList({
     recipes,
     tags,
-    recentlyCookedIds,
+    recentCookDays,
     cookedThisWeekIds,
 }: {
     recipes: RecipeWithTags[];
     tags: string[];
-    recentlyCookedIds: number[];
+    recentCookDays: RecentCookDay[];
     cookedThisWeekIds: number[];
 }) {
     const [nameFilter, setNameFilter] = useState<string>("");
@@ -37,7 +37,7 @@ export function RecipeList({
     const favoritesOnly = searchParams.get("fav") === "1";
     const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags, favoritesOnly });
     const isFiltering = nameFilter.trim() !== "" || selectedTags.length > 0 || favoritesOnly;
-    const recentlyCookedRecipes = isFiltering ? [] : recentRecipesInOrder(recipes, recentlyCookedIds);
+    const recentlyCookedRecipes = isFiltering ? [] : recentRecipesInOrder(recipes, recentCookDays);
     const hasFavorites = recipes.some((recipe) => recipe.favorite);
 
     return (
@@ -73,7 +73,7 @@ export function RecipeList({
                     className="mt-4.5 lg:mt-0 lg:col-start-2 lg:row-start-1"
                 />
             </div>
-            {recentlyCookedRecipes.length > 0 && <RecentlyCooked recipes={recentlyCookedRecipes} />}
+            {recentlyCookedRecipes.length > 0 && <RecentlyCooked cooks={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
                 <div className="flex items-baseline justify-between mt-7 mb-3">
                     <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
@@ -113,9 +113,12 @@ function knownTags(urlTags: string[], tags: string[]) {
     return [...new Set(known)];
 }
 
-function recentRecipesInOrder(recipes: RecipeWithTags[], ids: number[]) {
+function recentRecipesInOrder(recipes: RecipeWithTags[], cookDays: RecentCookDay[]) {
     const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-    return ids.map((id) => recipesById.get(id)).filter((recipe) => recipe !== undefined);
+    return cookDays.flatMap(({ recipeId, day }) => {
+        const recipe = recipesById.get(recipeId);
+        return recipe ? [{ recipe, day }] : [];
+    });
 }
 
 // Each writer reads the URL itself, so "Vše" can call both without the second overwriting the first.

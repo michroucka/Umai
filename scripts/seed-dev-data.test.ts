@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { cooks, ingredients, recipeTags, recipes, shoppingItems, shoppingRecipes, steps, tags } from "@/db/schema";
-import { listRecentlyCookedRecipeIds } from "@/lib/recipes/cooks";
+import { listRecentCooks } from "@/lib/recipes/cooks";
 import { parseScalable } from "@/lib/utils";
 import { clearRecipes, parseOptions, SAMPLE_RECIPES, seedDevData } from "./seed-dev-data.mjs";
 
@@ -81,8 +81,8 @@ describe("seedDevData", () => {
         expect(expectedNoteCount).toBeGreaterThan(0);
         expect((await db.select().from(cooks)).filter((cook) => cook.note !== null)).toHaveLength(expectedNoteCount);
 
-        const recentlyCookedNames = (await listRecentlyCookedRecipeIds()).map(
-            (id) => stored.find((recipe) => recipe.id === id)!.name,
+        const recentlyCookedNames = (await listRecentCooks()).map(
+            ({ recipeId }) => stored.find((recipe) => recipe.id === recipeId)!.name,
         );
         expect(recentlyCookedNames[0]).toBe("Kuřecí curry s rýží");
     });
