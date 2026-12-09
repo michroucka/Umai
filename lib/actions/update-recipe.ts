@@ -7,6 +7,7 @@ import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { parsePrepTime } from "@/lib/utils";
+import { normalizeAmountMax } from "@/lib/recipes/amount-range";
 import { requireDevice } from "@/lib/auth/session";
 import { parseTagsField } from "@/lib/recipes/tag-names";
 import { deleteUnusedTags, setRecipeTags } from "@/lib/recipes/tags";
@@ -45,6 +46,7 @@ export async function updateRecipe(recipeId: number, data: FormData) {
                     name: i.name as string,
                     note: (i.note as string) || null,
                     amount: (i.amount as number) || null,
+                    amountMax: normalizeAmountMax(i.amount as number, i.amountMax as number),
                     unit: i.unit as string,
                 })),
             )

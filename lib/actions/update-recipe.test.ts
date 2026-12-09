@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
     }),
 }));
 
-type IngredientRow = { name: string; note?: string; amount?: number; unit: string };
+type IngredientRow = { name: string; note?: string; amount?: number; amountMax?: number; unit: string };
 type StepRow = { content: string };
 type EditedRecipe = {
     name: string;
@@ -46,7 +46,7 @@ async function insertRecipe(name: string, fields: { image?: string; prepTime?: n
         .returning();
     await db.insert(ingredients).values([
         { recipeId: recipe.id, name: "Mouka", amount: 500, unit: "g", note: "hladká" },
-        { recipeId: recipe.id, name: "Mléko", amount: 0.5, unit: "l", note: null },
+        { recipeId: recipe.id, name: "Mléko", amount: 0.5, amountMax: 0.75, unit: "l", note: null },
         { recipeId: recipe.id, name: "Sůl", amount: null, unit: "špetka", note: null },
     ]);
     await db.insert(steps).values([
@@ -74,10 +74,11 @@ async function editFormFor(recipeId: number): Promise<EditedRecipe> {
         portions: recipe.portions,
         ...prepTime,
         image: recipe.image ?? undefined,
-        ingredients: recipe.ingredients.map(({ name, note, amount, unit }) => ({
+        ingredients: recipe.ingredients.map(({ name, note, amount, amountMax, unit }) => ({
             name,
             note: note ?? undefined,
             amount: amount ?? undefined,
+            amountMax: amountMax ?? undefined,
             unit,
         })),
         steps: recipe.steps.map(({ content }) => ({ content })),
@@ -105,7 +106,13 @@ async function submitEdit(recipeId: number, edited: EditedRecipe) {
 }
 
 function ingredientRows(recipe: Awaited<ReturnType<typeof loadRecipe>>) {
-    return recipe?.ingredients.map(({ name, amount, unit, note }) => ({ name, amount, unit, note }));
+    return recipe?.ingredients.map(({ name, amount, amountMax, unit, note }) => ({
+        name,
+        amount,
+        amountMax,
+        unit,
+        note,
+    }));
 }
 
 function stepRows(recipe: Awaited<ReturnType<typeof loadRecipe>>) {
@@ -148,6 +155,29 @@ describe("updateRecipe", () => {
         expect(stepRows(after)).toEqual(stepRows(before));
     });
 
+    it("keeps an amount range, even though the ingredients are inserted again", async () => {
+        const recipe = await insertRecipe("Palačinky");
+
+        await submitEdit(recipe.id, await editFormFor(recipe.id));
+
+        const milk = (await loadRecipe(recipe.id))?.ingredients.find((ingredient) => ingredient.name === "Mléko");
+        expect(milk).toMatchObject({ amount: 0.5, amountMax: 0.75 });
+    });
+
+    it("drops an upper end that is not above the amount", async () => {
+        const recipe = await insertRecipe("Palačinky");
+
+        await submitEdit(recipe.id, {
+            ...(await editFormFor(recipe.id)),
+            ingredients: [
+                { name: "Vejce", amount: 3, amountMax: 2, unit: "ks" },
+                { name: "Sůl", amountMax: 2, unit: "špetka" },
+            ],
+        });
+
+        expect((await loadRecipe(recipe.id))?.ingredients.map(({ amountMax }) => amountMax)).toEqual([null, null]);
+    });
+
     it("saves the edited fields, ingredients and steps, then opens the recipe", async () => {
         const recipe = await insertRecipe("Palačinky");
         const form = await editFormFor(recipe.id);
@@ -170,9 +200,9 @@ describe("updateRecipe", () => {
         const after = await loadRecipe(recipe.id);
         expect(after).toMatchObject({ name: "Lívance", description: null, portions: 6, prepTime: 30 });
         expect(ingredientRows(after)).toEqual([
-            { name: "Mouka", amount: 400, unit: "g", note: "polohrubá" },
-            { name: "Mléko", amount: 0.5, unit: "l", note: null },
-            { name: "Droždí", amount: 20, unit: "g", note: null },
+            { name: "Mouka", amount: 400, amountMax: null, unit: "g", note: "polohrubá" },
+            { name: "Mléko", amount: 0.5, amountMax: 0.75, unit: "l", note: null },
+            { name: "Droždí", amount: 20, amountMax: null, unit: "g", note: null },
         ]);
         expect(stepRows(after)).toEqual([
             { stepOrder: 0, content: "Smíchej mouku s mlékem." },

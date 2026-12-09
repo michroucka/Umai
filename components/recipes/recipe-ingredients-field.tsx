@@ -110,7 +110,12 @@ export function RecipeIngredientsField({
 
                                                     if (wasEmpty && newValue !== "" && isLast) {
                                                         append(
-                                                            { name: "", unit: "", amount: undefined },
+                                                            {
+                                                                name: "",
+                                                                unit: "",
+                                                                amount: undefined,
+                                                                amountMax: undefined,
+                                                            },
                                                             { shouldFocus: false },
                                                         );
                                                     }
@@ -156,7 +161,33 @@ export function RecipeIngredientsField({
                                                 value={(field.value as string | number | undefined) ?? ""}
                                                 onChange={(e) => field.onChange(e.target.value)}
                                                 aria-invalid={isSubmitted && !isLast && fieldState.invalid}
-                                                className="h-auto py-3 pl-3.5 font-bold tabular-nums md:text-base"
+                                                className="h-auto min-w-0 py-3 pl-3.5 font-bold tabular-nums md:text-base"
+                                            />
+                                        )}
+                                    />
+                                    <label
+                                        htmlFor={`${baseId}-ingredient-amount-max-${item.id}`}
+                                        className="shrink-0 px-1 text-[.85rem] text-rice-dim"
+                                    >
+                                        do
+                                    </label>
+                                    <Controller
+                                        name={`ingredients.${index}.amountMax`}
+                                        control={control}
+                                        render={({ field }) => (
+                                            <InputGroupInput
+                                                id={`${baseId}-ingredient-amount-max-${item.id}`}
+                                                type="text"
+                                                inputMode="decimal"
+                                                name={field.name}
+                                                ref={field.ref}
+                                                onBlur={field.onBlur}
+                                                value={(field.value as string | number | undefined) ?? ""}
+                                                onChange={(e) => field.onChange(e.target.value)}
+                                                aria-invalid={
+                                                    isSubmitted && !isLast && !!errors.ingredients?.[index]?.amountMax
+                                                }
+                                                className="h-auto min-w-0 py-3 pl-1 font-bold tabular-nums md:text-base"
                                             />
                                         )}
                                     />
@@ -178,6 +209,9 @@ export function RecipeIngredientsField({
                                         )}
                                     />
                                 </InputGroup>
+                                {isSubmitted && !isLast && errors.ingredients?.[index]?.amountMax && (
+                                    <FieldError className="mt-2" errors={[errors.ingredients[index].amountMax]} />
+                                )}
                                 {isSubmitted && !isLast && errors.ingredients?.[index]?.unit && (
                                     <FieldError
                                         className="mt-2 w-1/2 ms-auto"

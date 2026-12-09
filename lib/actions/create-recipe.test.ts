@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
     }),
 }));
 
-type IngredientRow = { name: string; note?: string; amount?: number; unit: string };
+type IngredientRow = { name: string; note?: string; amount?: number; amountMax?: number; unit: string };
 type StepRow = { content: string };
 
 // Mirrors what components/recipe-form.tsx sends: the ingredient list always ends with an empty row.
@@ -80,7 +80,7 @@ describe("createRecipe", () => {
                 minutes: 15,
                 ingredients: [
                     { name: "Rýže", amount: 300, unit: "g" },
-                    { name: "Vejce", amount: 2, unit: "ks", note: "rozšlehaná" },
+                    { name: "Vejce", amount: 2, amountMax: 3, unit: "ks", note: "rozšlehaná" },
                     { name: "Sójová omáčka", amount: 1.5, unit: "lžíce" },
                 ],
                 steps: [{ content: "Rozpal wok." }, { content: "Osmahni rýži." }, { content: "Přidej vejce." }],
@@ -95,10 +95,18 @@ describe("createRecipe", () => {
             prepTime: 75,
             image: null,
         });
-        expect(recipe.ingredients.map(({ name, amount, unit, note }) => ({ name, amount, unit, note }))).toEqual([
-            { name: "Rýže", amount: 300, unit: "g", note: null },
-            { name: "Vejce", amount: 2, unit: "ks", note: "rozšlehaná" },
-            { name: "Sójová omáčka", amount: 1.5, unit: "lžíce", note: null },
+        expect(
+            recipe.ingredients.map(({ name, amount, amountMax, unit, note }) => ({
+                name,
+                amount,
+                amountMax,
+                unit,
+                note,
+            })),
+        ).toEqual([
+            { name: "Rýže", amount: 300, amountMax: null, unit: "g", note: null },
+            { name: "Vejce", amount: 2, amountMax: 3, unit: "ks", note: "rozšlehaná" },
+            { name: "Sójová omáčka", amount: 1.5, amountMax: null, unit: "lžíce", note: null },
         ]);
         expect(recipe.steps.map(({ stepOrder, content }) => ({ stepOrder, content }))).toEqual([
             { stepOrder: 0, content: "Rozpal wok." },

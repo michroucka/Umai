@@ -27,6 +27,11 @@ import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 
 export type RecipeFormValues = z.input<typeof recipeSchema>;
 
+function normalizeDecimalInput(value: unknown) {
+    const normalized = typeof value === "string" ? value.replace(",", ".") : value;
+    return normalized === "" ? undefined : normalized;
+}
+
 const recipeSchema = z.object({
     name: z.string().min(1, "Název je povinný"),
     description: z.string().optional(),
@@ -48,16 +53,19 @@ const recipeSchema = z.object({
                 .object({
                     name: z.string(),
                     note: z.string().optional(),
-                    amount: z.preprocess((val) => {
-                        const normalized = typeof val === "string" ? val.replace(",", ".") : val;
-                        return normalized === "" ? undefined : normalized;
-                    }, z.coerce.number().min(0.1).optional()),
+                    amount: z.preprocess(normalizeDecimalInput, z.coerce.number().min(0.1).optional()),
+                    amountMax: z.preprocess(normalizeDecimalInput, z.coerce.number().min(0.1).optional()),
                     unit: z.string(),
                 })
                 .refine((ing) => ing.name === "" || ing.unit !== "", {
                     message: "Jednotka je povinná",
                     path: ["unit"],
-                }),
+                })
+                .refine(
+                    (ing) =>
+                        ing.name === "" || ing.amountMax === undefined || (!!ing.amount && ing.amountMax > ing.amount),
+                    { message: "Musí být víc než množství", path: ["amountMax"] },
+                ),
         )
         .refine((list) => list.slice(0, -1).some((i) => i.name.trim() !== ""), {
             message: "Přidej alespoň jednu ingredienci",
@@ -86,13 +94,14 @@ function mapToFormValues(recipe: RecipeWithDetails) {
         portions: recipe.portions,
 
         ingredients: [
-            ...recipe.ingredients.map(({ name, note, amount, unit }) => ({
+            ...recipe.ingredients.map(({ name, note, amount, amountMax, unit }) => ({
                 name,
                 note: note ?? undefined,
                 amount: amount ?? undefined,
+                amountMax: amountMax ?? undefined,
                 unit,
             })),
-            { name: "", note: undefined, amount: undefined, unit: "" },
+            { name: "", note: undefined, amount: undefined, amountMax: undefined, unit: "" },
         ],
         steps: recipe.steps.map(({ content }) => ({ content })),
         tags: recipe.tags,
@@ -120,7 +129,7 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
                 amount: amount || undefined,
                 unit,
             })),
-            { name: "", note: undefined, amount: undefined, unit: "" },
+            { name: "", note: undefined, amount: undefined, amountMax: undefined, unit: "" },
         ],
         steps: steps.length > 0 ? steps : [{ content: "" }],
         tags: recipe.tags,
@@ -133,7 +142,7 @@ const emptyFormValues: RecipeFormValues = {
     portions: 2,
     hours: 0,
     minutes: 0,
-    ingredients: [{ name: "", unit: "", amount: undefined }],
+    ingredients: [{ name: "", unit: "", amount: undefined, amountMax: undefined }],
     steps: [{ content: "" }],
     tags: [],
 };
