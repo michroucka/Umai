@@ -1,3 +1,18 @@
+// Shared by the import and the upgrade prompt: both must put every ingredient amount into the steps.
+export const STEP_AMOUNT_RULES = `## Množství v krocích (POVINNÉ)
+
+- Ke každé surovině doplň její množství do kroku, ve kterém se používá, i když ho původní kroky neuvádějí, a zapiš ho ve {složených závorkách}, např. "Přidejte {200 g} mouky".
+- Množství vlož do věty tak, jak by ho napsal člověk: před název suroviny, a surovinu podle toho vyskloňuj (typicky do 2. pádu). Nikdy ho nepřipisuj za surovinu ani do kulatých závorek.
+- Kvůli doplněnému množství klidně změň pád, slovosled i formulaci věty. Zachovej ale význam kroku.
+- Pokud se surovina používá ve více krocích a z receptu není jasné, jak se její množství mezi ně dělí, množství nedoplňuj.
+- Suroviny bez množství (sůl, pepř "podle chuti") nech v krocích bez množství.
+
+Příklady doplnění množství:
+- ✅ "Přidejte {2 lžíce} cukru."  ❌ "Přidejte cukr ({2 lžíce})."  ❌ "Přidejte cukr {2 lžíce}."
+- ✅ "Vmíchejte {250 g} mouky a {125 ml} mléka."  ❌ "Vmíchejte mouku ({250 g}) a mléko ({125 ml})."
+- ✅ "Rozšlehejte {4} vejce."  ❌ "Rozšlehejte vejce ({4})."
+- ✅ "{100 g} másla utřete s {150 g} cukru do pěny."  ❌ "Máslo ({100 g}) utřete s cukrem ({150 g}) do pěny."`;
+
 export const SCALABLE_AMOUNT_RULES = `## Přepočítávaná množství (POVINNÉ)
 
 Aplikace přepočítává množství podle počtu porcí. V textu kroků (steps) a poznámek surovin (note) to funguje jen pro množství zapsaná ve složených závorkách. Proto KAŽDÉ množství suroviny, které v kroku nebo v note uvedeš, MUSÍ být ve složených závorkách – bez výjimky, i když je stejné jako v seznamu surovin.

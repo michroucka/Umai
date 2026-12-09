@@ -6,7 +6,7 @@ import * as z from "zod";
 import { UNITS } from "@/lib/units";
 import { capitalize, fetchRecipeSource, parseUrl } from "@/lib/import/recipe-source";
 import { requireDevice } from "@/lib/auth/session";
-import { SCALABLE_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
+import { SCALABLE_AMOUNT_RULES, STEP_AMOUNT_RULES } from "@/lib/import/scalable-amount-rules";
 import { describeAnthropicError } from "@/lib/ai/anthropic-errors";
 import { buildImportMessage } from "@/lib/import/import-prompt";
 import { withExistingSpelling } from "@/lib/recipes/tag-names";
@@ -58,6 +58,8 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - description je krátký popis (1–2 věty), nebo null.
 - tags: 1–4 krátké štítky (kategorie, kuchyně, typ jídla, např. Polévka, Česká, Rychlovka). Přednostně vyber ze seznamu existujících štítků v přesném znění; nový navrhni jen, když žádný existující nesedí.
 - Nic si nevymýšlej – pokud nějaká informace v podkladech není, použij null.
+
+${STEP_AMOUNT_RULES}
 
 ${SCALABLE_AMOUNT_RULES}
 
