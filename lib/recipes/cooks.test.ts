@@ -7,7 +7,7 @@ import {
     getLastCookedAt,
     insertCook,
     listCookNotes,
-    listRecentlyCookedRecipeIds,
+    listRecentCooks,
     listRecipeIdsCookedSince,
     normalizeCookNote,
     setCookNote,
@@ -26,7 +26,7 @@ beforeEach(async () => {
     await db.delete(recipes);
 });
 
-describe("listRecentlyCookedRecipeIds", () => {
+describe("listRecentCooks", () => {
     it("lists each recipe once, the most recently cooked first", async () => {
         const a = await insertRecipe("A");
         const b = await insertRecipe("B");
@@ -35,7 +35,10 @@ describe("listRecentlyCookedRecipeIds", () => {
         insertCook(b.id, day(2));
         insertCook(a.id, day(3));
 
-        expect(await listRecentlyCookedRecipeIds()).toEqual([a.id, b.id]);
+        expect(await listRecentCooks()).toEqual([
+            { recipeId: a.id, lastCookedAt: day(3).toISOString() },
+            { recipeId: b.id, lastCookedAt: day(2).toISOString() },
+        ]);
     });
 
     it("returns at most 6 recipes by default", async () => {
@@ -44,7 +47,7 @@ describe("listRecentlyCookedRecipeIds", () => {
             insertCook(recipe.id, day(n));
         }
 
-        expect(await listRecentlyCookedRecipeIds()).toHaveLength(6);
+        expect(await listRecentCooks()).toHaveLength(6);
     });
 
     it("drops the cooks of a deleted recipe", async () => {
@@ -55,7 +58,7 @@ describe("listRecentlyCookedRecipeIds", () => {
 
         await db.delete(recipes).where(eq(recipes.id, a.id));
 
-        expect(await listRecentlyCookedRecipeIds()).toEqual([b.id]);
+        expect((await listRecentCooks()).map((cook) => cook.recipeId)).toEqual([b.id]);
         expect((await db.select().from(cooks)).filter((cook) => cook.recipeId === a.id)).toEqual([]);
     });
 });

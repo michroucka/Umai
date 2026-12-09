@@ -70,7 +70,7 @@ describe("RecipeList search", () => {
             recipe(1, "Gulášová polévka", [], false, ["Hovězí plec", "Brambory"]),
             recipe(2, "Svíčková", [], false, ["Hovězí svíčková", "Smetana"]),
         ];
-        render(<RecipeList recipes={withIngredients} tags={[]} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={withIngredients} tags={[]} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "smetana");
 
@@ -82,7 +82,7 @@ describe("RecipeList search", () => {
 describe("RecipeList tag filter", () => {
     it("ignores an unknown tag in the URL", () => {
         window.history.replaceState(null, "", "/?tag=Neexistuje");
-        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         expect(screen.getByText("Gulášová polévka")).toBeTruthy();
         expect(screen.getByText("Svíčková")).toBeTruthy();
@@ -91,7 +91,7 @@ describe("RecipeList tag filter", () => {
 
     it("shows the filtered empty state without a create button", async () => {
         const user = userEvent.setup();
-        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "svíčková");
         await user.click(chip("Polévka"));
@@ -104,7 +104,7 @@ describe("RecipeList tag filter", () => {
     it("writes the selected tag to the URL", async () => {
         const user = userEvent.setup();
         const replaceState = vi.spyOn(window.history, "replaceState");
-        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.click(chip("Česká"));
 
@@ -114,7 +114,7 @@ describe("RecipeList tag filter", () => {
     });
 
     it("hides the chip row when no tags exist", () => {
-        render(<RecipeList recipes={recipes} tags={[]} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={[]} recentCookDays={[]} cookedThisWeekIds={[]} />);
         expect(screen.queryByRole("group", { name: "Filtr štítků" })).toBeNull();
     });
 });
@@ -135,9 +135,7 @@ describe("RecipeList favorites filter", () => {
         const user = userEvent.setup();
         window.history.replaceState(null, "", "/?tag=Asie");
         const replaceState = vi.spyOn(window.history, "replaceState");
-        render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />,
-        );
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.click(favoriteChip());
 
@@ -147,7 +145,7 @@ describe("RecipeList favorites filter", () => {
 
     it("shows the empty state when no recipe is a favorite", () => {
         window.history.replaceState(null, "", "/?fav=1");
-        render(<RecipeList recipes={recipes} tags={tags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         expect(screen.getByText("Nic takového")).toBeTruthy();
         expect(screen.queryByText("Vytvořit recept")).toBeNull();
@@ -155,9 +153,7 @@ describe("RecipeList favorites filter", () => {
 
     it("shows the empty state when no favorite has the tag", () => {
         window.history.replaceState(null, "", "/?fav=1&tag=Asie");
-        render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />,
-        );
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         expect(screen.getByText("Nic takového")).toBeTruthy();
     });
@@ -166,9 +162,7 @@ describe("RecipeList favorites filter", () => {
         const user = userEvent.setup();
         window.history.replaceState(null, "", "/?fav=1&tag=%C4%8Cesk%C3%A1");
         const replaceState = vi.spyOn(window.history, "replaceState");
-        render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />,
-        );
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.click(chip("Vše"));
 
@@ -180,7 +174,7 @@ describe("RecipeList favorites filter", () => {
         const user = userEvent.setup();
         window.history.replaceState(null, "", "/?fav=1");
         const replaceState = vi.spyOn(window.history, "replaceState");
-        render(<RecipeList recipes={recipes} tags={[]} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={recipes} tags={[]} recentCookDays={[]} cookedThisWeekIds={[]} />);
 
         await user.click(chip("Vše"));
 
@@ -188,7 +182,7 @@ describe("RecipeList favorites filter", () => {
     });
 
     it("shows the chip row for a favorite even without tags", () => {
-        render(<RecipeList recipes={favoriteRecipes} tags={[]} recentlyCookedIds={[]} cookedThisWeekIds={[]} />);
+        render(<RecipeList recipes={favoriteRecipes} tags={[]} recentCookDays={[]} cookedThisWeekIds={[]} />);
         expect(favoriteChip()).toBeTruthy();
     });
 });
@@ -203,26 +197,38 @@ describe("RecipeList recently cooked strip", () => {
             <RecipeList
                 recipes={favoriteRecipes}
                 tags={favoriteTags}
-                recentlyCookedIds={[3, 99, 1]}
+                recentCookDays={[
+                    { recipeId: 3, day: "včera" },
+                    { recipeId: 99, day: "dnes" },
+                    { recipeId: 1, day: "12. 11." },
+                ]}
                 cookedThisWeekIds={[]}
             />,
         );
 
         const headings = within(strip()!).getAllByRole("heading", { level: 3 });
         expect(headings.map((heading) => heading.textContent)).toEqual(["Pad thai", "Miso polévka"]);
+        const links = within(strip()!).getAllByRole("link");
+        expect(links.map((link) => link.textContent)).toEqual([
+            expect.stringContaining("Vařeno včera"),
+            expect.stringContaining("Vařeno 12. 11."),
+        ]);
     });
 
     it("is absent without cooked recipes", () => {
-        render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[]} cookedThisWeekIds={[]} />,
-        );
+        render(<RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentCookDays={[]} cookedThisWeekIds={[]} />);
         expect(strip()).toBeNull();
     });
 
     it("is absent while searching", async () => {
         const user = userEvent.setup();
         render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[1]} cookedThisWeekIds={[]} />,
+            <RecipeList
+                recipes={favoriteRecipes}
+                tags={favoriteTags}
+                recentCookDays={[{ recipeId: 1, day: "dnes" }]}
+                cookedThisWeekIds={[]}
+            />,
         );
 
         await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "mi");
@@ -233,7 +239,12 @@ describe("RecipeList recently cooked strip", () => {
     it("is absent with the favorites filter", () => {
         window.history.replaceState(null, "", "/?fav=1");
         render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[2]} cookedThisWeekIds={[]} />,
+            <RecipeList
+                recipes={favoriteRecipes}
+                tags={favoriteTags}
+                recentCookDays={[{ recipeId: 2, day: "dnes" }]}
+                cookedThisWeekIds={[]}
+            />,
         );
         expect(strip()).toBeNull();
     });
@@ -241,7 +252,12 @@ describe("RecipeList recently cooked strip", () => {
     it("is absent with a tag filter", () => {
         window.history.replaceState(null, "", "/?tag=Asie");
         render(
-            <RecipeList recipes={favoriteRecipes} tags={favoriteTags} recentlyCookedIds={[1]} cookedThisWeekIds={[]} />,
+            <RecipeList
+                recipes={favoriteRecipes}
+                tags={favoriteTags}
+                recentCookDays={[{ recipeId: 1, day: "dnes" }]}
+                cookedThisWeekIds={[]}
+            />,
         );
         expect(strip()).toBeNull();
     });

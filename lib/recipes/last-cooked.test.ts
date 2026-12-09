@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatLastCooked, formatPragueDate, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
+import {
+    formatCookedDay,
+    formatLastCooked,
+    formatPragueDate,
+    startOfPragueDayDaysAgo,
+} from "@/lib/recipes/last-cooked";
 
 const now = new Date("2026-12-06T10:00:00Z");
 
@@ -49,5 +54,20 @@ describe("formatPragueDate", () => {
     it("writes the Prague date without leading zeros", () => {
         expect(formatPragueDate("2026-12-06T23:30:00.000Z")).toBe("7. 12. 2026");
         expect(formatPragueDate("2026-03-05T10:00:00.000Z")).toBe("5. 3. 2026");
+    });
+});
+
+describe("formatCookedDay", () => {
+    it("says dnes and včera by Prague calendar days", () => {
+        expect(formatCookedDay("2026-12-05T23:30:00Z", now)).toBe("dnes");
+        expect(formatCookedDay("2026-12-05T22:30:00Z", now)).toBe("včera");
+    });
+
+    it("shows day and month for older cooks this year", () => {
+        expect(formatCookedDay("2026-11-12T10:00:00Z", now)).toBe("12. 11.");
+    });
+
+    it("adds the year for cooks from another year", () => {
+        expect(formatCookedDay("2025-11-12T10:00:00Z", now)).toBe("12. 11. 2025");
     });
 });
