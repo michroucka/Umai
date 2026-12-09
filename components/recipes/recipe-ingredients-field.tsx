@@ -159,7 +159,10 @@ export function RecipeIngredientsField({
                                                 ref={field.ref}
                                                 onBlur={field.onBlur}
                                                 value={(field.value as string | number | undefined) ?? ""}
-                                                onChange={(e) => field.onChange(e.target.value)}
+                                                onChange={(e) => {
+                                                    field.onChange(e.target.value);
+                                                    void trigger("ingredients");
+                                                }}
                                                 aria-invalid={isSubmitted && !isLast && fieldState.invalid}
                                                 className="h-auto min-w-0 py-3 pl-3.5 font-bold tabular-nums md:text-base"
                                             />
@@ -183,7 +186,10 @@ export function RecipeIngredientsField({
                                                 ref={field.ref}
                                                 onBlur={field.onBlur}
                                                 value={(field.value as string | number | undefined) ?? ""}
-                                                onChange={(e) => field.onChange(e.target.value)}
+                                                onChange={(e) => {
+                                                    field.onChange(e.target.value);
+                                                    void trigger("ingredients");
+                                                }}
                                                 aria-invalid={
                                                     isSubmitted && !isLast && !!errors.ingredients?.[index]?.amountMax
                                                 }

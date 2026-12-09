@@ -255,6 +255,19 @@ describe("RecipeForm", () => {
             expect(createRecipeMock).not.toHaveBeenCalled();
         });
 
+        it("clears the range error once the amount is lowered", async () => {
+            const user = renderNewForm(importedPancakes);
+            await user.type(amountMaxInputs()[0], "400");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+            expect(await screen.findByText("Musí být víc než množství")).toBeTruthy();
+
+            const amountInput = document.querySelector<HTMLInputElement>('input[name="ingredients.0.amount"]')!;
+            await user.clear(amountInput);
+            await user.type(amountInput, "300");
+
+            await waitFor(() => expect(screen.queryByText("Musí být víc než množství")).toBeNull());
+        });
+
         it("refuses an upper end without an amount", async () => {
             const user = renderNewForm({
                 ...importedPancakes,
