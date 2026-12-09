@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 import { FAKE_ANTHROPIC_URL } from "../playwright.config";
 import { deleteOpenRecipe, pairDevice } from "./helpers";
 
+const TWO_BY_TWO_PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP4z8DAAMIM////ZwAAHu8E/KPItPcAAAAASUVORK5CYII=",
+    "base64",
+);
+
 // The import talks to e2e/fake-anthropic-api.mjs, which always answers with a Guacamole recipe.
 test("import a recipe from text, review it in the form and save it", async ({ page, request }) => {
     await pairDevice(page);
@@ -26,6 +31,33 @@ test("import a recipe from text, review it in the form and save it", async ({ pa
     await expect(page.getByRole("heading", { name: "Guacamole" })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "Avokádo" })).toContainText("2–3 ks");
     await expect(page.getByText("Rozmačkej 2–3 avokáda vidličkou a zakápni limetkou.")).toBeVisible();
+
+    await deleteOpenRecipe(page);
+    await expect(page.getByText("Guacamole")).toBeHidden();
+});
+
+test("import a recipe from photos and save it", async ({ page, request }) => {
+    await pairDevice(page);
+    await page.goto("/recipes/new");
+    await page.getByRole("button", { name: "Fotka" }).click();
+    await page.getByLabel("Přidat fotky").setInputFiles([
+        { name: "recept-1.png", mimeType: "image/png", buffer: TWO_BY_TWO_PNG },
+        { name: "recept-2.png", mimeType: "image/png", buffer: TWO_BY_TWO_PNG },
+    ]);
+    await page.getByRole("button", { name: "Importovat" }).click();
+
+    await expect(page.getByLabel("Název receptu")).toHaveValue("Guacamole");
+    const sentRequest = await (await request.get(`${FAKE_ANTHROPIC_URL}/last-request`)).json();
+    const imageBlocks = sentRequest.messages[0].content.filter((block: { type: string }) => block.type === "image");
+    expect(imageBlocks).toHaveLength(2);
+    for (const block of imageBlocks) {
+        expect(block.source.media_type).toBe("image/jpeg");
+    }
+
+    await page.getByRole("button", { name: "Uložit" }).click();
+    await expect(page).toHaveURL("/");
+    await page.getByText("Guacamole").click();
+    await expect(page.getByRole("heading", { name: "Guacamole" })).toBeVisible();
 
     await deleteOpenRecipe(page);
     await expect(page.getByText("Guacamole")).toBeHidden();

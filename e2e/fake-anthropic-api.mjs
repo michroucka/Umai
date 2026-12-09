@@ -2,7 +2,8 @@
 // so the browser cannot mock it. playwright.config.ts starts it on the port given as the first
 // argument and points ANTHROPIC_BASE_URL here.
 //
-// POST /v1/messages     answers with FAKE_RECIPE as structured output, or a 400 when the text contains "CHYBA";
+// POST /v1/messages     answers with FAKE_RECIPE as structured output, or a 400 when the text contains "CHYBA"
+//                       (a photo import request with image blocks is answered the same way);
 //                       a recipe upgrade request (system prompt "vylepšuje uložený recept") gets the recipe's own
 //                       steps with a scalable amount appended instead
 // GET  /last-request    returns the body of the last POST, so a test can check what the app sent
