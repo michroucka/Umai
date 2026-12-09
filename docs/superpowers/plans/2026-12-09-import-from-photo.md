@@ -40,10 +40,12 @@ result handling with `importRecipe`.
 ### Task 1: Server side – photo message, validation and action
 
 **Files:**
+
 - Modify: `lib/import/import-prompt.ts`, `lib/import/import-prompt.test.ts`
 - Modify: `lib/actions/import-recipe.ts`
 
 **Interfaces:**
+
 - Produces (`lib/import/import-prompt.ts`):
   - `export const MAX_IMPORT_PHOTOS = 8`
   - `export const MAX_PHOTO_BASE64_LENGTH = 2_000_000`
@@ -56,55 +58,55 @@ result handling with `importRecipe`.
 
 ```ts
 describe("buildPhotoImportContent", () => {
-    it("puts the photos in order before the text", () => {
-        expect(buildPhotoImportContent(["AAA", "BBB"], "bez cibule", ["Polévka"])).toEqual([
-            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAA" } },
-            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "BBB" } },
-            {
-                type: "text",
-                text: "Fotky receptu (2) v pořadí stránek.\n\nDoplňující pokyny uživatele:\nbez cibule\n\nExistující štítky: Polévka",
-            },
-        ]);
-    });
+  it("puts the photos in order before the text", () => {
+    expect(buildPhotoImportContent(["AAA", "BBB"], "bez cibule", ["Polévka"])).toEqual([
+      { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAA" } },
+      { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "BBB" } },
+      {
+        type: "text",
+        text: "Fotky receptu (2) v pořadí stránek.\n\nDoplňující pokyny uživatele:\nbez cibule\n\nExistující štítky: Polévka",
+      },
+    ]);
+  });
 });
 
 describe("validateImportPhotos", () => {
-    it("accepts 1 to 8 base64 strings", () => {
-        expect(validateImportPhotos(["QUJD"])).toBeNull();
-        expect(validateImportPhotos(Array(8).fill("QUJD"))).toBeNull();
-    });
-    it("refuses an empty list", () => {
-        expect(validateImportPhotos([])).toBe("Přidej aspoň jednu fotku.");
-    });
-    it("refuses more than 8 photos", () => {
-        expect(validateImportPhotos(Array(9).fill("QUJD"))).toBe("Najednou jde nahrát nejvýš 8 fotek.");
-    });
-    it("refuses non-strings, non-base64 and oversized photos", () => {
-        const invalid = "Fotku se nepodařilo zpracovat.";
-        expect(validateImportPhotos("QUJD")).toBe(invalid);
-        expect(validateImportPhotos([42])).toBe(invalid);
-        expect(validateImportPhotos(["data:image/jpeg;base64,QUJD"])).toBe(invalid);
-        expect(validateImportPhotos(["A".repeat(MAX_PHOTO_BASE64_LENGTH + 1)])).toBe(invalid);
-    });
+  it("accepts 1 to 8 base64 strings", () => {
+    expect(validateImportPhotos(["QUJD"])).toBeNull();
+    expect(validateImportPhotos(Array(8).fill("QUJD"))).toBeNull();
+  });
+  it("refuses an empty list", () => {
+    expect(validateImportPhotos([])).toBe("Přidej aspoň jednu fotku.");
+  });
+  it("refuses more than 8 photos", () => {
+    expect(validateImportPhotos(Array(9).fill("QUJD"))).toBe("Najednou jde nahrát nejvýš 8 fotek.");
+  });
+  it("refuses non-strings, non-base64 and oversized photos", () => {
+    const invalid = "Fotku se nepodařilo zpracovat.";
+    expect(validateImportPhotos("QUJD")).toBe(invalid);
+    expect(validateImportPhotos([42])).toBe(invalid);
+    expect(validateImportPhotos(["data:image/jpeg;base64,QUJD"])).toBe(invalid);
+    expect(validateImportPhotos(["A".repeat(MAX_PHOTO_BASE64_LENGTH + 1)])).toBe(invalid);
+  });
 });
 ```
 
 - [ ] **Step 2: Run `npx vitest run lib/import/import-prompt.test.ts`** – expected FAIL (not exported).
 
 - [ ] **Step 3: Implement both helpers.** The text block reuses `buildImportMessage` with the source
-  `Fotky receptu (${photos.length}) v pořadí stránek.`. Base64 check: `/^[A-Za-z0-9+/]+={0,2}$/`.
+      `Fotky receptu (${photos.length}) v pořadí stránek.`. Base64 check: `/^[A-Za-z0-9+/]+={0,2}$/`.
 
 - [ ] **Step 4: Run the test again** – expected PASS.
 
 - [ ] **Step 5: Refactor `lib/actions/import-recipe.ts`.** Move the Claude call and result handling from
-  `importRecipe` into a private `async function requestImportedRecipe(content: string | Anthropic.Beta.BetaContentBlockParam[], existingTags: string[]): Promise<ImportResult>`
-  (not exported). `importRecipe` keeps its behavior. Add `importRecipeFromPhotos`: `requireDevice()`, the
-  `ANTHROPIC_API_KEY` check, `validateImportPhotos`, `listTagNames()`, then `requestImportedRecipe` with
-  `buildPhotoImportContent`, and set `imageUrl: null` on success.
-  Extend `SYSTEM_PROMPT`: the second paragraph also lists "nebo jako fotky stránek kuchařky či ručně psaného receptu",
-  and add a rule: "- U fotek: recept může pokračovat přes víc fotek v daném pořadí; jiné recepty na stejné stránce
-  vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null."
-  Error message for `max_tokens` stays.
+      `importRecipe` into a private `async function requestImportedRecipe(content: string | Anthropic.Beta.BetaContentBlockParam[], existingTags: string[]): Promise<ImportResult>`
+      (not exported). `importRecipe` keeps its behavior. Add `importRecipeFromPhotos`: `requireDevice()`, the
+      `ANTHROPIC_API_KEY` check, `validateImportPhotos`, `listTagNames()`, then `requestImportedRecipe` with
+      `buildPhotoImportContent`, and set `imageUrl: null` on success.
+      Extend `SYSTEM_PROMPT`: the second paragraph also lists "nebo jako fotky stránek kuchařky či ručně psaného receptu",
+      and add a rule: "- U fotek: recept může pokračovat přes víc fotek v daném pořadí; jiné recepty na stejné stránce
+      vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null."
+      Error message for `max_tokens` stays.
 
 - [ ] **Step 6: Run `npm run typecheck && npx vitest run lib/import`** – expected PASS.
 
@@ -113,11 +115,13 @@ describe("validateImportPhotos", () => {
 ### Task 2: Client – resize and the "Fotka" source
 
 **Files:**
+
 - Create: `lib/import/resize-photo.ts`
 - Modify: `components/recipes/recipe-add-flow.tsx`, `components/recipes/recipe-add-flow.test.tsx`
 - Modify: `components/recipes/recipe-form-tips.tsx` (`ImportTips` source type gets `"photo"`)
 
 **Interfaces:**
+
 - Consumes: `importRecipeFromPhotos`, `MAX_IMPORT_PHOTOS` from Task 1.
 - Produces: `export async function resizePhoto(file: File): Promise<string>` – base64 JPEG without prefix;
   uses `createImageBitmap`, `OffscreenCanvas` is not required (use a `document.createElement("canvas")` and
@@ -125,9 +129,9 @@ describe("validateImportPhotos", () => {
   (jsdom has no canvas); covered by E2E in Task 3.
 
 - [ ] **Step 1: Write failing component tests in `recipe-add-flow.test.tsx`.** Mock
-  `@/lib/import/resize-photo` (`resizePhoto: vi.fn(async (file) => \`b64-${file.name}\`)`) and add
-  `importRecipeFromPhotos: vi.fn()` to the import-recipe mock. `URL.createObjectURL` is missing in jsdom: stub it.
-  Tests (pick files with `userEvent.upload(screen.getByLabelText("Přidat fotky"), files)`):
+      `@/lib/import/resize-photo` (`resizePhoto: vi.fn(async (file) => \`b64-${file.name}\`)`) and add
+`importRecipeFromPhotos: vi.fn()`to the import-recipe mock.`URL.createObjectURL`is missing in jsdom: stub it.
+Tests (pick files with`userEvent.upload(screen.getByLabelText("Přidat fotky"), files)`):
   - "imports the picked photos in order with the instructions": switch to "Fotka", upload `a.jpg`, `b.jpg`, fill
     instructions "bez cibule", click "Importovat" -> `importRecipeFromPhotos` called with
     `(["b64-a.jpg", "b64-b.jpg"], "bez cibule")` and the form opens with the imported name.
@@ -164,24 +168,25 @@ describe("validateImportPhotos", () => {
 ### Task 3: E2E and docs
 
 **Files:**
+
 - Modify: `e2e/fake-anthropic-api.mjs`, `e2e/import.spec.ts`
 - Modify: `CLAUDE.md` (new "Import from a photo" note), `docs/superpowers/plans/2026-11-21-umai-roadmap.md`
   (tick "Import from a photo")
 
 - [ ] **Step 1: Fake API.** Requests whose first message content has an `image` block are answered with
-  `FAKE_RECIPE` (already the default); only update the header comment to say image requests are accepted. Make
-  `buildUpgradeAnswer`-style text joining skip image blocks if touched.
+      `FAKE_RECIPE` (already the default); only update the header comment to say image requests are accepted. Make
+      `buildUpgradeAnswer`-style text joining skip image blocks if touched.
 
 - [ ] **Step 2: Add the E2E test** "import a recipe from photos" in `e2e/import.spec.ts`: pair, open
-  `/recipes/new`, click "Fotka", `setInputFiles` on the label "Přidat fotky" with two in-memory PNG files
-  (a valid 2×2 PNG buffer), click "Importovat", expect the name "Guacamole", then read `/last-request` and expect
-  two `image` blocks with `media_type: "image/jpeg"`. Save, open the recipe and delete it with `deleteOpenRecipe`.
+      `/recipes/new`, click "Fotka", `setInputFiles` on the label "Přidat fotky" with two in-memory PNG files
+      (a valid 2×2 PNG buffer), click "Importovat", expect the name "Guacamole", then read `/last-request` and expect
+      two `image` blocks with `media_type: "image/jpeg"`. Save, open the recipe and delete it with `deleteOpenRecipe`.
 
 - [ ] **Step 3: Run `npm run test:e2e -- import`** (use `E2E_PORT` when 3100 is taken) – expected PASS.
 
 - [ ] **Step 4: Docs.** CLAUDE.md: photos are resized in the browser (`lib/import/resize-photo.ts`, 1600 px JPEG),
-  sent to `importRecipeFromPhotos` (max 8, checked by `validateImportPhotos`), one Claude request, `imageUrl` null;
-  the fake API accepts image requests. Tick the roadmap item.
+      sent to `importRecipeFromPhotos` (max 8, checked by `validateImportPhotos`), one Claude request, `imageUrl` null;
+      the fake API accepts image requests. Tick the roadmap item.
 
 - [ ] **Step 5: Run `npm run format && npm run lint && npm run typecheck && npm test`** – expected PASS.
 
