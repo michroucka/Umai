@@ -95,9 +95,12 @@ function RecipeImportView({
     const canImport = source === "photo" ? photos.length > 0 : textInput.trim() !== "";
 
     async function importFromPhotos(): Promise<ImportResult> {
-        let resizedPhotos: string[];
+        const resizedPhotos: string[] = [];
         try {
-            resizedPhotos = await Promise.all(photos.map(resizePhoto));
+            // One at a time: several decoded full-size photos at once exceed iOS Safari's memory limit.
+            for (const photo of photos) {
+                resizedPhotos.push(await resizePhoto(photo));
+            }
         } catch {
             return { ok: false, error: PHOTO_READ_ERROR };
         }
@@ -250,9 +253,8 @@ function PhotoPicker({
                 accept="image/*"
                 multiple
                 aria-label="Přidat fotky"
-                tabIndex={-1}
                 disabled={disabled || isFull}
-                className="sr-only"
+                className="hidden"
                 onChange={(event) => {
                     addPhotos(Array.from(event.target.files ?? []));
                     // Lets the same files be picked again; the input would not fire change otherwise.
@@ -291,7 +293,7 @@ function PhotoPicker({
                 </Button>
             )}
             {droppedOverLimit && (
-                <p className="mt-2 text-[.85rem] text-rice-dim">
+                <p role="status" className="mt-2 text-[.85rem] text-rice-dim">
                     Najednou jde nahrát nejvýš {MAX_IMPORT_PHOTOS} fotek.
                 </p>
             )}

@@ -8,15 +8,22 @@ export async function resizePhoto(file: File): Promise<string> {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Canvas 2D context is not available.");
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
+    try {
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas 2D context is not available.");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
-    const base64 = await canvasToJpegBase64(canvas, PHOTO_QUALITY);
-    return base64.length > MAX_PHOTO_BASE64_LENGTH ? canvasToJpegBase64(canvas, PHOTO_FALLBACK_QUALITY) : base64;
+        const base64 = await canvasToJpegBase64(canvas, PHOTO_QUALITY);
+        return base64.length > MAX_PHOTO_BASE64_LENGTH
+            ? await canvasToJpegBase64(canvas, PHOTO_FALLBACK_QUALITY)
+            : base64;
+    } finally {
+        bitmap.close();
+        // Frees the canvas backing store now instead of waiting for garbage collection.
+        canvas.width = canvas.height = 0;
+    }
 }
 
 async function canvasToJpegBase64(canvas: HTMLCanvasElement, quality: number) {
