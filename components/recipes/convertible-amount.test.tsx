@@ -14,7 +14,7 @@ import type { Ingredient } from "@/lib/types";
 
 afterEach(cleanup);
 
-const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 1, unit: "lžíce", note: null };
+const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 1, amountMax: null, unit: "lžíce", note: null };
 
 describe("ConvertibleAmount", () => {
     it("opens the conversion of a spoon amount", async () => {

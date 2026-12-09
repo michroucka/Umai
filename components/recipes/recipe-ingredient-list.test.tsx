@@ -7,8 +7,8 @@ import type { Ingredient } from "@/lib/types";
 
 afterEach(cleanup);
 
-const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 2, unit: "ml", note: null };
-const sugar: Ingredient = { id: 2, recipeId: 1, name: "Cukr", amount: 100, unit: "g", note: null };
+const oil: Ingredient = { id: 1, recipeId: 1, name: "Olej", amount: 2, amountMax: null, unit: "ml", note: null };
+const sugar: Ingredient = { id: 2, recipeId: 1, name: "Cukr", amount: 100, amountMax: null, unit: "g", note: null };
 
 function prepChecks(checkedIds: ReadonlySet<number>) {
     return { checkedIds, onToggle: vi.fn(), onClear: vi.fn() };
