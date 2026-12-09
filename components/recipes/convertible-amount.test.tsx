@@ -25,6 +25,28 @@ describe("ConvertibleAmount", () => {
         expect(await screen.findByText("2 lžíce ≈ 20 g · 30 ml")).toBeTruthy();
     });
 
+    it("does not flash an amount on first render", () => {
+        render(<ConvertibleAmount amount={250} unit="g" ingredientText="Hladká mouka" />);
+
+        expect(screen.getByText("250 g").className).not.toContain("animate-amount-flash");
+    });
+
+    it("flashes an amount after it changes, also with a conversion popover", () => {
+        const { rerender } = render(<ConvertibleAmount amount={1} unit="lžíce" ingredientText="Olej" />);
+
+        rerender(<ConvertibleAmount amount={2} unit="lžíce" ingredientText="Olej" />);
+
+        expect(screen.getByText("2 lžíce").className).toContain("animate-amount-flash");
+    });
+
+    it("does not flash when only the factor input changes but the shown amount stays", () => {
+        const { rerender } = render(<ConvertibleAmount amount={250} unit="g" ingredientText="Mouka" />);
+
+        rerender(<ConvertibleAmount amount={250.0001} unit="g" ingredientText="Mouka" />);
+
+        expect(screen.getByText("250 g").className).not.toContain("animate-amount-flash");
+    });
+
     it("shows other units as plain text", () => {
         const { container } = render(<ConvertibleAmount amount={250} unit="g" ingredientText="Hladká mouka" />);
 

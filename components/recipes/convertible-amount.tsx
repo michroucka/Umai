@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { IconArrowsExchange } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatQuantity } from "@/lib/recipes/quantity";
@@ -21,9 +22,19 @@ export function ConvertibleAmount({
 }) {
     const formatted = formatQuantity(amount, unit);
     const conversion = describeConversion(amount, unit, ingredientText);
+    const [initialFormatted] = useState(formatted);
+    const [hasChanged, setHasChanged] = useState(false);
+    if (!hasChanged && formatted !== initialFormatted) setHasChanged(true);
+
+    // Keyed by the shown text so every change remounts the span and replays the flash.
+    const shownAmount = (
+        <span key={formatted} className={cn(hasChanged && "animate-amount-flash rounded-sm")}>
+            {formatted}
+        </span>
+    );
 
     if (!conversion) {
-        return <span className={className}>{formatted}</span>;
+        return <span className={className}>{shownAmount}</span>;
     }
 
     return (
@@ -39,7 +50,7 @@ export function ConvertibleAmount({
                     className,
                 )}
             >
-                {formatted}
+                {shownAmount}
                 <IconArrowsExchange
                     aria-hidden="true"
                     className="ml-[.2em] inline size-[.9em] align-[-0.1em] text-rice-dim"
