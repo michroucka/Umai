@@ -6,7 +6,7 @@ export function buildImportMessage(source: string, instructions: string | undefi
 }
 
 export const MAX_IMPORT_PHOTOS = 8;
-export const MAX_PHOTO_BASE64_LENGTH = 2_000_000;
+export const MAX_PHOTO_BASE64_LENGTH = 1_000_000;
 
 const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 
