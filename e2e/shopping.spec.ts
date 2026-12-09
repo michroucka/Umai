@@ -7,6 +7,7 @@ test("add a recipe and an own item to the shopping list, tick them and clear the
     await page.getByRole("button", { name: "Ručně" }).click();
     await page.getByLabel("Název receptu").fill("Nákupní recept");
     await addIngredient(page, 0, { name: "Mouka", amount: "100", unit: "g" });
+    await addIngredient(page, 1, { name: "Mléko", amount: "250", unit: "ml" });
     await page.locator('[name="steps.0.content"]').fill("Udělej to.");
     await page.getByRole("button", { name: "Uložit" }).click();
     await expect(page).toHaveURL("/");
@@ -14,6 +15,7 @@ test("add a recipe and an own item to the shopping list, tick them and clear the
     await page.getByRole("link", { name: /Nákupní recept/ }).click();
     await expect(page).toHaveURL(/\/recipes\/\d+$/);
     const recipeUrl = page.url();
+    await page.getByRole("checkbox", { name: "Nachystáno: Mléko" }).click();
     await page.getByRole("button", { name: "Do nákupu" }).click();
     await expect(page.getByRole("button", { name: "V nákupu" })).toBeVisible();
 
@@ -21,6 +23,7 @@ test("add a recipe and an own item to the shopping list, tick them and clear the
     const flourRow = page.getByRole("checkbox", { name: /Mouka/ });
     await expect(flourRow).toContainText("100 g");
     await expect(flourRow).toContainText("Nákupní recept");
+    await expect(page.getByRole("checkbox", { name: /Mléko/ })).toBeHidden();
 
     await page.getByLabel("Přidat položku").fill("Mléko");
     await page.getByLabel("Přidat položku").press("Enter");

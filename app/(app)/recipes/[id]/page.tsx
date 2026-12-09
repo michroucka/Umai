@@ -6,7 +6,7 @@ import { Recipe } from "@/components/recipes/recipe";
 import { PageTransition } from "@/components/layout/page-transition";
 import { notFound } from "next/navigation";
 import { requireDevice } from "@/lib/auth/session";
-import { getShoppingPortions } from "@/lib/shopping/shopping-store";
+import { getShoppingEntry } from "@/lib/shopping/shopping-store";
 
 export default async function RecipePage({ params }: { params: Promise<{ id: string }> }) {
     await requireDevice();
@@ -14,8 +14,8 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
     const recipe = await db.query.recipes.findFirst({
         where: eq(recipes.id, Number(id)),
     });
-    const [details, shoppingPortions] = recipe
-        ? await Promise.all([getRecipeDetails(recipe.id), getShoppingPortions(recipe.id)])
+    const [details, shoppingEntry] = recipe
+        ? await Promise.all([getRecipeDetails(recipe.id), getShoppingEntry(recipe.id)])
         : [null, null];
     const data = recipe && details ? { ...recipe, ...details } : null;
 
@@ -23,7 +23,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
 
     return (
         <PageTransition>
-            <Recipe recipe={data} shoppingPortions={shoppingPortions} />
+            <Recipe recipe={data} shoppingEntry={shoppingEntry} />
         </PageTransition>
     );
 }

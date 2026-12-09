@@ -1,6 +1,6 @@
 "use client";
 
-import { RecipeWithDetails } from "@/lib/types";
+import { RecipeWithDetails, ShoppingEntry } from "@/lib/types";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { CookMode } from "@/components/recipes/cook-mode";
@@ -12,9 +12,9 @@ function clampPortions(value: number): number {
     return Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, value));
 }
 
-export function Recipe({ recipe, shoppingPortions }: { recipe: RecipeWithDetails; shoppingPortions: number | null }) {
+export function Recipe({ recipe, shoppingEntry }: { recipe: RecipeWithDetails; shoppingEntry: ShoppingEntry | null }) {
     const [cooking, setCooking] = useState<boolean>(false);
-    const [portions, setPortions] = useState<number>(shoppingPortions ?? recipe.portions);
+    const [portions, setPortions] = useState<number>(shoppingEntry?.portions ?? recipe.portions);
     const portionsFactor = portions / recipe.portions;
     const { checkedIds, toggle: toggleCheck, clear: clearChecks } = usePrepChecks(recipe.id);
 
@@ -70,7 +70,7 @@ export function Recipe({ recipe, shoppingPortions }: { recipe: RecipeWithDetails
                 onPortionsChange={changePortions}
                 prepChecks={{ checkedIds, onToggle: toggleCheck, onClear: clearChecks }}
                 onCook={() => setCooking(true)}
-                shoppingPortions={shoppingPortions}
+                shoppingEntry={shoppingEntry}
             />
             <AnimatePresence>
                 {cooking && (

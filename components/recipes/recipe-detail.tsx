@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RecipeWithDetails } from "@/lib/types";
+import { RecipeWithDetails, ShoppingEntry } from "@/lib/types";
 import {
     Dialog,
     DialogClose,
@@ -30,7 +30,7 @@ export function RecipeDetail({
     onPortionsChange,
     prepChecks,
     onCook,
-    shoppingPortions,
+    shoppingEntry,
 }: {
     recipe: RecipeWithDetails;
     portions: number;
@@ -38,7 +38,7 @@ export function RecipeDetail({
     onPortionsChange: (portions: number) => void;
     prepChecks: PrepChecks;
     onCook: () => void;
-    shoppingPortions: number | null;
+    shoppingEntry: ShoppingEntry | null;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
 
@@ -105,7 +105,13 @@ export function RecipeDetail({
                 <RecipeCookBar
                     onCook={onCook}
                     shopping={
-                        <ShoppingButton recipeId={recipe.id} portions={portions} shoppingPortions={shoppingPortions} />
+                        <ShoppingButton
+                            recipeId={recipe.id}
+                            portions={portions}
+                            ingredientIds={recipe.ingredients.map((ingredient) => ingredient.id)}
+                            preparedIds={prepChecks.checkedIds}
+                            shoppingEntry={shoppingEntry}
+                        />
                     }
                 />
             </div>

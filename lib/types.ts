@@ -7,6 +7,7 @@ export type Ingredient = InferSelectModel<typeof ingredients>;
 export type Step = InferSelectModel<typeof steps>;
 export type ShoppingItem = InferSelectModel<typeof shoppingItems>;
 export type ShoppingListRecipe = { recipeId: number; name: string; portions: number };
+export type ShoppingEntry = { portions: number; skippedIngredientIds: number[] };
 
 export type RecipeWithDetails = Recipe & {
     ingredients: Ingredient[];

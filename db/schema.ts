@@ -125,6 +125,9 @@ export const shoppingRecipes = sqliteTable("shopping_recipes", {
         .references(() => recipes.id, { onDelete: "cascade" }),
     portions: integer("portions").notNull(),
     addedAt: text("added_at").notNull(),
+    // Ingredients left out because they were prepared; compared with the current prep ticks, since
+    // the items alone cannot tell after "Smazat odškrtnuté" deleted the bought ones.
+    skippedIngredientIds: text("skipped_ingredient_ids", { mode: "json" }).$type<number[]>().notNull().default([]),
 });
 
 export const shoppingItems = sqliteTable("shopping_items", {

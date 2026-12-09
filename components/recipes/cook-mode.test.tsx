@@ -49,7 +49,7 @@ const pancakes: RecipeWithDetails = {
 
 async function openCookMode(recipe = pancakes) {
     const user = userEvent.setup();
-    render(<Recipe recipe={recipe} shoppingPortions={null} />, { wrapper: TimersProvider });
+    render(<Recipe recipe={recipe} shoppingEntry={null} />, { wrapper: TimersProvider });
     await user.click(screen.getByRole("button", { name: "Vařit" }));
     return { user, cookMode: await screen.findByRole("dialog", { name: recipe.name }) };
 }
@@ -150,7 +150,7 @@ describe("Cook mode", () => {
 
     it("clears the detail ticks once the cook is finished", async () => {
         const user = userEvent.setup();
-        render(<Recipe recipe={pancakes} shoppingPortions={null} />, { wrapper: TimersProvider });
+        render(<Recipe recipe={pancakes} shoppingEntry={null} />, { wrapper: TimersProvider });
         await user.click(screen.getByRole("checkbox", { name: "Nachystáno: Mouka" }));
         expect(readPrepChecks(window.localStorage, pancakes.id, Date.now())).toEqual([1]);
 
@@ -217,7 +217,7 @@ describe("Cook mode", () => {
 
     it("shows the amounts for the portions chosen on the detail", async () => {
         const user = userEvent.setup();
-        render(<Recipe recipe={pancakes} shoppingPortions={null} />, { wrapper: TimersProvider });
+        render(<Recipe recipe={pancakes} shoppingEntry={null} />, { wrapper: TimersProvider });
 
         await user.click(screen.getByRole("button", { name: "Přidat porci" }));
         await user.click(screen.getByRole("button", { name: "Vařit" }));
