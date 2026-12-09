@@ -51,7 +51,7 @@ export function RecipeHero({
                                 <IconDots />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent align="end" className="w-auto">
                             <DropdownMenuItem asChild>
                                 <Link href={`/recipes/${id}/edit`}>
                                     <IconPencil />
