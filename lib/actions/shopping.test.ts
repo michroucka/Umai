@@ -12,7 +12,7 @@ import {
 } from "@/lib/actions/shopping";
 import { createPairingCode, redeemPairingCode } from "@/lib/auth/devices";
 import { DEVICE_COOKIE_NAME } from "@/lib/auth/session";
-import { getShoppingList } from "@/lib/shopping/shopping-store";
+import { getShoppingEntry, getShoppingList } from "@/lib/shopping/shopping-store";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -69,6 +69,30 @@ describe("addRecipeToShopping", () => {
         await addRecipeToShopping(recipe.id, 500);
 
         expect((await getShoppingList()).recipes[0].portions).toBe(99);
+    });
+
+    it("leaves the skipped ingredients out", async () => {
+        await pairDevice();
+        const recipe = await insertRecipe();
+        const [egg] = await db
+            .insert(ingredients)
+            .values({ recipeId: recipe.id, name: "Vejce", amount: 2, unit: "" })
+            .returning();
+
+        await addRecipeToShopping(recipe.id, 4, [egg.id]);
+
+        expect((await getShoppingList()).items.map((item) => item.name)).toEqual(["Mouka"]);
+        expect((await getShoppingEntry(recipe.id))?.skippedIngredientIds).toEqual([egg.id]);
+    });
+
+    it("rejects skipped ids that are not whole numbers and changes nothing", async () => {
+        await pairDevice();
+        const recipe = await insertRecipe();
+
+        await expect(addRecipeToShopping(recipe.id, 4, [1.5])).rejects.toThrow();
+        await expect(addRecipeToShopping(recipe.id, 4, "1" as unknown as number[])).rejects.toThrow();
+
+        expect(await getShoppingList()).toEqual({ recipes: [], items: [] });
     });
 
     it("refreshes the shopping list and the detail", async () => {

@@ -1,13 +1,19 @@
 import { asc, eq, inArray, notExists } from "drizzle-orm";
 import { db } from "@/db";
 import { ingredients, recipes, shoppingItems, shoppingRecipes } from "@/db/schema";
-import type { ShoppingItem, ShoppingListRecipe } from "@/lib/types";
+import type { ShoppingEntry, ShoppingItem, ShoppingListRecipe } from "@/lib/types";
 
-export function putRecipeInList(recipeId: number, portions: number) {
+export function putRecipeInList(recipeId: number, portions: number, skippedIngredientIds: number[] = []) {
     db.transaction((tx) => {
         const recipe = tx.select().from(recipes).where(eq(recipes.id, recipeId)).get();
         if (!recipe) throw new Error(`Recipe ${recipeId} does not exist`);
-        const recipeIngredients = tx.select().from(ingredients).where(eq(ingredients.recipeId, recipeId)).all();
+        const allIngredients = tx.select().from(ingredients).where(eq(ingredients.recipeId, recipeId)).all();
+        const requestedSkips = new Set(skippedIngredientIds);
+        const ownSkippedIds = allIngredients
+            .map((ingredient) => ingredient.id)
+            .filter((id) => requestedSkips.has(id))
+            .sort((a, b) => a - b);
+        const ingredientsToBuy = allIngredients.filter((ingredient) => !requestedSkips.has(ingredient.id));
 
         const checkedIngredientIds = new Set(
             tx
@@ -21,15 +27,18 @@ export function putRecipeInList(recipeId: number, portions: number) {
 
         const now = new Date().toISOString();
         tx.insert(shoppingRecipes)
-            .values({ recipeId, portions, addedAt: now })
-            .onConflictDoUpdate({ target: shoppingRecipes.recipeId, set: { portions } })
+            .values({ recipeId, portions, addedAt: now, skippedIngredientIds: ownSkippedIds })
+            .onConflictDoUpdate({
+                target: shoppingRecipes.recipeId,
+                set: { portions, skippedIngredientIds: ownSkippedIds },
+            })
             .run();
         tx.delete(shoppingItems).where(eq(shoppingItems.recipeId, recipeId)).run();
 
-        if (recipeIngredients.length === 0) return;
+        if (ingredientsToBuy.length === 0) return;
         tx.insert(shoppingItems)
             .values(
-                recipeIngredients.map((ingredient) => ({
+                ingredientsToBuy.map((ingredient) => ({
                     recipeId,
                     ingredientId: ingredient.id,
                     name: ingredient.name,
@@ -80,11 +89,11 @@ export async function getShoppingList(): Promise<{ recipes: ShoppingListRecipe[]
     return { recipes: listedRecipes, items };
 }
 
-export async function getShoppingPortions(recipeId: number) {
+export async function getShoppingEntry(recipeId: number): Promise<ShoppingEntry | null> {
     const row = await db
-        .select({ portions: shoppingRecipes.portions })
+        .select({ portions: shoppingRecipes.portions, skippedIngredientIds: shoppingRecipes.skippedIngredientIds })
         .from(shoppingRecipes)
         .where(eq(shoppingRecipes.recipeId, recipeId))
         .get();
-    return row?.portions ?? null;
+    return row ?? null;
 }

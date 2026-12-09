@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Recipe } from "@/components/recipes/recipe";
-import type { RecipeWithDetails } from "@/lib/types";
+import { addRecipeToShopping } from "@/lib/actions/shopping";
+import type { RecipeWithDetails, ShoppingEntry } from "@/lib/types";
 
 vi.mock("@/lib/actions/delete-recipe", () => ({ deleteRecipe: vi.fn() }));
 vi.mock("@/lib/actions/shopping", () => ({ addRecipeToShopping: vi.fn() }));
@@ -30,8 +31,8 @@ const pancakes: RecipeWithDetails = {
     steps: [{ id: 1, recipeId: 1, stepOrder: 0, content: "Smíchej {500 g} mouky s mlékem." }],
 };
 
-function renderRecipe(recipe = pancakes, shoppingPortions: number | null = null) {
-    render(<Recipe recipe={recipe} shoppingPortions={shoppingPortions} />);
+function renderRecipe(recipe = pancakes, shoppingEntry: ShoppingEntry | null = null) {
+    render(<Recipe recipe={recipe} shoppingEntry={shoppingEntry} />);
 }
 
 // The shown count sits in an <output> (role "status"), followed by the plural word, e.g. "5porcí".
@@ -66,7 +67,7 @@ describe("Recipe portions", () => {
     });
 
     it("starts with the portions in the shopping list when the recipe is there", () => {
-        renderRecipe(pancakes, 6);
+        renderRecipe(pancakes, { portions: 6, skippedIngredientIds: [] });
 
         expect(shownPortions()).toBe("6porcí");
         expect(ingredientQuantity("Mouka")).toBe("750 g");
@@ -123,5 +124,19 @@ describe("Recipe portions", () => {
 
         expect(shownPortions()).toBe("99porcí");
         expect(portionButtons().more.disabled).toBe(true);
+    });
+});
+
+describe("Recipe shopping button", () => {
+    it("leaves the ingredients ticked as prepared out of the shopping list", async () => {
+        window.localStorage.clear();
+        vi.mocked(addRecipeToShopping).mockResolvedValue(undefined);
+        renderRecipe();
+
+        await userEvent.click(screen.getByRole("checkbox", { name: "Nachystáno: Mléko" }));
+        await userEvent.click(screen.getByRole("button", { name: "Do nákupu" }));
+
+        expect(addRecipeToShopping).toHaveBeenCalledWith(1, 4, [2]);
+        window.localStorage.clear();
     });
 });

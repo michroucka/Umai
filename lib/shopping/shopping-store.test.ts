@@ -5,7 +5,7 @@ import { ingredients, recipes, shoppingItems, shoppingRecipes } from "@/db/schem
 import {
     deleteCheckedItems,
     getShoppingList,
-    getShoppingPortions,
+    getShoppingEntry,
     insertOwnItem,
     putRecipeInList,
     removeRecipeFromList,
@@ -32,6 +32,62 @@ beforeEach(async () => {
     await db.delete(shoppingItems);
 });
 
+async function ingredientIdsByName(recipeId: number) {
+    const rows = await db.select().from(ingredients).where(eq(ingredients.recipeId, recipeId));
+    return Object.fromEntries(rows.map((row) => [row.name, row.id]));
+}
+
+describe("putRecipeInList with skipped ingredients", () => {
+    it("leaves the skipped ingredients out", async () => {
+        const recipe = await insertBabovka();
+        const ids = await ingredientIdsByName(recipe.id);
+
+        putRecipeInList(recipe.id, 4, [ids["Vejce"]]);
+
+        expect((await getShoppingList()).items.map((item) => item.name).sort()).toEqual(["Mouka", "Sůl"]);
+    });
+
+    it("stores the skipped ids sorted and drops ids of other recipes", async () => {
+        const recipe = await insertBabovka();
+        const other = await insertBabovka();
+        const ids = await ingredientIdsByName(recipe.id);
+        const otherIds = await ingredientIdsByName(other.id);
+
+        putRecipeInList(recipe.id, 4, [ids["Sůl"], otherIds["Mouka"], ids["Mouka"]]);
+
+        expect(await getShoppingEntry(recipe.id)).toEqual({
+            portions: 4,
+            skippedIngredientIds: [ids["Mouka"], ids["Sůl"]],
+        });
+    });
+
+    it("replaces the items on a re-add with a different skipped set and keeps bought ticks", async () => {
+        const recipe = await insertBabovka();
+        const ids = await ingredientIdsByName(recipe.id);
+        putRecipeInList(recipe.id, 4, [ids["Vejce"]]);
+        setItemsChecked([(await itemNamed("Mouka")).id], true);
+
+        putRecipeInList(recipe.id, 4, [ids["Sůl"]]);
+
+        const { items } = await getShoppingList();
+        expect(items.map((item) => item.name).sort()).toEqual(["Mouka", "Vejce"]);
+        expect(await itemNamed("Mouka")).toMatchObject({ checked: true });
+        expect(await itemNamed("Vejce")).toMatchObject({ checked: false });
+        expect((await getShoppingEntry(recipe.id))?.skippedIngredientIds).toEqual([ids["Sůl"]]);
+    });
+
+    it("keeps the recipe on the list without items when every ingredient is skipped", async () => {
+        const recipe = await insertBabovka();
+        const ids = Object.values(await ingredientIdsByName(recipe.id));
+
+        putRecipeInList(recipe.id, 4, ids);
+
+        const list = await getShoppingList();
+        expect(list.recipes).toHaveLength(1);
+        expect(list.items).toEqual([]);
+    });
+});
+
 describe("putRecipeInList", () => {
     it("scales the ingredients to the portions", async () => {
         const recipe = await insertBabovka();
@@ -47,7 +103,7 @@ describe("putRecipeInList", () => {
             expect(item.ingredientId).not.toBeNull();
             expect(item.checked).toBe(false);
         }
-        expect(await getShoppingPortions(recipe.id)).toBe(8);
+        expect(await getShoppingEntry(recipe.id)).toEqual({ portions: 8, skippedIngredientIds: [] });
     });
 
     it("keeps ticks and addedAt on a re-add", async () => {
@@ -162,9 +218,9 @@ describe("cascade", () => {
     });
 });
 
-describe("getShoppingPortions", () => {
+describe("getShoppingEntry", () => {
     it("is null for a recipe not in the list", async () => {
         const recipe = await insertBabovka();
-        expect(await getShoppingPortions(recipe.id)).toBeNull();
+        expect(await getShoppingEntry(recipe.id)).toBeNull();
     });
 });

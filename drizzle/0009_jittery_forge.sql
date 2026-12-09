@@ -1,0 +1,1 @@
+ALTER TABLE `shopping_recipes` ADD `skipped_ingredient_ids` text DEFAULT '[]' NOT NULL;
