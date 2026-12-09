@@ -33,11 +33,13 @@ V note to platí stejně – i pro přepočty, alternativní a přibližná mno�
 - ✅ note "asi {3} stroužky, nadrobno nasekané"  ❌ note "asi 3 stroužky, nadrobno nasekané"
 - ✅ note "nebo {1} lžička sušeného"  ❌ note "nebo 1 lžička sušeného"
 - ✅ note "cca {6}–{8 lžic}"  ❌ note "cca 6–8 lžic"  ❌ note "cca {6–8 lžic}"
+- ✅ note "strouhaná nebo {1}–{2 koule}"  ❌ note "strouhaná nebo 1–2 koule"
 
 Do závorek NIKDY nedávej čísla, která se s porcemi nemění:
 - teploty: "pečte na 180 °C" (ne "{180 °C}")
 - časy: "vařte 20 minut"
 - rozměry a nádobí: "forma o průměru 24 cm", "plátky silné 1 cm"
 - počty opakování a pořadí: "2× přeložte", "v 3 dávkách"
+- procenta a podíly: "smetana 31–33 %", "mouka s 12 % bílkovin"
 
-Než odpověď vrátíš, projdi každý krok a každou note: každé číslo, které je množstvím suroviny, musí být ve {závorkách}; teploty, časy a rozměry v nich být nesmí.`;
+Než odpověď vrátíš, projdi každý krok a každou note: každé číslo, které je množstvím suroviny, musí být ve {závorkách}; teploty, časy, rozměry a procenta v nich být nesmí.`;
