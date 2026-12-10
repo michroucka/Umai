@@ -66,6 +66,13 @@ describe("timer storage", () => {
             { version: 1, timers: [{ ...runningTimer, snapshot: { status: "running" } }] },
         ],
         ["a missing recipe", { version: 1, timers: [{ ...runningTimer, recipe: undefined }] }],
+        ["a timer id of zero", { version: 1, timers: [{ ...runningTimer, id: 0 }] }],
+        ["a duration of zero", { version: 1, timers: [{ ...runningTimer, durationMs: 0 }] }],
+        [
+            "a negative paused time",
+            { version: 1, timers: [{ ...runningTimer, snapshot: { status: "paused", remainingMs: -1 } }] },
+        ],
+        ["a source that is not text", { version: 1, timers: [{ ...runningTimer, source: 42 }] }],
     ])("ignores %s", (_, value) => {
         store(value);
 

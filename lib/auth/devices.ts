@@ -63,17 +63,23 @@ export async function redeemPairingCode(
     return { token, device };
 }
 
+// Every page, server action and photo looks the device up; writing "seen" each time would put a SQLite write
+// on every request, and the devices page only needs it to the minute.
+export const LAST_SEEN_UPDATE_INTERVAL_MS = 5 * 60 * 1000;
+
 export async function findDeviceByToken(token: string): Promise<Device | null> {
-    const tokenHash = hash(token);
-    const now = new Date();
-
     const [device] = await db
-        .update(devices)
-        .set({ lastSeenAt: now })
-        .where(eq(devices.tokenHash, tokenHash))
-        .returning(deviceColumns);
+        .select(deviceColumns)
+        .from(devices)
+        .where(eq(devices.tokenHash, hash(token)))
+        .limit(1);
+    if (!device) return null;
 
-    return device ?? null;
+    const now = new Date();
+    if (now.getTime() - device.lastSeenAt.getTime() < LAST_SEEN_UPDATE_INTERVAL_MS) return device;
+
+    await db.update(devices).set({ lastSeenAt: now }).where(eq(devices.id, device.id));
+    return { ...device, lastSeenAt: now };
 }
 
 export async function findDeviceById(id: number): Promise<Device | null> {

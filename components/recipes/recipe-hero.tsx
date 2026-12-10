@@ -51,13 +51,13 @@ export function RecipeHero({
                 aria-hidden
                 className="absolute inset-0 -z-10 translate-y-1 overflow-hidden rounded-b-sheet opacity-30 blur-lg saturate-125 md:rounded-card"
             >
-                <RecipePhoto src={image} id={id} />
+                <RecipePhoto src={image} id={id} size="thumb" />
             </div>
             <div
                 className="aspect-square rounded-b-sheet overflow-hidden md:aspect-16/10 md:rounded-card lg:aspect-4/3"
                 style={isMorphTarget ? { viewTransitionName: PHOTO_MORPH_NAME } : undefined}
             >
-                <RecipePhoto src={image} id={id} />
+                <RecipePhoto src={image} id={id} size="full" priority />
             </div>
             <div
                 className="absolute top-4 inset-x-4 flex justify-between z-10"

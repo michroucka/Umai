@@ -6,6 +6,7 @@ import {
     createPairingCode,
     findDeviceById,
     findDeviceByToken,
+    LAST_SEEN_UPDATE_INTERVAL_MS,
     listDevices,
     redeemPairingCode,
     revokeDevice,
@@ -169,6 +170,23 @@ describe("findDeviceByToken", () => {
         expect(found?.lastSeenAt.getTime()).toBe(Date.now());
     });
 
+    it("does not write again while the last record is recent", async () => {
+        const { token, device } = await pairNewDevice();
+        vi.advanceTimersByTime(LAST_SEEN_UPDATE_INTERVAL_MS - MINUTE);
+
+        expect((await findDeviceByToken(token))?.lastSeenAt).toEqual(device.lastSeenAt);
+        expect((await findDeviceById(device.id))?.lastSeenAt).toEqual(device.lastSeenAt);
+    });
+
+    it("stores the new time once the last record is older than the interval", async () => {
+        const { token, device } = await pairNewDevice();
+        vi.advanceTimersByTime(LAST_SEEN_UPDATE_INTERVAL_MS);
+
+        await findDeviceByToken(token);
+
+        expect((await findDeviceById(device.id))?.lastSeenAt.getTime()).toBe(Date.now());
+    });
+
     it("returns null for a revoked device", async () => {
         const { token, device } = await pairNewDevice();
         await revokeDevice(device.id);
@@ -213,7 +231,7 @@ describe("listDevices", () => {
         const old = await pairNewDevice("Starý tablet");
         vi.advanceTimersByTime(MINUTE);
         await pairNewDevice("Pixel 8");
-        vi.advanceTimersByTime(MINUTE);
+        vi.advanceTimersByTime(LAST_SEEN_UPDATE_INTERVAL_MS);
         await findDeviceByToken(old.token);
 
         const names = (await listDevices()).map((device) => device.name);

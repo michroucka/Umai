@@ -9,7 +9,9 @@ export async function getIngredientNamesByRecipe() {
         .orderBy(asc(ingredients.id));
     const namesByRecipe = new Map<number, string[]>();
     for (const { recipeId, name } of rows) {
-        namesByRecipe.set(recipeId, [...(namesByRecipe.get(recipeId) ?? []), name]);
+        const names = namesByRecipe.get(recipeId);
+        if (names) names.push(name);
+        else namesByRecipe.set(recipeId, [name]);
     }
     return namesByRecipe;
 }
