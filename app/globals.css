@@ -293,6 +293,12 @@
   animation-timing-function: var(--ease-smooth);
   z-index: 50;
 }
+/* the buttons over the detail photo fade in above the morphing photo instead of hiding under it */
+::view-transition-group(recipe-photo-actions) {
+  animation-duration: 0.48s;
+  animation-timing-function: var(--ease-smooth);
+  z-index: 51;
+}
 ::view-transition-old(recipe-photo),
 ::view-transition-new(recipe-photo) {
   height: 100%;

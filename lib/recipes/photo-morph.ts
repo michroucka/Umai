@@ -6,6 +6,8 @@ type MorphingPhoto = { recipeId: number; image: string | null };
 let morphingPhoto: MorphingPhoto | null = null;
 
 export const PHOTO_MORPH_NAME = "recipe-photo";
+// The buttons over the photo get their own layer above the morphing photo, which would cover them otherwise.
+export const PHOTO_ACTIONS_MORPH_NAME = "recipe-photo-actions";
 // A little longer than the slide, so the names stay until the transition has finished.
 export const PHOTO_MORPH_MS = 600;
 
