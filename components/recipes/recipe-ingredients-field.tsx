@@ -50,7 +50,7 @@ export function RecipeIngredientsField({
                             <Field className="gap-0">
                                 <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
                                     <FieldLabel
-                                        htmlFor={`${baseId}-ingredient-name-${item.id}`}
+                                        htmlFor={`${baseId}-ingredient-name-${index}`}
                                         className={ingredientLabelClass}
                                     >
                                         {isLast ? "Nová ingredience" : "Název"}
@@ -99,7 +99,7 @@ export function RecipeIngredientsField({
                                     render={({ field, fieldState }) => (
                                         <>
                                             <Input
-                                                id={`${baseId}-ingredient-name-${item.id}`}
+                                                id={`${baseId}-ingredient-name-${index}`}
                                                 {...field}
                                                 className={ingredientInputClass}
                                                 aria-invalid={isSubmitted && !isLast && fieldState.invalid}
@@ -141,7 +141,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0">
                                 <FieldLabel
-                                    htmlFor={`${baseId}-ingredient-amount-${item.id}`}
+                                    htmlFor={`${baseId}-ingredient-amount-${index}`}
                                     className={`${ingredientLabelClass} mb-2 md:min-h-8`}
                                 >
                                     Množství
@@ -152,7 +152,7 @@ export function RecipeIngredientsField({
                                         control={control}
                                         render={({ field, fieldState }) => (
                                             <InputGroupInput
-                                                id={`${baseId}-ingredient-amount-${item.id}`}
+                                                id={`${baseId}-ingredient-amount-${index}`}
                                                 type="text"
                                                 inputMode="decimal"
                                                 name={field.name}
@@ -169,7 +169,7 @@ export function RecipeIngredientsField({
                                         )}
                                     />
                                     <label
-                                        htmlFor={`${baseId}-ingredient-amount-max-${item.id}`}
+                                        htmlFor={`${baseId}-ingredient-amount-max-${index}`}
                                         className="shrink-0 px-1 text-[.85rem] text-rice-dim"
                                     >
                                         do
@@ -179,7 +179,7 @@ export function RecipeIngredientsField({
                                         control={control}
                                         render={({ field }) => (
                                             <InputGroupInput
-                                                id={`${baseId}-ingredient-amount-max-${item.id}`}
+                                                id={`${baseId}-ingredient-amount-max-${index}`}
                                                 type="text"
                                                 inputMode="decimal"
                                                 name={field.name}
@@ -227,7 +227,7 @@ export function RecipeIngredientsField({
                             </Field>
                             <Field className="gap-0 md:col-span-2">
                                 <FieldLabel
-                                    htmlFor={`${baseId}-ingredient-note-${item.id}`}
+                                    htmlFor={`${baseId}-ingredient-note-${index}`}
                                     className={`${ingredientLabelClass} mb-2`}
                                 >
                                     Poznámka
@@ -237,7 +237,7 @@ export function RecipeIngredientsField({
                                     control={control}
                                     render={({ field }) => (
                                         <Input
-                                            id={`${baseId}-ingredient-note-${item.id}`}
+                                            id={`${baseId}-ingredient-note-${index}`}
                                             {...field}
                                             className={ingredientInputClass}
                                         />

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import type { RecipeWithDetails } from "@/lib/types";
 
@@ -73,5 +74,18 @@ describe("RecipeForm label linkage", () => {
         const tagsLabelIds = screen.getAllByText("Štítky").map((label) => label.id);
         expect(tagsLabelIds).toHaveLength(2);
         expect(new Set(tagsLabelIds).size).toBe(2);
+    });
+
+    it("renders the same row ids every time, so the server HTML hydrates without a mismatch", () => {
+        const rowIdsOfOneRender = () => {
+            const container = document.createElement("div");
+            container.innerHTML = renderToString(<RecipeForm defaultRecipe={savedPancakes} existingTags={[]} />);
+            const rowInputs = container.querySelectorAll('[name^="ingredients."], [name^="steps."]');
+            return Array.from(rowInputs, (element) => element.id).filter(Boolean);
+        };
+
+        const firstIds = rowIdsOfOneRender();
+        expect(firstIds.length).toBeGreaterThan(0);
+        expect(rowIdsOfOneRender()).toEqual(firstIds);
     });
 });
