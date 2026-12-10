@@ -40,6 +40,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 ## Settings
 
 - The settings button (home header, sidebar) opens the hub `/settings` (`app/(app)/settings/(hub)`): the notifications row (`NotificationsSetting`, state from `usePushNotifications`, which `EnablePushButton` shares) and links to the subpages `/settings/share`, and for admins `/settings/devices` and `/settings/backup`. Subpages link back to `/settings` at every width; the hub's back link to `/` is phone only.
+- On an iPhone (user agent, `isIPhone`) the hub shows `ShakeToUndoTip`: how to turn off iOS "Shake to Undo". Safari keeps typing history for the whole document and client-side navigation never reloads it, so shaking the phone while cooking offered to undo text typed earlier (issue #17); a page cannot clear that history.
 
 ## Recipe photos
 
