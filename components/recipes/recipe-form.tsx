@@ -3,7 +3,6 @@
 import { useId, useRef, type ReactNode } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
@@ -36,7 +35,6 @@ function normalizeDecimalInput(value: unknown) {
 
 const recipeSchema = z.object({
     name: z.string().min(1, "Název je povinný"),
-    description: z.string().optional(),
     portions: z.number().min(1),
     hours: z.number().min(0),
     minutes: z.number().min(0).max(59),
@@ -90,7 +88,6 @@ function mapToFormValues(recipe: RecipeWithDetails) {
 
     return {
         name: recipe.name,
-        description: recipe.description ?? undefined,
         hours: prepTime.hours,
         minutes: prepTime.minutes,
         image: recipe.image ?? undefined,
@@ -120,7 +117,6 @@ function mapImportedToFormValues(recipe: ImportedRecipe, sourceUrl: string | nul
 
     return {
         name: recipe.name,
-        description: recipe.description ?? undefined,
         hours: prepTime.hours,
         minutes: prepTime.minutes,
         image: recipe.imageUrl ?? undefined,
@@ -144,7 +140,6 @@ function mapImportedToFormValues(recipe: ImportedRecipe, sourceUrl: string | nul
 
 const emptyFormValues: RecipeFormValues = {
     name: "",
-    description: "",
     portions: 2,
     hours: 0,
     minutes: 0,
@@ -157,8 +152,6 @@ const emptyFormValues: RecipeFormValues = {
 const fieldLabelClass = "text-[.85rem] font-normal text-rice-dim mb-2";
 const textInputClass =
     "h-auto rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
-const textareaClass =
-    "min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
 const numberInputClass = "w-full min-w-0 bg-transparent py-3 pl-3.5 tabular-nums outline-none";
 
 const actionButtonClass = "h-16 gap-2 px-6 text-lg";
@@ -271,7 +264,6 @@ export function RecipeForm({
     async function onSubmit(data: z.output<typeof recipeSchema>) {
         const formData = new FormData();
         formData.append("name", data.name);
-        if (data.description) formData.append("description", data.description);
         formData.append("portions", String(data.portions));
         formData.append("hours", String(data.hours));
         formData.append("minutes", String(data.minutes));
@@ -317,19 +309,6 @@ export function RecipeForm({
                                     aria-invalid={fieldState.invalid}
                                     className={textInputClass}
                                 />
-                                {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
-                            </Field>
-                        )}
-                    />
-                    <Controller
-                        name="description"
-                        control={form.control}
-                        render={({ field, fieldState }) => (
-                            <Field className="gap-0">
-                                <FieldLabel htmlFor="description" className={fieldLabelClass}>
-                                    Popis
-                                </FieldLabel>
-                                <Textarea {...field} id="description" className={textareaClass} />
                                 {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
                             </Field>
                         )}

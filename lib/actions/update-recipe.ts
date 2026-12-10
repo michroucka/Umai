@@ -29,7 +29,6 @@ export async function updateRecipe(recipeId: number, data: FormData) {
         tx.update(recipes)
             .set({
                 name: data.get("name") as string,
-                description: (data.get("description") as string) || null,
                 prepTime: prepTime,
                 image: imgPath,
                 portions: Number(data.get("portions")),

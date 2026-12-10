@@ -17,7 +17,6 @@ beforeEach(async () => {
 function backupRecipe(overrides: Partial<BackupRecipe> = {}): BackupRecipe {
     return {
         name: "Guacamole",
-        description: "Rychlé",
         date: "2026-01-02",
         prepTime: 15,
         image: "guac.jpg",

@@ -14,7 +14,6 @@ export async function saveImportedRecipe(
             .insert(recipes)
             .values({
                 name: recipe.name,
-                description: null,
                 date: new Date().toISOString(),
                 prepTime: recipe.prepTimeMinutes ? Math.round(recipe.prepTimeMinutes) : null,
                 image: options.image,

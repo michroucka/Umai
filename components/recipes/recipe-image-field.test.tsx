@@ -14,7 +14,6 @@ const previewObjectUrl = "blob:umai/preview";
 const pancakesWithPhoto = {
     id: 7,
     name: "Palačinky",
-    description: null,
     portions: 4,
     prepTime: 30,
     image: "/uploads/palacinky.jpg",

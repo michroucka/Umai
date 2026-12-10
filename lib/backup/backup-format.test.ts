@@ -7,7 +7,6 @@ const validBackup: Backup = {
     recipes: [
         {
             name: "Palačinky",
-            description: null,
             date: null,
             prepTime: null,
             image: null,
@@ -26,6 +25,14 @@ const validBackup: Backup = {
 describe("parseBackup", () => {
     it("accepts a valid backup", () => {
         expect(parseBackup(JSON.stringify(validBackup))).toEqual(validBackup);
+    });
+
+    it("accepts a backup made before recipes lost their description and drops it", () => {
+        const olderBackup = {
+            ...validBackup,
+            recipes: [{ ...validBackup.recipes[0], description: "Nedělní snídaně" }],
+        };
+        expect(parseBackup(JSON.stringify(olderBackup))).toEqual(validBackup);
     });
 
     it("returns null for text that is not JSON", () => {

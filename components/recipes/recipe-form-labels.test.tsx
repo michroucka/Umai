@@ -10,7 +10,6 @@ vi.mock("@/lib/actions/update-recipe", () => ({ updateRecipe: vi.fn() }));
 const savedPancakes = {
     id: 7,
     name: "Palačinky",
-    description: null,
     portions: 4,
     prepTime: 90,
     image: null,

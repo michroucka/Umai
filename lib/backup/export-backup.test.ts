@@ -14,7 +14,6 @@ async function insertFullRecipe() {
         .insert(recipes)
         .values({
             name: "Guacamole",
-            description: "Rychlé",
             date: "2026-01-02",
             prepTime: 15,
             image: "guac.jpg",
@@ -56,7 +55,6 @@ describe("buildBackup", () => {
             recipes: [
                 {
                     name: "Guacamole",
-                    description: "Rychlé",
                     date: "2026-01-02",
                     prepTime: 15,
                     image: "guac.jpg",

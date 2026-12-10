@@ -22,7 +22,6 @@ type IngredientRow = { name: string; note?: string; amount?: number; amountMax?:
 type StepRow = { content: string };
 type EditedRecipe = {
     name: string;
-    description?: string;
     portions: number;
     hours: number;
     minutes: number;
@@ -38,7 +37,6 @@ async function insertRecipe(name: string, fields: { image?: string; prepTime?: n
         .insert(recipes)
         .values({
             name,
-            description: "Babiččin recept",
             date: "2026-01-02T10:00:00.000Z",
             prepTime: fields.prepTime ?? 90,
             image: fields.image ?? null,
@@ -72,7 +70,6 @@ async function editFormFor(recipeId: number): Promise<EditedRecipe> {
     const prepTime = recipe.prepTime ? parseHoursMinutes(recipe.prepTime) : { hours: 0, minutes: 0 };
     return {
         name: recipe.name,
-        description: recipe.description ?? undefined,
         portions: recipe.portions,
         ...prepTime,
         image: recipe.image ?? undefined,
@@ -93,7 +90,6 @@ async function editFormFor(recipeId: number): Promise<EditedRecipe> {
 function recipeFormData(edited: EditedRecipe) {
     const formData = new FormData();
     formData.append("name", edited.name);
-    if (edited.description) formData.append("description", edited.description);
     formData.append("portions", String(edited.portions));
     formData.append("hours", String(edited.hours));
     formData.append("minutes", String(edited.minutes));
@@ -179,7 +175,6 @@ describe("updateRecipe", () => {
         const after = await loadRecipe(recipe.id);
         expect(after).toMatchObject({
             name: before?.name,
-            description: before?.description,
             date: before?.date,
             prepTime: before?.prepTime,
             image: before?.image,
@@ -219,7 +214,6 @@ describe("updateRecipe", () => {
         await submitEdit(recipe.id, {
             ...form,
             name: "Lívance",
-            description: undefined,
             portions: 6,
             hours: 0,
             minutes: 30,
@@ -232,7 +226,7 @@ describe("updateRecipe", () => {
         });
 
         const after = await loadRecipe(recipe.id);
-        expect(after).toMatchObject({ name: "Lívance", description: null, portions: 6, prepTime: 30 });
+        expect(after).toMatchObject({ name: "Lívance", portions: 6, prepTime: 30 });
         expect(ingredientRows(after)).toEqual([
             { name: "Mouka", amount: 400, amountMax: null, unit: "g", note: "polohrubá" },
             { name: "Mléko", amount: 0.5, amountMax: 0.75, unit: "l", note: null },

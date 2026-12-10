@@ -48,7 +48,6 @@ const resizePhotoMock = vi.mocked(resizePhoto);
 
 const importedPancakes: ImportedRecipe = {
     name: "Palačinky",
-    description: null,
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,

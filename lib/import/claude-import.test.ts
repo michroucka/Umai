@@ -13,7 +13,6 @@ vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
 function parsedRecipe(overrides: Partial<ImportedRecipe> = {}): ImportedRecipe {
     return {
         name: "Guacamole",
-        description: null,
         portions: 2,
         prepTimeMinutes: null,
         imageUrl: null,
