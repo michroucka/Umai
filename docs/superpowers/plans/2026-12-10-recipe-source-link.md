@@ -14,24 +14,24 @@
 
 ### Task 1: Pure URL helpers
 
-- [ ] Move `parseUrl` to `lib/import/parse-url.ts` (no node imports); update importers.
-- [ ] `lib/recipes/source-link.ts`: `parseSourceUrlField(value)` and `describeSourceLink(url)` with tests.
+- [x] Move `parseUrl` to `lib/import/parse-url.ts` (no node imports); update importers.
+- [x] `lib/recipes/source-link.ts`: `parseSourceUrlField(value)` and `describeSourceLink(url)` with tests.
 
 ### Task 2: Save the link
 
-- [ ] `createRecipe` and `updateRecipe` read the `sourceUrl` field through `parseSourceUrlField`; tests.
-- [ ] `importRecipe` returns `sourceUrl` on success for a link import (`ImportResult`).
+- [x] `createRecipe` and `updateRecipe` read the `sourceUrl` field through `parseSourceUrlField`; tests.
+- [x] `importRecipe` returns `sourceUrl` on success for a link import (`ImportResult`).
 
 ### Task 3: Form and add flow
 
-- [ ] `RecipeAddFlow` keeps the imported link with the imported recipe; manual and other sources clear it.
-- [ ] `RecipeForm`: hidden on create, "Odkaz na zdroj" field on edit (empty clears it, invalid -> "Zadej celý odkaz začínající https://"); tests.
+- [x] `RecipeAddFlow` keeps the imported link with the imported recipe; manual and other sources clear it.
+- [x] `RecipeForm`: hidden on create, "Odkaz na zdroj" field on edit (empty clears it, invalid -> "Zadej celý odkaz začínající https://"); tests.
 
 ### Task 4: Detail chip
 
-- [ ] `RecipeHeading` shows the chip with the brand icon or `IconWorld`; tests.
+- [x] `RecipeHeading` shows the chip with the brand icon or `IconWorld`; tests.
 
 ### Task 5: E2E and docs
 
-- [ ] `e2e/share.spec.ts`: the shared TikTok shows the chip, then edit clears the link.
-- [ ] CLAUDE.md section, roadmap ticked.
+- [x] `e2e/share.spec.ts`: the shared TikTok shows the chip, then edit clears the link.
+- [x] CLAUDE.md section, roadmap ticked.
