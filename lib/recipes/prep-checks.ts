@@ -1,14 +1,14 @@
-// zod/mini keeps the recipe detail bundle small; the full zod is only needed by the forms.
-import * as z from "zod/mini";
-
 export const PREP_CHECKS_TTL_MS = 12 * 60 * 60 * 1000;
 const PREP_CHECKS_VERSION = 1;
 
-const storedPrepChecksSchema = z.object({
-    version: z.literal(PREP_CHECKS_VERSION),
-    ingredientIds: z.array(z.int()),
-    updatedAt: z.number(),
-});
+// Checked by hand, not with zod, which would add about 20 KB gzip to the recipe detail for these few checks.
+function parseStoredPrepChecks(value: unknown): { ingredientIds: number[]; updatedAt: number } | null {
+    if (typeof value !== "object" || value === null) return null;
+    const { version, ingredientIds, updatedAt } = value as Record<string, unknown>;
+    if (version !== PREP_CHECKS_VERSION || typeof updatedAt !== "number") return null;
+    if (!Array.isArray(ingredientIds) || !ingredientIds.every(Number.isSafeInteger)) return null;
+    return { ingredientIds, updatedAt };
+}
 
 export function prepChecksKey(recipeId: number) {
     return `umai.prep-checks.${recipeId}`;
@@ -19,10 +19,9 @@ export function readPrepChecks(storage: Storage, recipeId: number, now: number):
     try {
         const raw = storage.getItem(prepChecksKey(recipeId));
         if (raw === null) return [];
-        const parsed = storedPrepChecksSchema.safeParse(JSON.parse(raw));
-        if (!parsed.success) return [];
-        if (now - parsed.data.updatedAt > PREP_CHECKS_TTL_MS) return [];
-        return parsed.data.ingredientIds;
+        const stored = parseStoredPrepChecks(JSON.parse(raw));
+        if (!stored || now - stored.updatedAt > PREP_CHECKS_TTL_MS) return [];
+        return stored.ingredientIds;
     } catch {
         return [];
     }
