@@ -1,12 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-    capitalize,
-    fetchRecipeSource,
-    findJsonLdRecipe,
-    htmlToText,
-    isPrivateHost,
-} from "@/lib/import/recipe-source";
+import { capitalize, fetchRecipeSource, findJsonLdRecipe, htmlToText, isPrivateHost } from "@/lib/import/recipe-source";
 
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn() }));
 const lookupMock = vi.mocked(lookup) as unknown as ReturnType<typeof vi.fn>;

@@ -14,6 +14,7 @@ const recipe = {
     tags: ["Česká", "Polévka"],
     lastCookedAt: null,
     cookNotes: [],
+    sourceUrl: null,
 } as unknown as RecipeWithDetails;
 
 describe("RecipeHeading", () => {
@@ -25,6 +26,28 @@ describe("RecipeHeading", () => {
             "/?tag=" + encodeURIComponent("Česká"),
             "/?tag=Pol%C3%A9vka",
         ]);
+    });
+
+    it("links the source in a new tab, named by the site", () => {
+        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "https://tiktok.com/@kuchar/video/1" }} />);
+
+        const sourceLink = screen.getByRole("link", { name: "TikTok" });
+        expect(sourceLink.getAttribute("href")).toBe("https://tiktok.com/@kuchar/video/1");
+        expect(sourceLink.getAttribute("target")).toBe("_blank");
+        expect(sourceLink.getAttribute("rel")).toBe("noopener noreferrer");
+    });
+
+    it("names a web source by its domain", () => {
+        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "https://www.recepty.cz/recept/bramboracka" }} />);
+
+        expect(screen.getByRole("link", { name: "recepty.cz" })).toBeTruthy();
+    });
+
+    it("shows no source link without a usable source", () => {
+        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "javascript:alert(1)" }} />);
+
+        expect(screen.queryByRole("link", { name: /javascript/ })).toBeNull();
+        expect(screen.getAllByRole("link")).toHaveLength(2);
     });
 
     it("shows when the recipe was last cooked", () => {

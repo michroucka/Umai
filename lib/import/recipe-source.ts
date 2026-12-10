@@ -1,5 +1,4 @@
 import { lookup } from "node:dns/promises";
-import { parseUrl } from "@/lib/import/parse-url";
 
 export function capitalize(text: string): string {
     return text.charAt(0).toLocaleUpperCase("cs-CZ") + text.slice(1);
