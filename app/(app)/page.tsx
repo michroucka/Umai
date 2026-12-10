@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
     // The proxy only checks that a cookie exists; a revoked device still has one.
-    const device = await requireDevice();
+    await requireDevice();
     const [allRecipes, tagsByRecipe, ingredientNamesByRecipe, tagNames, recentCooks, cookedThisWeekIds] =
         await Promise.all([
             db.select().from(recipes),
@@ -48,16 +48,14 @@ export default async function Home() {
                         height={48}
                         className="w-auto h-7.5"
                     />
-                    {device.isAdmin && (
-                        <Link
-                            className="size-11 rounded-full grid place-items-center bg-slate text-rice transition-transform duration-200 ease-spring active:scale-90"
-                            aria-label="Nastavení"
-                            href="/settings/devices"
-                            transitionTypes={["nav-forward"]}
-                        >
-                            <IconAdjustmentsHorizontal size={22} />
-                        </Link>
-                    )}
+                    <Link
+                        className="size-11 rounded-full grid place-items-center bg-slate text-rice transition-transform duration-200 ease-spring active:scale-90"
+                        aria-label="Nastavení"
+                        href="/settings/share"
+                        transitionTypes={["nav-forward"]}
+                    >
+                        <IconAdjustmentsHorizontal size={22} />
+                    </Link>
                 </header>
                 <h1 className="font-serif text-[2.441rem] leading-[1.05] mt-5.5 mb-4.5 md:mt-9 lg:text-5xl">
                     Co dnes uvaříme?
