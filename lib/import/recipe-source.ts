@@ -4,16 +4,6 @@ export function capitalize(text: string): string {
     return text.charAt(0).toLocaleUpperCase("cs-CZ") + text.slice(1);
 }
 
-export function parseUrl(input: string): URL | null {
-    if (/\s/.test(input)) return null;
-    try {
-        const url = new URL(input);
-        return url.protocol === "http:" || url.protocol === "https:" ? url : null;
-    } catch {
-        return null;
-    }
-}
-
 const MAX_REDIRECTS = 5;
 const PRIVATE_HOST_ERROR = "Adresy z lokální sítě nejsou povolené.";
 

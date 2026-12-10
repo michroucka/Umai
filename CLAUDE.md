@@ -98,6 +98,13 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - The shopping list copies `amountMax` scaled like `amount`; merged rows sum lower and upper ends separately (an item without a range adds its amount to both).
 - The import schema has `amountMax` (null for a single amount); the step rule writes a range as `{10}–{12 ks}`. The upgrade gets `amountMax` in its recipe JSON.
 
+## Recipe source link
+
+- `recipes.sourceUrl` holds the link a recipe came from, stored in the share form (`normalizeSourceUrl`: no `www.`/`m.`, no trailing slash or tracking params, one YouTube form), so the share dedupe ("Už uloženo") and the backup restore match it. `parseSourceUrlField` (`lib/recipes/source-link.ts`) turns the form field into that value: empty, non-http(s) or over 2048 characters becomes null.
+- The link import returns `sourceUrl` with the recipe (`ImportResult`); the add flow passes it to the form, which sends it unseen on create. Text, photo and "Ručně" leave it empty. The edit form shows "Odkaz na zdroj", where an empty field clears the link.
+- The detail shows a chip (`describeSourceLink`): Instagram, YouTube, TikTok, Facebook or the domain, opening the link in a new tab. A stored value `parseUrl` rejects shows no chip.
+- `parseUrl` lives in `lib/import/parse-url.ts` with no node imports, so client code can use `lib/share/shared-url.ts`; `lib/import/recipe-source.ts` imports `node:dns`.
+
 ## Backup
 
 - `/settings/backup` (admin only, linked from the "Správa" group on `/settings/share`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.

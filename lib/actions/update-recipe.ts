@@ -11,6 +11,7 @@ import { normalizeAmountMax } from "@/lib/recipes/amount-range";
 import { requireDevice } from "@/lib/auth/session";
 import { parseTagsField } from "@/lib/recipes/tag-names";
 import { deleteUnusedTags, setRecipeTags } from "@/lib/recipes/tags";
+import { parseSourceUrlField } from "@/lib/recipes/source-link";
 
 export async function updateRecipe(recipeId: number, data: FormData) {
     await requireDevice();
@@ -32,6 +33,7 @@ export async function updateRecipe(recipeId: number, data: FormData) {
                 prepTime: prepTime,
                 image: imgPath,
                 portions: Number(data.get("portions")),
+                sourceUrl: parseSourceUrlField(data.get("sourceUrl")),
                 needsReview: false,
             })
             .where(eq(recipes.id, recipeId))

@@ -30,9 +30,10 @@ type EditedRecipe = {
     ingredients: IngredientRow[];
     steps: StepRow[];
     tags?: string[];
+    sourceUrl?: string;
 };
 
-async function insertRecipe(name: string, fields: { image?: string; prepTime?: number } = {}) {
+async function insertRecipe(name: string, fields: { image?: string; prepTime?: number; sourceUrl?: string } = {}) {
     const [recipe] = await db
         .insert(recipes)
         .values({
@@ -42,6 +43,7 @@ async function insertRecipe(name: string, fields: { image?: string; prepTime?: n
             prepTime: fields.prepTime ?? 90,
             image: fields.image ?? null,
             portions: 4,
+            sourceUrl: fields.sourceUrl ?? null,
         })
         .returning();
     await db.insert(ingredients).values([
@@ -83,6 +85,7 @@ async function editFormFor(recipeId: number): Promise<EditedRecipe> {
         })),
         steps: recipe.steps.map(({ content }) => ({ content })),
         tags: recipe.tags,
+        sourceUrl: recipe.sourceUrl ?? "",
     };
 }
 
@@ -98,6 +101,7 @@ function recipeFormData(edited: EditedRecipe) {
     formData.append("ingredients", JSON.stringify([...edited.ingredients, { name: "", unit: "" }]));
     formData.append("steps", JSON.stringify(edited.steps));
     if (edited.tags) formData.append("tags", JSON.stringify(edited.tags));
+    if (edited.sourceUrl !== undefined) formData.append("sourceUrl", edited.sourceUrl);
     return formData;
 }
 
@@ -143,6 +147,27 @@ describe("updateRecipe", () => {
         await submitEdit(recipe.id, await editFormFor(recipe.id));
 
         expect((await loadRecipe(recipe.id))?.needsReview).toBe(false);
+    });
+
+    it("keeps the source link when the recipe is saved without changes", async () => {
+        const recipe = await insertRecipe("Guacamole", { sourceUrl: "https://tiktok.com/@kuchar/video/1" });
+
+        await submitEdit(recipe.id, await editFormFor(recipe.id));
+
+        expect((await loadRecipe(recipe.id))?.sourceUrl).toBe("https://tiktok.com/@kuchar/video/1");
+    });
+
+    it("changes the source link or clears it when the field is emptied", async () => {
+        const recipe = await insertRecipe("Guacamole", { sourceUrl: "https://tiktok.com/@kuchar/video/1" });
+
+        await submitEdit(recipe.id, {
+            ...(await editFormFor(recipe.id)),
+            sourceUrl: "https://www.recepty.cz/guacamole/",
+        });
+        expect((await loadRecipe(recipe.id))?.sourceUrl).toBe("https://recepty.cz/guacamole");
+
+        await submitEdit(recipe.id, { ...(await editFormFor(recipe.id)), sourceUrl: "" });
+        expect((await loadRecipe(recipe.id))?.sourceUrl).toBeNull();
     });
 
     it("keeps every ingredient and step when the recipe is saved without changes", async () => {

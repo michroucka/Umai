@@ -1,10 +1,12 @@
 "use server";
 
-import { fetchRecipeSource, parseUrl } from "@/lib/import/recipe-source";
+import { fetchRecipeSource } from "@/lib/import/recipe-source";
+import { parseUrl } from "@/lib/import/parse-url";
 import { requireDevice } from "@/lib/auth/session";
 import { buildImportMessage, buildPhotoImportContent, validateImportPhotos } from "@/lib/import/import-prompt";
 import { requestImportedRecipe, type ImportResult } from "@/lib/import/claude-import";
 import { listTagNames } from "@/lib/recipes/tags";
+import { parseSourceUrlField } from "@/lib/recipes/source-link";
 
 export async function importRecipe(input: string, instructions?: string): Promise<ImportResult> {
     await requireDevice();
@@ -25,7 +27,9 @@ export async function importRecipe(input: string, instructions?: string): Promis
     }
 
     const existingTags = await listTagNames();
-    return requestImportedRecipe(buildImportMessage(source, instructions, existingTags), existingTags);
+    const result = await requestImportedRecipe(buildImportMessage(source, instructions, existingTags), existingTags);
+    const sourceUrl = url ? parseSourceUrlField(url.href) : null;
+    return result.ok && sourceUrl ? { ...result, sourceUrl } : result;
 }
 
 export async function importRecipeFromPhotos(photos: string[], instructions?: string): Promise<ImportResult> {

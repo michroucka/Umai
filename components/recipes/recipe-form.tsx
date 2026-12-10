@@ -25,6 +25,7 @@ import type { ImportedRecipe } from "@/lib/import/claude-import";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
 import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 import { normalizeAmountMax } from "@/lib/recipes/amount-range";
+import { isValidSourceUrlInput } from "@/lib/recipes/source-link";
 
 export type RecipeFormValues = z.input<typeof recipeSchema>;
 
@@ -81,6 +82,7 @@ const recipeSchema = z.object({
         .refine((list) => list.some((s) => s.content.trim() !== ""), { message: "Přidej alespoň jeden krok" }),
 
     tags: z.array(z.string()),
+    sourceUrl: z.string().refine(isValidSourceUrlInput, "Zadej celý odkaz začínající https://"),
 });
 
 function mapToFormValues(recipe: RecipeWithDetails) {
@@ -106,10 +108,11 @@ function mapToFormValues(recipe: RecipeWithDetails) {
         ],
         steps: recipe.steps.map(({ content }) => ({ content })),
         tags: recipe.tags,
+        sourceUrl: recipe.sourceUrl ?? "",
     };
 }
 
-function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
+function mapImportedToFormValues(recipe: ImportedRecipe, sourceUrl: string | null): RecipeFormValues {
     const prepTime = recipe.prepTimeMinutes
         ? parseHoursMinutes(Math.round(recipe.prepTimeMinutes))
         : { hours: 0, minutes: 0 };
@@ -135,6 +138,7 @@ function mapImportedToFormValues(recipe: ImportedRecipe): RecipeFormValues {
         ],
         steps: steps.length > 0 ? steps : [{ content: "" }],
         tags: recipe.tags,
+        sourceUrl: sourceUrl ?? "",
     };
 }
 
@@ -147,6 +151,7 @@ const emptyFormValues: RecipeFormValues = {
     ingredients: [{ name: "", unit: "", amount: undefined, amountMax: undefined }],
     steps: [{ content: "" }],
     tags: [],
+    sourceUrl: "",
 };
 
 const fieldLabelClass = "text-[.85rem] font-normal text-rice-dim mb-2";
@@ -235,11 +240,22 @@ function SaveBar({
 }
 
 type RecipeFormProps = { existingTags: string[] } & (
-    | { defaultRecipe: RecipeWithDetails; importedRecipe?: never; onCancel?: never }
-    | { defaultRecipe: null; importedRecipe: ImportedRecipe | null; onCancel: () => void }
+    | { defaultRecipe: RecipeWithDetails; importedRecipe?: never; importedSourceUrl?: never; onCancel?: never }
+    | {
+          defaultRecipe: null;
+          importedRecipe: ImportedRecipe | null;
+          importedSourceUrl?: string | null;
+          onCancel: () => void;
+      }
 );
 
-export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTags }: RecipeFormProps) {
+export function RecipeForm({
+    defaultRecipe,
+    importedRecipe,
+    importedSourceUrl = null,
+    onCancel,
+    existingTags,
+}: RecipeFormProps) {
     // Text typed into the tag input but not yet added with Enter or a comma still counts on save.
     const tagInputRef = useRef<HTMLInputElement>(null);
     const tagsLabelId = useId();
@@ -248,7 +264,7 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTa
         defaultValues: defaultRecipe
             ? mapToFormValues(defaultRecipe)
             : importedRecipe
-              ? mapImportedToFormValues(importedRecipe)
+              ? mapImportedToFormValues(importedRecipe, importedSourceUrl)
               : emptyFormValues,
     });
 
@@ -265,6 +281,8 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTa
         formData.append("steps", JSON.stringify(data.steps));
         const pendingTag = tagInputRef.current?.value ?? "";
         formData.append("tags", JSON.stringify(withTags(data.tags, [pendingTag], existingTags)));
+        // A new recipe sends the imported link unseen; the edit form shows the field, and an empty one clears the link.
+        formData.append("sourceUrl", data.sourceUrl);
 
         try {
             if (defaultRecipe) {
@@ -416,6 +434,30 @@ export function RecipeForm({ defaultRecipe, importedRecipe, onCancel, existingTa
                             </Field>
                         )}
                     />
+                    {defaultRecipe && (
+                        <Controller
+                            name="sourceUrl"
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid} className="gap-0">
+                                    <FieldLabel htmlFor="sourceUrl" className={fieldLabelClass}>
+                                        Odkaz na zdroj
+                                    </FieldLabel>
+                                    <Input
+                                        {...field}
+                                        id="sourceUrl"
+                                        type="text"
+                                        inputMode="url"
+                                        autoComplete="off"
+                                        placeholder="https://…"
+                                        aria-invalid={fieldState.invalid}
+                                        className={textInputClass}
+                                    />
+                                    {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
+                                </Field>
+                            )}
+                        />
+                    )}
                 </div>
             </FormSection>
 

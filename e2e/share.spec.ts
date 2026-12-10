@@ -45,6 +45,21 @@ test("share a TikTok to Umai", async ({ page, request }) => {
 
         await page.goto("/settings/share");
         await expect(page.getByRole("link", { name: "Guacamole" })).toBeVisible();
+
+        await page.goto("/");
+        await page.getByText("Guacamole").first().click();
+        const sourceLink = page.getByRole("link", { name: "TikTok" });
+        await expect(sourceLink).toHaveAttribute("href", "https://tiktok.com/@kuchar/video/1");
+        await expect(sourceLink).toHaveAttribute("target", "_blank");
+
+        await page.getByRole("button", { name: "Další možnosti" }).click();
+        await page.getByRole("menuitem", { name: "Upravit" }).click();
+        await expect(page.getByLabel("Odkaz na zdroj")).toHaveValue("https://tiktok.com/@kuchar/video/1");
+        await page.getByLabel("Odkaz na zdroj").fill("");
+        await page.getByRole("button", { name: "Uložit" }).click();
+        await expect(page).toHaveURL(/\/recipes\/\d+$/);
+        await expect(page.getByRole("heading", { name: "Guacamole" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "TikTok" })).toBeHidden();
     } finally {
         if (!recipeSaved) {
             // The poll may have failed only because it was slow: wait for the recipe so it does not leak into other specs.
