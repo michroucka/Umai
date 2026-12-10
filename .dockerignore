@@ -10,3 +10,4 @@ public/uploads
 *.db-wal
 .idea
 npm-debug.log*
+whisper-models

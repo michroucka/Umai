@@ -56,10 +56,11 @@ next-env.d.ts
 # user-uploaded images
 /public/uploads/*
 
-# Whisper model cache of the transcribe service
-/whisper-models/
 !/public/uploads/.gitkeep
 /uploads/*
+
+# Whisper model cache of the transcribe service
+/whisper-models/
 
 # playwright mcp
 /.playwright-mcp/

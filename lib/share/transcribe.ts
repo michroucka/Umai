@@ -3,7 +3,7 @@ import path from "node:path";
 import { MediaToolError } from "./media-tools";
 
 const DEFAULT_TRANSCRIPTION_MODEL = "deepdml/faster-whisper-large-v3-turbo-ct2";
-const TRANSCRIPTION_TIMEOUT_MS = 10 * 60 * 1000;
+const TRANSCRIPTION_TIMEOUT_MS = 60 * 60 * 1000;
 const TRANSCRIPTION_FAILED_MESSAGE = "Přepis řeči selhal.";
 
 export type Transcriber = (audioPath: string) => Promise<string>;
