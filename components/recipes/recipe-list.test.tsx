@@ -4,6 +4,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecipeList } from "@/components/recipes/recipe-list";
 import type { RecipeWithTags } from "@/lib/types";
+import { saveHomeSort } from "@/lib/actions/save-home-sort";
+
+vi.mock("@/lib/actions/save-home-sort", () => ({ saveHomeSort: vi.fn(() => Promise.resolve()) }));
 
 // jsdom has no Next router: re-read window.location whenever history changes, as Next does for native replaceState.
 vi.mock("next/navigation", async () => {
@@ -286,5 +289,48 @@ describe("RecipeList recently cooked strip", () => {
             />,
         );
         expect(strip()).toBeNull();
+    });
+});
+
+describe("RecipeList sort", () => {
+    const dated = [
+        { ...recipe(1, "Avokádo", []), date: "2026-12-01T10:00:00.000Z" },
+        { ...recipe(2, "Bramboračka", []), date: "2026-12-05T10:00:00.000Z" },
+        { ...recipe(3, "Čočka", []), date: "2026-12-03T10:00:00.000Z" },
+    ] as RecipeWithTags[];
+
+    function cardOrder() {
+        return screen
+            .getAllByRole("link")
+            .map((link) => link.getAttribute("href"))
+            .filter((href) => href?.startsWith("/recipes/"));
+    }
+
+    it("starts with the remembered sort", () => {
+        render(
+            <RecipeList recipes={dated} tags={[]} recentCookDays={[]} cookedThisWeekIds={[]} initialSort="newest" />,
+        );
+        expect(cardOrder()).toEqual(["/recipes/2", "/recipes/3", "/recipes/1"]);
+        expect(screen.getByRole("button", { name: "Řazení: Nejnovější" })).toBeTruthy();
+    });
+
+    it("re-sorts at once and saves the choice for the device", async () => {
+        const user = userEvent.setup();
+        render(
+            <RecipeList
+                recipes={dated}
+                tags={[]}
+                recentCookDays={[]}
+                cookedThisWeekIds={[]}
+                lastCookedAtById={{ 3: "2026-12-09T10:00:00.000Z" }}
+            />,
+        );
+        expect(cardOrder()).toEqual(["/recipes/1", "/recipes/2", "/recipes/3"]);
+
+        await user.click(screen.getByRole("button", { name: "Řazení: Podle názvu" }));
+        await user.click(screen.getByRole("menuitemradio", { name: "Naposledy vařené" }));
+
+        expect(cardOrder()).toEqual(["/recipes/3", "/recipes/1", "/recipes/2"]);
+        expect(saveHomeSort).toHaveBeenCalledWith("cooked");
     });
 });

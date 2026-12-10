@@ -13,17 +13,25 @@ import Link from "next/link";
 import { filterRecipes } from "@/lib/recipes/filter-recipes";
 import { tagKey } from "@/lib/recipes/tag-names";
 import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
+import { RecipeSortMenu } from "@/components/recipes/recipe-sort-menu";
+import { type RecipeSort, sortRecipes } from "@/lib/recipes/sort-recipes";
+import { saveHomeSort } from "@/lib/actions/save-home-sort";
 
 export function RecipeList({
     recipes,
     tags,
     recentCookDays,
     cookedThisWeekIds,
+    initialSort = "name",
+    lastCookedAtById = {},
 }: {
+    /** Sorted by name; the other sorts are applied here so switching needs no round trip. */
     recipes: RecipeWithTags[];
     tags: string[];
     recentCookDays: RecentCookDay[];
     cookedThisWeekIds: number[];
+    initialSort?: RecipeSort;
+    lastCookedAtById?: Record<number, string>;
 }) {
     const searchParams = useSearchParams();
     const search = searchParams.toString();
@@ -31,6 +39,7 @@ export function RecipeList({
     // The input keeps its own state so typing never waits for the URL; the URL only feeds it when it changes elsewhere.
     const [nameFilter, setNameFilter] = useState(urlQuery);
     const [syncedUrlQuery, setSyncedUrlQuery] = useState(urlQuery);
+    const [sort, setSort] = useState(initialSort);
     if (urlQuery !== syncedUrlQuery) {
         setSyncedUrlQuery(urlQuery);
         setNameFilter(urlQuery);
@@ -42,7 +51,11 @@ export function RecipeList({
 
     const selectedTags = knownTags(searchParams.getAll("tag"), tags);
     const favoritesOnly = searchParams.get("fav") === "1";
-    const filteredRecipes = filterRecipes(recipes, { query: nameFilter, tags: selectedTags, favoritesOnly });
+    const filteredRecipes = sortRecipes(
+        filterRecipes(recipes, { query: nameFilter, tags: selectedTags, favoritesOnly }),
+        sort,
+        lastCookedAtById,
+    );
     const isFiltering = nameFilter.trim() !== "" || selectedTags.length > 0 || favoritesOnly;
     const recentlyCookedRecipes = isFiltering ? [] : recentRecipesInOrder(recipes, recentCookDays);
     const hasFavorites = recipes.some((recipe) => recipe.favorite);
@@ -87,7 +100,17 @@ export function RecipeList({
             {recipes.length > 0 && (
                 <div className="flex items-baseline justify-between mt-7 mb-3">
                     <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
-                    <p className="text-rice-dim">{filteredRecipes.length}</p>
+                    <div className="flex items-baseline gap-1">
+                        <RecipeSortMenu
+                            sort={sort}
+                            onChange={(nextSort) => {
+                                setSort(nextSort);
+                                // The list is already re-sorted; a failed save only means the next visit starts by name.
+                                saveHomeSort(nextSort).catch(() => {});
+                            }}
+                        />
+                        <p className="text-rice-dim">{filteredRecipes.length}</p>
+                    </div>
                 </div>
             )}
             {filteredRecipes.length ? (
