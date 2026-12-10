@@ -51,8 +51,9 @@ export function Navbar() {
             className={cn(
                 "fixed inset-x-3 bottom-(--tab-bar-bottom) z-50 h-(--tab-bar-height) p-1.5",
                 "rounded-tab-bar bg-slate/82 shadow-tab-bar backdrop-blur-tab-bar backdrop-saturate-120",
-                // Safari does not clip the backdrop filter of a view transition snapshot to the rounded corners
-                "max-md:view-transitioning:bg-slate/95 max-md:view-transitioning:backdrop-filter-none",
+                // Safari does not clip the backdrop filter of a view transition snapshot to the rounded corners,
+                // so during a transition the blur moves to ::view-transition-group(navbar) in globals.css
+                "max-md:view-transitioning:backdrop-filter-none",
                 "md:sticky md:inset-x-auto md:top-(--status-bar-strip) md:bottom-auto md:flex md:h-[calc(100dvh-var(--status-bar-strip))] md:flex-col md:gap-7 md:px-3 md:py-5.5",
                 "md:rounded-none md:border-r md:border-line md:bg-ink-deep md:shadow-none md:backdrop-blur-none",
                 "lg:gap-9 lg:px-4.5 lg:py-7",

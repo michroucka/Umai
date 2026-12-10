@@ -266,6 +266,15 @@
   animation: none;
 }
 
+/* The phone tab bar drops its own backdrop filter during a transition (Safari leaves it square in the snapshot),
+   so its group blurs the sliding pages instead, clipped to the same rounded corners. */
+@media (width < --theme(--breakpoint-md)) {
+  ::view-transition-group(navbar) {
+    border-radius: var(--radius-tab-bar);
+    backdrop-filter: blur(var(--blur-tab-bar)) saturate(1.2);
+  }
+}
+
 /* the status bar strip stays on top, so a sliding page never shows (and gets blurred) under the status bar */
 ::view-transition-group(status-bar-strip) {
   animation: none;
