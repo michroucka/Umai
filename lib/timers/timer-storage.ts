@@ -1,4 +1,6 @@
-import { z } from "zod";
+// zod/mini: this module runs in every page's bundle (TimersProvider sits in the app layout), and the full
+// zod would add about 30 KB gzip there.
+import * as z from "zod/mini";
 import type { CountdownSnapshot } from "@/hooks/use-countdown";
 
 export const TIMERS_STORAGE_KEY = "umai.timers";
@@ -7,16 +9,16 @@ const TIMERS_STORAGE_VERSION = 1;
 const countdownSnapshotSchema = z.discriminatedUnion("status", [
     z.object({ status: z.literal("idle") }),
     z.object({ status: z.literal("running"), endsAt: z.number() }),
-    z.object({ status: z.literal("paused"), remainingMs: z.number().nonnegative() }),
+    z.object({ status: z.literal("paused"), remainingMs: z.number().check(z.nonnegative()) }),
     z.object({ status: z.literal("finished") }),
-]) satisfies z.ZodType<CountdownSnapshot>;
+]) satisfies z.ZodMiniType<CountdownSnapshot>;
 
 const timerSchema = z.object({
-    id: z.number().int().positive(),
+    id: z.int().check(z.positive()),
     label: z.string(),
-    durationMs: z.number().positive(),
-    recipe: z.object({ id: z.number().int(), name: z.string() }),
-    source: z.string().optional(),
+    durationMs: z.number().check(z.positive()),
+    recipe: z.object({ id: z.int(), name: z.string() }),
+    source: z.optional(z.string()),
     snapshot: countdownSnapshotSchema,
 });
 

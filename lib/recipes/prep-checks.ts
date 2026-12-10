@@ -1,11 +1,12 @@
-import { z } from "zod";
+// zod/mini keeps the recipe detail bundle small; the full zod is only needed by the forms.
+import * as z from "zod/mini";
 
 export const PREP_CHECKS_TTL_MS = 12 * 60 * 60 * 1000;
 const PREP_CHECKS_VERSION = 1;
 
 const storedPrepChecksSchema = z.object({
     version: z.literal(PREP_CHECKS_VERSION),
-    ingredientIds: z.array(z.number().int()),
+    ingredientIds: z.array(z.int()),
     updatedAt: z.number(),
 });
 
