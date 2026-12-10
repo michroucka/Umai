@@ -62,7 +62,7 @@
 
 - Produces: `type SharedSourceKind = "instagram" | "tiktok" | "facebook" | "youtube" | "web"`; `extractSharedUrl(input: string): URL | null` (first http(s) URL in the text); `classifySharedUrl(url: URL): SharedSourceKind`; `normalizeSourceUrl(url: URL): string` (lowercase host without `www.`/`m.`, drop hash, drop `utm_*`, `igsh`, `igshid`, `si`, `fbclid`, `feature` params, drop trailing slash; YouTube `youtu.be/ID` and `/shorts/ID` -> `youtube.com/watch?v=ID`).
 
-- [ ] **Step 1: Write failing tests:** `extractSharedUrl("Koukni https://vm.tiktok.com/ZMabc/ !")` -> `https://vm.tiktok.com/ZMabc/`; `extractSharedUrl("bez odkazu")` -> null; `ftp://x` -> null. `classifySharedUrl`: `www.instagram.com/reel/x` -> instagram, `vm.tiktok.com` and `www.tiktok.com` -> tiktok, `fb.watch/x` and `m.facebook.com/reel/1` -> facebook, `youtu.be/x`, `www.youtube.com/shorts/x`, `m.youtube.com/watch?v=x` -> youtube, `www.toprecepty.cz/r` -> web. `normalizeSourceUrl`: `https://www.instagram.com/reel/ABC/?igsh=xyz` -> `https://instagram.com/reel/ABC`; `https://youtu.be/ID?si=1` and `https://www.youtube.com/shorts/ID` -> `https://youtube.com/watch?v=ID`; `https://web.cz/r?id=5&utm_source=x#top` -> `https://web.cz/r?id=5`.
+- [ ] **Step 1: Write failing tests:** `extractSharedUrl("Koukni https://vm.tiktok.com/ZMabc/ !")` -> `https://vm.tiktok.com/ZMabc/`; `extractSharedUrl("bez odkazu")` -> null; `ftp://x` -> null. `classifySharedUrl`: `www.instagram.com/reel/x` -> instagram, `vm.tiktok.com` and `www.tiktok.com` -> tiktok, `fb.watch/x` and `m.facebook.com/reel/1` -> facebook, `youtu.be/x`, `www.youtube.com/shorts/x`, `m.youtube.com/watch?v=x` -> youtube, `www.toprecepty.cz/r` -> web, `instagram.com.evil.cz` and `notinstagram.com` -> web (exact domain or its subdomain only). `normalizeSourceUrl`: `https://www.instagram.com/reel/ABC/?igsh=xyz` -> `https://instagram.com/reel/ABC`; `https://youtu.be/ID?si=1` and `https://www.youtube.com/shorts/ID` -> `https://youtube.com/watch?v=ID`; `https://web.cz/r?id=5&utm_source=x#top` -> `https://web.cz/r?id=5`.
 - [ ] **Step 2: Run** `npx vitest run lib/share/shared-url.test.ts` – expected FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** – expected PASS.
@@ -160,7 +160,7 @@
 
 **Interfaces:**
 
-- Produces: `createTranscriber(env = process.env, fetchImpl = fetch): ((audioPath: string) => Promise<string>) | null` – null without `TRANSCRIPTION_URL`; otherwise posts multipart `file` + `model` (`TRANSCRIPTION_MODEL`, default left to the builder, matching the image chosen in Task 11) to `${TRANSCRIPTION_URL}/v1/audio/transcriptions`, timeout 10 min, returns `text`; throws `MediaToolError("Přepis řeči selhal.")` on a non-2xx answer.
+- Produces: `createTranscriber(env = process.env, fetchImpl = fetch): ((audioPath: string) => Promise<string>) | null` – null without `TRANSCRIPTION_URL`; otherwise posts multipart `file` + `model` (`TRANSCRIPTION_MODEL`, default left to the builder, matching the image chosen in Task 12) to `${TRANSCRIPTION_URL}/v1/audio/transcriptions`, timeout 10 min, returns `text`; throws `MediaToolError("Přepis řeči selhal.")` on a non-2xx answer.
 
 - [ ] **Step 1: Write failing tests** with a fake fetch: `returns null without TRANSCRIPTION_URL`, `posts the file and model to the transcription endpoint`, `returns the text`, `throws the Czech error on 500`.
 - [ ] **Step 2: Run** `npx vitest run lib/share/transcribe.test.ts` – expected FAIL.
@@ -212,14 +212,14 @@
 **Files:**
 
 - Modify: `components/recipes/recipe-card.tsx` (+ test), `app/(app)/recipes/[id]/page.tsx`, `lib/actions/update-recipe.ts` (+ test)
-- Create: `lib/recipes/review.ts` with `markRecipeReviewed(recipeId: number): Promise<void>` (+ test)
+- Create: `lib/recipes/review.ts` with `markRecipeReviewed(recipeId: number): Promise<void>` (+ test), server action `markRecipeReviewedAction(recipeId: number)` in `lib/actions/mark-recipe-reviewed.ts` (`requireDevice()`), and a tiny client component `components/recipes/mark-reviewed.tsx` rendered by the detail
 
 **Interfaces:**
 
 - Consumes: `recipes.needsReview` (Task 1).
-- Behavior: the card shows a small `Ke kontrole` badge when `needsReview`; the detail page calls `markRecipeReviewed` after loading (the badge disappears on the next home visit); `updateRecipe` sets `needsReview: false`.
+- Behavior: the card shows a small `Ke kontrole` badge when `needsReview`; the flag is cleared from a client effect in the detail (`MarkReviewed`, calls the action once when `needsReview`, guarded by a ref like `recordCook`), never during the server render, because card links are prefetched; `updateRecipe` sets `needsReview: false`.
 
-- [ ] **Step 1: Write failing tests:** card renders `Ke kontrole` only when `needsReview` is true; `markRecipeReviewed` clears the flag; `updateRecipe` clears the flag.
+- [ ] **Step 1: Write failing tests:** card renders `Ke kontrole` only when `needsReview` is true; `markRecipeReviewed` clears the flag; `updateRecipe` clears the flag; `MarkReviewed` calls the action once and not at all when `needsReview` is false.
 - [ ] **Step 2: Run** `npx vitest run components/recipes/recipe-card.test.tsx lib/recipes/review.test.ts lib/actions/update-recipe.test.ts` – expected FAIL.
 - [ ] **Step 3: Implement**, matching the card's existing badge/chip styles; change nothing else on the card.
 - [ ] **Step 4: Run** – expected PASS.
@@ -230,7 +230,7 @@
 **Files:**
 
 - Create: `app/(app)/settings/share/page.tsx`, `components/settings/share-settings.tsx` (+ test), `lib/actions/share-token.ts` (+ test)
-- Modify: `components/layout/navbar.tsx` (Nastavení -> `/settings/share`, for every device), `/settings/share` links to `/settings/devices` for admins
+- Modify: `components/layout/navbar.tsx` (first read how the Nastavení item is gated today; change only that one item: href `/settings/share`, shown to every device), `/settings/share` links to `/settings/devices` for admins
 
 **Interfaces:**
 
@@ -250,8 +250,9 @@
 
 - Modify: `Dockerfile`, `docker-compose.yml`, `CLAUDE.md`, `docs/superpowers/plans/2026-11-21-umai-roadmap.md`
 
-- [ ] **Step 1: Runner image:** `apk add --no-cache ffmpeg`, fetch the latest `yt-dlp_musllinux` release binary to `/usr/local/bin/yt-dlp` and `chmod +x`. Check: `docker build -t umai-test . && docker run --rm --entrypoint sh umai-test -c "yt-dlp --version && ffmpeg -version | head -1"` prints both versions.
-- [ ] **Step 2: Compose:** service `transcribe` (a CPU Whisper server with an OpenAI-compatible `/v1/audio/transcriptions`, pinned tag, model cache volume `./whisper-models`, `restart: unless-stopped`, no published port, `large-v3-turbo` int8); `umai` gets `TRANSCRIPTION_URL=http://transcribe:8000` (port per the image) and `TRANSCRIPTION_MODEL`. Check: `docker compose config` is valid.
+- [ ] **Step 1: Runner image:** `apk add --no-cache ffmpeg`, fetch the `yt-dlp_musllinux` release binary to `/usr/local/bin/yt-dlp` and `chmod +x`, with a `YTDLP_VERSION` build arg (pinned release tag) so the layer is not silently cached; Dependabot cannot bump it, so CLAUDE.md says how to update it. Check: `docker build -t umai-test . && docker run --rm --entrypoint sh umai-test -c "yt-dlp --version && ffmpeg -version | head -1"` prints both versions.
+- [ ] **Step 2: Compose:** service `transcribe` (a CPU Whisper server with an OpenAI-compatible `/v1/audio/transcriptions`, pinned tag, model cache volume `./whisper-models`, `restart: unless-stopped`, no published port, `large-v3-turbo` int8); `umai` gets `TRANSCRIPTION_URL=http://transcribe:8000` (port per the image) and `TRANSCRIPTION_MODEL`. Check: `docker compose config` is valid. Find out whether the image downloads the model on first request or needs an explicit pull, and document it.
+- [ ] **Step 2b: Smoke test with the real tools** (built image plus the real `transcribe` container, locally or on the NAS): run the exact `readMetadata` invocation from `createMediaTools` on one public YouTube Short and one public TikTok, one `downloadMedia` + `extractAudio` + `extractFrames`, and one `curl -F file=@audio.mp3 -F model=... $TRANSCRIPTION_URL/v1/audio/transcriptions`. Check whether `yt-dlp` needs a JS runtime for YouTube and picks up the image's `node` (add the flag if not). Fix flags in `media-tools.ts` if anything fails. Write the results in the PR.
 - [ ] **Step 3: Docs:** CLAUDE.md section "Share to Umai" (endpoint, token, worker, pipeline, env vars incl. `YTDLP_COOKIES_FILE` in `data/`, E2E fakes); roadmap: replace the PWA share target line with the Shortcut item and a note that iOS has no Web Share Target.
 - [ ] **Step 4: Commit** `Ship yt-dlp, ffmpeg and the Whisper service`
 
@@ -260,10 +261,10 @@
 **Files:**
 
 - Create: `e2e/fake-yt-dlp.mjs`, `e2e/fake-ffmpeg.mjs`, `e2e/share.spec.ts`
-- Modify: `e2e/fake-anthropic-api.mjs` (answer `POST /v1/audio/transcriptions` with `{ text: "Rozmačkej avokádo." }`), `playwright.config.ts` (server env `YTDLP_PATH`, `FFMPEG_PATH`, `TRANSCRIPTION_URL=${FAKE_ANTHROPIC_URL}`), `e2e/helpers.ts` if a token helper fits there
+- Modify: `e2e/fake-anthropic-api.mjs` (answer `POST /v1/audio/transcriptions` with `{ text: "Rozmačkej avokádo." }`, routed before the existing `JSON.parse` of the body, since that request is multipart), `playwright.config.ts` (server env `YTDLP_PATH`, `FFMPEG_PATH`, `TRANSCRIPTION_URL=${FAKE_ANTHROPIC_URL}`), `e2e/helpers.ts` if a token helper fits there
 
 - [ ] **Step 1: Fakes:** `fake-yt-dlp.mjs` prints metadata JSON (`title`, `description: "Guacamole recept"`, `duration: 30`, `thumbnail: null`) for `--dump-json`, writes a small file for downloads; `fake-ffmpeg.mjs` writes the requested output files (a tiny valid JPEG for frames, any bytes for audio).
-- [ ] **Step 2: Spec** "share a TikTok to Umai": pair, open `/settings/share`, create a token, `request.post("/api/share", { headers: { Authorization: "Bearer " + token }, data: { url: "https://www.tiktok.com/@kuchar/video/1" } })` -> 202 `Posláno do Umai`; poll the home page until `Guacamole` with `Ke kontrole` shows (timeout 30 s); the second post of the same URL -> `Už uloženo: Guacamole`; a bad token -> 401; the settings list shows the recipe link. Delete the recipe at the end.
+- [ ] **Step 2: Spec** "share a TikTok to Umai": pair, open `/settings/share`, create a token, `request.post("/api/share", { headers: { Authorization: "Bearer " + token }, data: { url: "https://www.tiktok.com/@kuchar/video/1" } })` -> 202 `Posláno do Umai`; poll the home page until `Guacamole` with `Ke kontrole` shows (timeout 30 s); the second post of the same URL -> `Už uloženo: Guacamole`; a bad token -> 401; the settings list shows the recipe link. Delete the recipe in `afterEach`/`finally` so it runs even when an assertion fails (`smoke.spec.ts` expects an empty list).
 - [ ] **Step 3: Run** `npm run test:e2e -- share` (with `E2E_PORT` when 3100 is taken) – expected PASS; then the full `npm run test:e2e`.
 - [ ] **Step 4: Commit** `Test sharing a video to Umai end to end`
 
