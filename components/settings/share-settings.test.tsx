@@ -75,7 +75,8 @@ describe("token", () => {
 
         await waitFor(() => expect(screen.queryByText("secret-token-value")).toBeNull());
         expect(screen.queryByRole("button", { name: "Zrušit token" })).toBeNull();
-        expect(screen.getByRole("button", { name: "Vytvořit token" })).toBeTruthy();
+        // the token can disappear while the transition is still pending and the spinner ("Loading") is in the button name
+        expect(await screen.findByRole("button", { name: "Vytvořit token" })).toBeTruthy();
     });
 });
 
