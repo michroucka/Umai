@@ -16,6 +16,7 @@ const FAKE_RECIPE = {
     portions: 2,
     prepTimeMinutes: 10,
     imageUrl: null,
+    noRecipeReason: null,
     ingredients: [
         { name: "Avokádo", amount: 2, amountMax: 3, unit: "ks", note: "zralé" },
         { name: "Limetka", amount: 1, amountMax: null, unit: "ks", note: null },

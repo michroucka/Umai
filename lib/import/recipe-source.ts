@@ -50,7 +50,7 @@ async function assertPublicUrl(url: URL): Promise<void> {
 }
 
 // Přesměrování procházíme ručně, aby každý cíl prošel kontrolou lokálních adres.
-async function fetchPublicPage(url: URL): Promise<Response> {
+export async function fetchPublicUrl(url: URL): Promise<Response> {
     const signal = AbortSignal.timeout(15000);
     let current = url;
     for (let redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
@@ -72,7 +72,7 @@ async function fetchPublicPage(url: URL): Promise<Response> {
 }
 
 export async function fetchRecipeSource(url: URL): Promise<string> {
-    const res = await fetchPublicPage(url);
+    const res = await fetchPublicUrl(url);
     if (!res.ok) throw new Error(`Stránka vrátila chybu ${res.status}.`);
     const html = await res.text();
 

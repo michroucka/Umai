@@ -3,12 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IMPORT_REQUEST_ERROR, RecipeAddFlow } from "@/components/recipes/recipe-add-flow";
-import {
-    importRecipe,
-    importRecipeFromPhotos,
-    type ImportedRecipe,
-    type ImportResult,
-} from "@/lib/actions/import-recipe";
+import { importRecipe, importRecipeFromPhotos } from "@/lib/actions/import-recipe";
+import type { ImportedRecipe, ImportResult } from "@/lib/import/claude-import";
 import { resizePhoto } from "@/lib/import/resize-photo";
 
 vi.mock("@/lib/actions/import-recipe", () => ({ importRecipe: vi.fn(), importRecipeFromPhotos: vi.fn() }));
@@ -55,6 +51,7 @@ const importedPancakes: ImportedRecipe = {
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,
+    noRecipeReason: null,
     ingredients: [
         { name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null },
         { name: "Mléko", amount: 0.5, amountMax: null, unit: "l", note: null },
