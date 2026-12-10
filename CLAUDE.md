@@ -31,6 +31,12 @@ Umai is a personal recipe-keeping web app, for single-user use on the owner's ho
 
 The project has not been scaffolded yet — this file will need to be updated with real commands and architecture notes once the codebase exists.
 
+## Loading skeletons
+
+- Every page in `app/(app)` reads data at request time, and Next.js prefetches such a route only up to its `loading.tsx`. Without one a tap waits for the whole server response before anything moves, so every page has its own `loading.tsx` with a skeleton (`PageSkeleton` in `components/layout/page-skeleton.tsx` wraps it in `PageTransition`, so it slides in like the page; `Skeleton` in `components/ui/skeleton.tsx`).
+- A `loading.tsx` also covers every route below its folder, so the home page lives in the route group `(home)` and the recipe detail in `recipes/[id]/(detail)`; otherwise the home skeleton would show for every page and the detail skeleton for edit and upgrade.
+- Static parts (home header, page titles, settings headers) are shared components, so the skeleton and the page match. The detail skeleton (`RecipeDetailSkeleton`) shows the tapped card's photo (`startPhotoMorph(id, image)`), so the photo morph has its target before the recipe arrives.
+
 ## Recipe tags
 
 - Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`, plus `?q=` for the search text), updated with `window.history.replaceState`; the server sorts the home list by name with Czech collation (`lib/recipes/sort-recipes.ts`).
