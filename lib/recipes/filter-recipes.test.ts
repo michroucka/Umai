@@ -24,6 +24,14 @@ function names(result: RecipeWithTags[]) {
 }
 
 describe("filterRecipes", () => {
+    it("keeps the order of the given recipes", () => {
+        const reversed = [...recipes].reverse();
+        expect(names(filterRecipes(reversed, { query: "polévka", tags: [], favoritesOnly: false }))).toEqual([
+            "Miso polévka",
+            "Gulášová polévka",
+        ]);
+    });
+
     it("returns every recipe without a query or tags", () => {
         expect(filterRecipes(recipes, { query: "", tags: [], favoritesOnly: false })).toEqual(recipes);
     });
