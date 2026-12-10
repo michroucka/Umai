@@ -176,6 +176,7 @@ Features to add:
 - [x] Import from a photo
 - [x] Share to Umai: an iOS Shortcut posts a shared link (web, YouTube, TikTok, Instagram, Facebook) to `/api/share`, which imports it in the background and notifies by push. iOS has no Web Share Target for PWAs, so the planned PWA share target (`method: "GET"`) could not work there.
 - [ ] JSON backup
+- [ ] Volba řazení receptů na domovské stránce (podle názvu, nejnovější, naposledy vařené), pamatovaná pro každé zařízení.
 - [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
 
 ## 8. E2E tests
