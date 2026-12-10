@@ -53,7 +53,8 @@ describe("token", () => {
 
         expect(await screen.findByText("secret-token-value")).toBeTruthy();
         expect(screen.getByRole("button", { name: "Zkopírovat token" })).toBeTruthy();
-        expect(screen.getByRole("button", { name: "Vytvořit nový token" })).toBeTruthy();
+        // The token shows before the transition ends, while the button still has its pending label.
+        expect(await screen.findByRole("button", { name: "Vytvořit nový token" })).toBeTruthy();
         expect(screen.getByRole("button", { name: "Zrušit token" })).toBeTruthy();
     });
 
