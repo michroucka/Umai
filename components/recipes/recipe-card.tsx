@@ -58,7 +58,8 @@ export function RecipeCard({
                         </span>
                     )}
                 </div>
-                <div>
+                {/* The photo above is positioned, so it paints over plain blocks; relative keeps its shadow under the title. */}
+                <div className="relative">
                     <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
                     <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
                         {!!recipe.prepTime && (
