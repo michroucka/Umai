@@ -1,0 +1,1 @@
+ALTER TABLE `devices` ADD `home_sort` text DEFAULT 'name' NOT NULL;

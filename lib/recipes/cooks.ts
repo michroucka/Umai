@@ -59,6 +59,14 @@ export async function listRecentCooks(limit = 6) {
     return rows.map((row) => ({ recipeId: row.recipeId, lastCookedAt: row.lastCookedAt! }));
 }
 
+export async function getLastCookedAtByRecipe(): Promise<Record<number, string>> {
+    const rows = await db
+        .select({ recipeId: cooks.recipeId, lastCookedAt: max(cooks.cookedAt) })
+        .from(cooks)
+        .groupBy(cooks.recipeId);
+    return Object.fromEntries(rows.map((row) => [row.recipeId, row.lastCookedAt!]));
+}
+
 export async function getLastCookedAt(recipeId: number) {
     const row = await db
         .select({ cookedAt: max(cooks.cookedAt) })

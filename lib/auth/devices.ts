@@ -11,6 +11,7 @@ const deviceColumns = {
     id: devices.id,
     name: devices.name,
     isAdmin: devices.isAdmin,
+    homeSort: devices.homeSort,
     createdAt: devices.createdAt,
     lastSeenAt: devices.lastSeenAt,
 };

@@ -23,6 +23,7 @@ const pairedDevice: Device = {
     id: 1,
     name: "Pixel 8",
     isAdmin: false,
+    homeSort: "name",
     createdAt: new Date(),
     lastSeenAt: new Date(),
 };
