@@ -98,6 +98,12 @@ The project has not been scaffolded yet — this file will need to be updated wi
 - The shopping list copies `amountMax` scaled like `amount`; merged rows sum lower and upper ends separately (an item without a range adds its amount to both).
 - The import schema has `amountMax` (null for a single amount); the step rule writes a range as `{10}–{12 ks}`. The upgrade gets `amountMax` in its recipe JSON.
 
+## Backup
+
+- `/settings/backup` (admin only, linked from the "Správa" group on `/settings/share`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.
+- The file holds recipes with ingredients, steps, tag names and cooks, no database ids. Photos are kept only by file name; the files in `uploads/` are backed up with that folder. Devices, push, share tokens and the shopping list are not included.
+- Restore only adds, in one transaction: a recipe is skipped when one with the same `sourceUrl` exists, or, without a `sourceUrl`, with the same name (`tagKey` normalization), also within the same file. An invalid file changes nothing ("Soubor není záloha Umai.").
+
 ## How to work with the user
 
 This is a learning project: the user wants to learn React and try out Next.js. Since 2026-12-05 Claude writes most of the code, using subagents, so the plan gets finished faster. The user writes only the items marked **(user)** in `docs/superpowers/plans/2026-11-21-umai-roadmap.md` ("How we work" there has the rules).

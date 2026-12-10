@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { IconChevronLeft, IconDevices } from "@tabler/icons-react";
+import { IconChevronLeft, IconDatabaseExport, IconDevices } from "@tabler/icons-react";
 import { ShareSettings } from "@/components/settings/share-settings";
 import { PageTransition } from "@/components/layout/page-transition";
 import { SettingsGroup, settingsRowClass } from "@/components/layout/settings-group";
@@ -57,6 +57,10 @@ export default async function ShareSettingsPage() {
                         <Link href="/settings/devices" className={settingsRowClass}>
                             <IconDevices size={22} />
                             Zařízení
+                        </Link>
+                        <Link href="/settings/backup" className={settingsRowClass}>
+                            <IconDatabaseExport size={22} />
+                            Záloha
                         </Link>
                     </SettingsGroup>
                 )}
