@@ -1,5 +1,5 @@
 import { Navbar } from "@/components/layout/navbar";
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { getVapidConfig } from "@/lib/push/vapid";
 import { TimerDock } from "@/components/timers/timer-dock";
@@ -11,7 +11,9 @@ export default async function AppLayout({ children }: Readonly<{ children: React
                 <Navbar />
                 {children}
             </div>
-            <TimerDock />
+            <Suspense>
+                <TimerDock />
+            </Suspense>
         </TimersProvider>
     );
 }

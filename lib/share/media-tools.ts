@@ -16,6 +16,8 @@ const FRAME_LONGEST_SIDE = 1024;
 const SUBTITLE_LANGUAGES = ["cs", "en"];
 const MEDIA_FORMAT = "bv*+ba/b";
 const MEDIA_SORT = "res:720";
+// Current yt-dlp needs a JS runtime to solve YouTube challenges and enables only deno by default.
+const JS_RUNTIME_ARGS = ["--js-runtimes", "node"];
 const FRAME_SCALE_FILTER = `scale='min(${FRAME_LONGEST_SIDE},iw)':'min(${FRAME_LONGEST_SIDE},ih)':force_original_aspect_ratio=decrease`;
 
 export type VideoMetadata = {
@@ -121,7 +123,7 @@ export function createMediaTools(
 
     async function runYtDlp(args: string[], timeoutMs: number): Promise<string> {
         try {
-            return await run(ytDlpPath, [...cookiesArgs, ...args], { timeoutMs, env: childEnv });
+            return await run(ytDlpPath, [...cookiesArgs, ...JS_RUNTIME_ARGS, ...args], { timeoutMs, env: childEnv });
         } catch (error) {
             throw toMediaToolError(error, describeYtDlpError);
         }
@@ -141,6 +143,8 @@ export function createMediaTools(
     async function downloadSubtitleFiles(url: string, dir: string, automatic: boolean) {
         await runYtDlp(
             [
+                // YouTube answers 429 for the auto-translated Czech track; without this the English one is lost too.
+                "--ignore-errors",
                 "--skip-download",
                 "--no-playlist",
                 automatic ? "--write-auto-subs" : "--write-subs",

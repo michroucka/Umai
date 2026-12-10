@@ -173,6 +173,8 @@ describe("createMediaTools", () => {
         expect(calls[0].args).toEqual([
             "--cookies",
             "/c.txt",
+            "--js-runtimes",
+            "node",
             "--dump-json",
             "--no-playlist",
             "--skip-download",
@@ -223,6 +225,9 @@ describe("createMediaTools", () => {
         expect(path).toBe(join(dir, "subs.cs.vtt"));
         expect(calls).toHaveLength(1);
         expect(calls[0].args).toEqual([
+            "--js-runtimes",
+            "node",
+            "--ignore-errors",
             "--skip-download",
             "--no-playlist",
             "--write-subs",
@@ -271,6 +276,8 @@ describe("createMediaTools", () => {
 
         expect(path).toBe(join(dir, "media.mp4"));
         expect(calls[0].args).toEqual([
+            "--js-runtimes",
+            "node",
             "--no-playlist",
             "-f",
             "bv*+ba/b",

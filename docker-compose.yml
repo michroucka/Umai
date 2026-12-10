@@ -12,6 +12,8 @@ services:
       - "3333:3000"
     environment:
       - DATABASE_PATH=/app/data/umai.db
+      - TRANSCRIPTION_URL=http://transcribe:8000
+      - TRANSCRIPTION_MODEL=deepdml/faster-whisper-large-v3-turbo-ct2
     env_file:
       - .env
     # The NAS resolves names through Tailscale MagicDNS (100.100.100.100), which fails for public hosts
@@ -25,6 +27,29 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  # Speech-to-text for videos shared to Umai (OpenAI-compatible /v1/audio/transcriptions), CPU only.
+  # The model is NOT downloaded on the first request: download it once after the first start with
+  #   docker compose exec transcribe curl -X POST http://localhost:8000/v1/models/deepdml/faster-whisper-large-v3-turbo-ct2
+  # The cache folder is written by uid 1000: mkdir -p whisper-models && sudo chown 1000:1000 whisper-models
+  transcribe:
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
+    container_name: umai-transcribe
+    restart: unless-stopped
+    volumes:
+      - ./whisper-models:/home/ubuntu/.cache/huggingface/hub
+    environment:
+      - WHISPER__COMPUTE_TYPE=int8
+    # Same DNS override as umai: model downloads from huggingface.co fail through Tailscale MagicDNS.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "-s", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   # Public access through a Cloudflare Tunnel: an outbound connection only, so no port is opened
   # on the router. The public hostname points to http://umai:3000 (the service name in this network).
