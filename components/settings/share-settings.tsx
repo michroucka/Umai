@@ -2,10 +2,9 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { IconBellOff, IconCheck, IconCopy, IconKey } from "@tabler/icons-react";
+import { IconCheck, IconCopy, IconKey } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { EnablePushButton } from "@/components/timers/enable-push-button";
 import { SettingsGroup, settingsRowClass } from "@/components/layout/settings-group";
 import { createDeviceShareToken, revokeDeviceShareToken } from "@/lib/actions/share-token";
 import type { ShareImportStatus } from "@/db/schema";
@@ -22,11 +21,10 @@ export type ShareImportListItem = {
 type ShareSettingsProps = {
     origin: string;
     hasToken: boolean;
-    hasPushSubscription: boolean;
     imports: ShareImportListItem[];
 };
 
-export function ShareSettings({ origin, hasToken, hasPushSubscription, imports }: ShareSettingsProps) {
+export function ShareSettings({ origin, hasToken, imports }: ShareSettingsProps) {
     const [token, setToken] = useState<string>();
     const [tokenExists, setTokenExists] = useState(hasToken);
     const [isPending, startTransition] = useTransition();
@@ -97,22 +95,6 @@ export function ShareSettings({ origin, hasToken, hasPushSubscription, imports }
                     )}
                 </div>
             </SettingsGroup>
-            {!hasPushSubscription && (
-                <SettingsGroup title="Upozornění">
-                    <div className={settingsRowClass}>
-                        <IconBellOff size={22} />
-                        <div className="min-w-0 flex-1">
-                            <p className="font-medium">Upozornění nejsou zapnutá</p>
-                            <p className="mt-0.5 text-[0.8rem] leading-[1.4] text-rice-dim">
-                                Bez nich se nedozvíš, že je sdílený recept hotový nebo že se nepovedl.
-                            </p>
-                            <div className="mt-3 flex">
-                                <EnablePushButton withLabel />
-                            </div>
-                        </div>
-                    </div>
-                </SettingsGroup>
-            )}
             <SettingsGroup title="Poslední sdílení">
                 {imports.length === 0 ? (
                     <p className="px-4 py-3.75 text-[0.9rem] text-rice-dim">Zatím nic nebylo sdíleno.</p>

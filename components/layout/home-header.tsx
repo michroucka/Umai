@@ -10,7 +10,7 @@ export function HomeHeader() {
                 <Link
                     className="size-11 rounded-full grid place-items-center bg-slate text-rice transition-transform duration-200 ease-spring active:scale-90"
                     aria-label="Nastavení"
-                    href="/settings/share"
+                    href="/settings"
                     transitionTypes={["nav-forward"]}
                 >
                     <IconAdjustmentsHorizontal size={22} />

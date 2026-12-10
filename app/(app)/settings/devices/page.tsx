@@ -17,7 +17,7 @@ export default async function DevicesPage() {
     return (
         <PageTransition>
             <div className="mx-auto max-w-[760px]">
-                <SettingsHeader title="Nastavení" backHref="/" />
+                <SettingsHeader title="Zařízení" backHref="/settings" />
                 <SettingsGroup title="Spárovaná zařízení">
                     <DeviceList devices={devices} currentDeviceId={currentDevice.id} />
                 </SettingsGroup>

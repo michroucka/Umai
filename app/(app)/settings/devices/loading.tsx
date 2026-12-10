@@ -1,5 +1,5 @@
 import { SettingsSkeleton } from "@/components/layout/settings-skeleton";
 
 export default function DevicesLoading() {
-    return <SettingsSkeleton title="Nastavení" backHref="/" groupCount={2} />;
+    return <SettingsSkeleton title="Zařízení" backHref="/settings" groupCount={2} />;
 }
