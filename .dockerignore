@@ -11,3 +11,4 @@ public/uploads
 .idea
 npm-debug.log*
 whisper-models
+.env*

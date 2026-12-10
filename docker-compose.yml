@@ -40,6 +40,8 @@ services:
       - ./whisper-models:/home/ubuntu/.cache/huggingface/hub
     environment:
       - WHISPER__COMPUTE_TYPE=int8
+    # Leaves half of the NAS's 12 cores to the app while a long video is transcribed.
+    cpus: "6"
     # Same DNS override as umai: model downloads from huggingface.co fail through Tailscale MagicDNS.
     dns:
       - 1.1.1.1
