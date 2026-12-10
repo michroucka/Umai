@@ -193,6 +193,77 @@ describe("RecipeForm", () => {
         expect(createRecipeMock).not.toHaveBeenCalled();
     });
 
+    describe("source link", () => {
+        const sharedPancakes = {
+            ...savedPancakes,
+            sourceUrl: "https://tiktok.com/@kuchar/video/1",
+        } as RecipeWithDetails;
+
+        it("sends the imported link with a new recipe without showing a field", async () => {
+            const user = userEvent.setup();
+            render(
+                <RecipeForm
+                    defaultRecipe={null}
+                    importedRecipe={importedPancakes}
+                    importedSourceUrl="https://recepty.cz/palacinky"
+                    onCancel={() => {}}
+                    existingTags={existingTags}
+                />,
+            );
+            expect(screen.queryByLabelText("Odkaz na zdroj")).toBeNull();
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedFormData(createRecipeMock).get("sourceUrl")).toBe("https://recepty.cz/palacinky");
+        });
+
+        it("sends an empty link for a manual recipe", async () => {
+            const user = renderNewForm(importedPancakes);
+
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedFormData(createRecipeMock).get("sourceUrl")).toBe("");
+        });
+
+        it("shows the saved link in the edit form and sends it back unchanged", async () => {
+            const user = userEvent.setup();
+            render(<RecipeForm defaultRecipe={sharedPancakes} existingTags={existingTags} />);
+
+            expect(screen.getByLabelText<HTMLInputElement>("Odkaz na zdroj").value).toBe(
+                "https://tiktok.com/@kuchar/video/1",
+            );
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(updateRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedFormData(updateRecipeMock).get("sourceUrl")).toBe("https://tiktok.com/@kuchar/video/1");
+        });
+
+        it("sends an empty link after the field is cleared", async () => {
+            const user = userEvent.setup();
+            render(<RecipeForm defaultRecipe={sharedPancakes} existingTags={existingTags} />);
+
+            await user.clear(screen.getByLabelText("Odkaz na zdroj"));
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            await waitFor(() => expect(updateRecipeMock).toHaveBeenCalledTimes(1));
+            expect(submittedFormData(updateRecipeMock).get("sourceUrl")).toBe("");
+        });
+
+        it("refuses a link that does not start with http(s)", async () => {
+            const user = userEvent.setup();
+            render(<RecipeForm defaultRecipe={sharedPancakes} existingTags={existingTags} />);
+
+            await user.clear(screen.getByLabelText("Odkaz na zdroj"));
+            await user.type(screen.getByLabelText("Odkaz na zdroj"), "recepty.cz/palacinky");
+            await user.click(screen.getByRole("button", { name: "Uložit" }));
+
+            expect(await screen.findByText("Zadej celý odkaz začínající https://")).toBeTruthy();
+            expect(updateRecipeMock).not.toHaveBeenCalled();
+        });
+    });
+
     describe("amount range", () => {
         const savedEggs = {
             ...savedPancakes,

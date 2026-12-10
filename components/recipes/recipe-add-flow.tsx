@@ -34,13 +34,15 @@ const textareaClass =
 export function RecipeAddFlow({ existingTags }: { existingTags: string[] }) {
     const isFormView = useSearchParams().has(FORM_VIEW_PARAM);
     const [importedRecipe, setImportedRecipe] = useState<ImportedRecipe | null>(null);
+    const [importedSourceUrl, setImportedSourceUrl] = useState<string | null>(null);
     // Kept here so going back from the form shows what was entered, ready to tweak and import again.
     const [importDraft, setImportDraft] = useState(emptyImportDraft);
     // Each import or "Ručně" remounts the form, because react-hook-form reads its default values only on mount.
     const [formKey, setFormKey] = useState(0);
 
-    function openForm(recipe: ImportedRecipe | null) {
+    function openForm(recipe: ImportedRecipe | null, sourceUrl: string | null = null) {
         setImportedRecipe(recipe);
+        setImportedSourceUrl(sourceUrl);
         setFormKey((key) => key + 1);
         window.history.pushState(null, "", `?${FORM_VIEW_PARAM}`);
     }
@@ -56,6 +58,7 @@ export function RecipeAddFlow({ existingTags }: { existingTags: string[] }) {
                     key={formKey}
                     defaultRecipe={null}
                     importedRecipe={importedRecipe}
+                    importedSourceUrl={importedSourceUrl}
                     onCancel={backToImport}
                     existingTags={existingTags}
                 />
@@ -81,7 +84,7 @@ function RecipeImportView({
 }: {
     draft: ImportDraft;
     onDraftChange: (draft: ImportDraft) => void;
-    onImported: (recipe: ImportedRecipe) => void;
+    onImported: (recipe: ImportedRecipe, sourceUrl: string | null) => void;
     onManual: () => void;
 }) {
     const { source, link, text, photos, instructions } = draft;
@@ -116,7 +119,7 @@ function RecipeImportView({
                 result = { ok: false, error: IMPORT_REQUEST_ERROR };
             }
             if (result.ok) {
-                onImported(result.recipe);
+                onImported(result.recipe, result.sourceUrl ?? null);
             } else {
                 setError(result.error);
             }

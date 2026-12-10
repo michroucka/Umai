@@ -6,6 +6,7 @@ import { IMPORT_REQUEST_ERROR, RecipeAddFlow } from "@/components/recipes/recipe
 import { importRecipe, importRecipeFromPhotos } from "@/lib/actions/import-recipe";
 import type { ImportedRecipe, ImportResult } from "@/lib/import/claude-import";
 import { resizePhoto } from "@/lib/import/resize-photo";
+import { createRecipe } from "@/lib/actions/create-recipe";
 
 vi.mock("@/lib/actions/import-recipe", () => ({ importRecipe: vi.fn(), importRecipeFromPhotos: vi.fn() }));
 vi.mock("@/lib/import/resize-photo", () => ({ resizePhoto: vi.fn() }));
@@ -166,6 +167,22 @@ describe("RecipeAddFlow", () => {
         expect(screen.getByDisplayValue("Mouka")).toBeTruthy();
         expect(screen.getByDisplayValue("Mléko")).toBeTruthy();
         expect(window.location.search).toBe("?form");
+    });
+
+    it("saves the imported link with the recipe", async () => {
+        const createRecipeMock = vi.mocked(createRecipe);
+        createRecipeMock.mockReset();
+        const user = renderFlow();
+        await importFromLink(user, {
+            ok: true,
+            recipe: importedPancakes,
+            sourceUrl: "https://example.com/palacinky",
+        });
+        await screen.findByDisplayValue("Palačinky");
+
+        await user.click(screen.getByRole("button", { name: "Uložit" }));
+        await vi.waitFor(() => expect(createRecipeMock).toHaveBeenCalledTimes(1));
+        expect((createRecipeMock.mock.calls[0][0] as FormData).get("sourceUrl")).toBe("https://example.com/palacinky");
     });
 
     it("stays on the import view and shows the error when the import fails", async () => {
