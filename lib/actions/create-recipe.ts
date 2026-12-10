@@ -10,6 +10,7 @@ import { normalizeAmountMax } from "@/lib/recipes/amount-range";
 import { requireDevice } from "@/lib/auth/session";
 import { parseTagsField } from "@/lib/recipes/tag-names";
 import { setRecipeTags } from "@/lib/recipes/tags";
+import { parseSourceUrlField } from "@/lib/recipes/source-link";
 
 export async function createRecipe(data: FormData) {
     await requireDevice();
@@ -35,6 +36,7 @@ export async function createRecipe(data: FormData) {
                 prepTime: prepTime,
                 image: imgPath,
                 portions: Number(data.get("portions")),
+                sourceUrl: parseSourceUrlField(data.get("sourceUrl")),
             })
             .returning()
             .get();

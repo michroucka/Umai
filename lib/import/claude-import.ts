@@ -43,7 +43,8 @@ export const importedRecipeSchema = z.object({
 
 export type ImportedRecipe = z.infer<typeof importedRecipeSchema>;
 
-export type ImportResult = { ok: true; recipe: ImportedRecipe } | { ok: false; error: string };
+// sourceUrl is set only by the link import, in the stored (normalized) form.
+export type ImportResult = { ok: true; recipe: ImportedRecipe; sourceUrl?: string } | { ok: false; error: string };
 
 export const SYSTEM_PROMPT = `Jsi asistent, který převádí recepty do strukturované podoby pro českou receptovou aplikaci.
 

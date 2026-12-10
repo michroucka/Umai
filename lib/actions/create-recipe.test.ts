@@ -29,6 +29,7 @@ function recipeFormData(fields: {
     ingredients: IngredientRow[];
     steps: StepRow[];
     tags?: string[];
+    sourceUrl?: string;
 }) {
     const formData = new FormData();
     formData.append("name", fields.name);
@@ -40,6 +41,7 @@ function recipeFormData(fields: {
     formData.append("ingredients", JSON.stringify([...fields.ingredients, { name: "", unit: "" }]));
     formData.append("steps", JSON.stringify(fields.steps));
     if (fields.tags) formData.append("tags", JSON.stringify(fields.tags));
+    if (fields.sourceUrl !== undefined) formData.append("sourceUrl", fields.sourceUrl);
     return formData;
 }
 
@@ -114,6 +116,28 @@ describe("createRecipe", () => {
             { stepOrder: 2, content: "Přidej vejce." },
         ]);
         expect(redirect).toHaveBeenCalledWith("/");
+    });
+
+    it("keeps the imported link in the normalized share form", async () => {
+        await submitNewRecipe(
+            recipeFormData({
+                name: "Svíčková",
+                ingredients: [{ name: "Hovězí", amount: 1, unit: "kg" }],
+                steps: [{ content: "Peč." }],
+                sourceUrl: "https://www.recepty.cz/recept/svickova/?utm_source=x",
+            }),
+        );
+
+        expect((await onlySavedRecipe()).sourceUrl).toBe("https://recepty.cz/recept/svickova");
+    });
+
+    it("saves no link for a manual recipe or a link that is not http(s)", async () => {
+        const recipe = { ingredients: [{ name: "Hrách", amount: 200, unit: "g" }], steps: [{ content: "Uvař." }] };
+        await submitNewRecipe(recipeFormData({ name: "Hrachovka", ...recipe }));
+        await submitNewRecipe(recipeFormData({ name: "Čočka", ...recipe, sourceUrl: "javascript:alert(1)" }));
+
+        const saved = await db.query.recipes.findMany();
+        expect(saved.map((r) => r.sourceUrl)).toEqual([null, null]);
     });
 
     it("saves tags without duplicates, capitalized and trimmed", async () => {
