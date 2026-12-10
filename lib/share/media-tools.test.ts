@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import {
     MAX_VIDEO_SECONDS,
     MediaToolError,
     createMediaTools,
+    runChildProcess,
     describeYtDlpError,
     frameTimestamps,
     subtitlesToText,
@@ -177,6 +178,8 @@ describe("createMediaTools", () => {
             "node",
             "--dump-json",
             "--no-playlist",
+            "--playlist-items",
+            "1",
             "--skip-download",
             "--",
             "https://example.com/v",
@@ -193,6 +196,21 @@ describe("createMediaTools", () => {
             subtitleLanguages: [],
         });
         expect(calls[0].file).toBe("yt-dlp");
+    });
+
+    it.each([[{ is_live: true }], [{ live_status: "is_live" }], [{ live_status: "is_upcoming" }]])(
+        "refuses a live stream %o",
+        async (liveFields) => {
+            const tools = toolsWith({}, () => JSON.stringify({ title: "Vaříme živě", ...liveFields }));
+            await expect(tools.readMetadata("https://example.com/v")).rejects.toThrow(
+                new MediaToolError("Živé vysílání neumím zpracovat."),
+            );
+        },
+    );
+
+    it("accepts a finished stream", async () => {
+        const tools = toolsWith({}, () => JSON.stringify({ title: "Záznam", is_live: false, live_status: "was_live" }));
+        expect((await tools.readMetadata("https://example.com/v")).title).toBe("Záznam");
     });
 
     it("turns a failing yt-dlp into a MediaToolError with a Czech message", async () => {
@@ -279,6 +297,8 @@ describe("createMediaTools", () => {
             "--js-runtimes",
             "node",
             "--no-playlist",
+            "--playlist-items",
+            "1",
             "-f",
             "bv*+ba/b",
             "-S",
@@ -363,6 +383,16 @@ describe("createMediaTools", () => {
         expect(calls).toHaveLength(2);
     });
 
+    it("keeps the subtitles yt-dlp wrote before exiting with an error", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            const template = args[args.indexOf("-o") + 1];
+            await writeFile(template.replace("%(ext)s", "en.vtt"), "WEBVTT\n");
+            throw Object.assign(new Error("failed"), { code: 1, stderr: "ERROR: HTTP Error 429" });
+        });
+        expect(await tools.downloadSubtitles("https://example.com/v", dir)).toBe(join(dir, "subs.en.vtt"));
+        expect(calls).toHaveLength(1);
+    });
+
     it("stops after a timeout instead of trying the automatic pass", async () => {
         const tools = toolsWith({}, () => {
             throw Object.assign(new Error("timed out"), { killed: true, stderr: "" });
@@ -383,6 +413,81 @@ describe("createMediaTools", () => {
         }
     });
 });
+
+describe("runChildProcess", () => {
+    let dir: string;
+
+    beforeEach(async () => {
+        dir = await mkdtemp(join(tmpdir(), "umai-run-test-"));
+    });
+
+    afterEach(async () => {
+        await rm(dir, { recursive: true, force: true });
+    });
+
+    const env = { PATH: process.env.PATH ?? "" };
+
+    it("returns stdout of a successful command", async () => {
+        expect(
+            await runChildProcess(process.execPath, ["-e", "process.stdout.write('ok')"], { timeoutMs: 5000, env }),
+        ).toBe("ok");
+    });
+
+    it("keeps multibyte characters split across output chunks", async () => {
+        const output = await runChildProcess(process.execPath, ["-e", "process.stdout.write('č'.repeat(200000))"], {
+            timeoutMs: 5000,
+            env,
+        });
+        expect(output).toBe("č".repeat(200000));
+    });
+
+    it("rejects with the exit code and stderr of a failing command", async () => {
+        await expect(
+            runChildProcess(process.execPath, ["-e", "process.stderr.write('boom'); process.exit(3)"], {
+                timeoutMs: 5000,
+                env,
+            }),
+        ).rejects.toMatchObject({ code: 3, stderr: "boom", killed: false });
+    });
+
+    it("rejects with ENOENT for a missing command", async () => {
+        await expect(runChildProcess(join(dir, "missing-tool"), [], { timeoutMs: 5000, env })).rejects.toMatchObject({
+            code: "ENOENT",
+        });
+    });
+
+    it("runs the command at a lower priority", async () => {
+        const script = "setTimeout(() => process.stdout.write(String(require('node:os').getPriority())), 200)";
+        expect(await runChildProcess(process.execPath, ["-e", script], { timeoutMs: 5000, env })).toBe("10");
+    });
+
+    it("kills the whole process group on timeout", async () => {
+        const pidFile = join(dir, "grandchild.pid");
+        const script = [
+            "const { spawn } = require('node:child_process');",
+            "const { writeFileSync } = require('node:fs');",
+            "const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' });",
+            `writeFileSync(${JSON.stringify(pidFile)}, String(child.pid));`,
+            "setTimeout(() => {}, 60000);",
+        ].join("\n");
+
+        await expect(runChildProcess(process.execPath, ["-e", script], { timeoutMs: 1000, env })).rejects.toMatchObject(
+            { killed: true },
+        );
+
+        const grandchildPid = Number(await readFile(pidFile, "utf8"));
+        await expect.poll(() => isRunning(grandchildPid), { timeout: 3000 }).toBe(false);
+    });
+});
+
+function isRunning(pid: number): boolean {
+    try {
+        process.kill(pid, 0);
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 const FFMPEG_QUIET_FLAGS = ["-nostdin", "-loglevel", "error", "-nostats"];
 

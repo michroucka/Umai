@@ -1,7 +1,7 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { readdir, stat } from "node:fs/promises";
+import { setPriority } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
 export const MAX_VIDEO_SECONDS = 1200;
 export const MAX_VIDEO_FRAMES = 12;
@@ -18,6 +18,10 @@ const MEDIA_FORMAT = "bv*+ba/b";
 const MEDIA_SORT = "res:720";
 // Current yt-dlp needs a JS runtime to solve YouTube challenges and enables only deno by default.
 const JS_RUNTIME_ARGS = ["--js-runtimes", "node"];
+const SINGLE_VIDEO_ARGS = ["--no-playlist", "--playlist-items", "1"];
+const LIVE_STATUSES = ["is_live", "is_upcoming"];
+// Video work runs beside the web server on the NAS; lower priority keeps the app responsive.
+const CHILD_PRIORITY = 10;
 const FRAME_SCALE_FILTER = `scale='min(${FRAME_LONGEST_SIDE},iw)':'min(${FRAME_LONGEST_SIDE},ih)':force_original_aspect_ratio=decrease`;
 
 export type VideoMetadata = {
@@ -93,23 +97,74 @@ export function describeYtDlpError(stderr: string): string {
     return "Video se nepodařilo stáhnout.";
 }
 
-const execFileAsync = promisify(execFile);
-
-const runWithExecFile: RunCommand = async (file, args, { timeoutMs, env }) => {
-    const { stdout } = await execFileAsync(file, args, {
-        timeout: timeoutMs,
-        killSignal: "SIGKILL",
-        env: env as NodeJS.ProcessEnv,
-        maxBuffer: MAX_OUTPUT_BYTES,
-    });
-    return stdout;
-};
-
 type CommandFailure = { killed?: boolean; code?: unknown; stderr?: unknown };
+
+// Like execFile, but the child leads its own process group, so a timeout also kills the ffmpeg that
+// yt-dlp starts for merging instead of leaving it running.
+export const runChildProcess: RunCommand = (file, args, { timeoutMs, env }) =>
+    new Promise((resolve, reject) => {
+        const child = spawn(file, args, {
+            env: env as NodeJS.ProcessEnv,
+            detached: true,
+            stdio: ["ignore", "pipe", "pipe"],
+        });
+        let stdout = "";
+        let stderr = "";
+        let killed = false;
+        let failure: Error | null = null;
+
+        const killGroup = () => {
+            killed = true;
+            try {
+                if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+            } catch {
+                // The group is already gone.
+            }
+        };
+        const timer = setTimeout(killGroup, timeoutMs);
+
+        if (child.pid !== undefined) {
+            try {
+                setPriority(child.pid, CHILD_PRIORITY);
+            } catch {
+                // The child may have exited already; the priority is only a courtesy.
+            }
+        }
+
+        const collect = (append: (chunk: string) => void) => (chunk: string) => {
+            append(chunk);
+            if (stdout.length + stderr.length > MAX_OUTPUT_BYTES && !failure) {
+                failure = new Error(`${file} wrote more than ${MAX_OUTPUT_BYTES} bytes`);
+                killGroup();
+            }
+        };
+        child.stdout.setEncoding("utf8").on(
+            "data",
+            collect((chunk) => (stdout += chunk)),
+        );
+        child.stderr.setEncoding("utf8").on(
+            "data",
+            collect((chunk) => (stderr += chunk)),
+        );
+
+        child.on("error", (error) => {
+            clearTimeout(timer);
+            reject(Object.assign(error, { stdout, stderr, killed }));
+        });
+        child.on("close", (code, signal) => {
+            clearTimeout(timer);
+            if (code === 0 && !killed && !failure) {
+                resolve(stdout);
+                return;
+            }
+            const error = failure ?? new Error(`${file} exited with ${code ?? signal}`);
+            reject(Object.assign(error, { code, signal, stdout, stderr, killed: killed && !failure }));
+        });
+    });
 
 export function createMediaTools(
     env: Record<string, string | undefined> = process.env,
-    run: RunCommand = runWithExecFile,
+    run: RunCommand = runChildProcess,
 ): MediaTools {
     const ytDlpPath = env.YTDLP_PATH || "yt-dlp";
     const ffmpegPath = env.FFMPEG_PATH || "ffmpeg";
@@ -123,7 +178,10 @@ export function createMediaTools(
 
     async function runYtDlp(args: string[], timeoutMs: number): Promise<string> {
         try {
-            return await run(ytDlpPath, [...cookiesArgs, ...JS_RUNTIME_ARGS, ...args], { timeoutMs, env: childEnv });
+            return await run(ytDlpPath, [...cookiesArgs, ...JS_RUNTIME_ARGS, ...args], {
+                timeoutMs,
+                env: childEnv,
+            });
         } catch (error) {
             throw toMediaToolError(error, describeYtDlpError);
         }
@@ -165,7 +223,7 @@ export function createMediaTools(
     return {
         async readMetadata(url) {
             const stdout = await runYtDlp(
-                ["--dump-json", "--no-playlist", "--skip-download", "--", url],
+                ["--dump-json", ...SINGLE_VIDEO_ARGS, "--skip-download", "--", url],
                 METADATA_TIMEOUT_MS,
             );
             return parseMetadata(stdout);
@@ -179,6 +237,9 @@ export function createMediaTools(
                     if (path) return path;
                 } catch (error) {
                     if (isToolUnavailableOrTimedOut(error)) return null;
+                    // With --ignore-errors yt-dlp still exits 1 when one language failed, after writing the others.
+                    const path = await findSubtitleFile(dir);
+                    if (path) return path;
                 }
             }
             return null;
@@ -187,7 +248,7 @@ export function createMediaTools(
         async downloadMedia(url, dir) {
             await runYtDlp(
                 [
-                    "--no-playlist",
+                    ...SINGLE_VIDEO_ARGS,
                     "-f",
                     MEDIA_FORMAT,
                     "-S",
@@ -276,6 +337,9 @@ function parseMetadata(stdout: string): VideoMetadata {
         json = JSON.parse(stdout) as Record<string, unknown>;
     } catch (error) {
         throw new MediaToolError("Video se nepodařilo stáhnout.", { cause: error });
+    }
+    if (json.is_live === true || LIVE_STATUSES.includes(String(json.live_status))) {
+        throw new MediaToolError("Živé vysílání neumím zpracovat.");
     }
     const duration = json.duration;
     const languages = new Set([
