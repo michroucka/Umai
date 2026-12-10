@@ -21,9 +21,9 @@ export function RecipeSortMenu({ sort, onChange }: { sort: RecipeSort; onChange:
         <DropdownMenu>
             <DropdownMenuTrigger
                 aria-label={`Řazení: ${sortLabels[sort]}`}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[.9rem] text-rice-dim transition-colors duration-200 active:bg-slate-hi"
+                className="inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[.9rem] text-rice-dim transition-colors duration-200 active:bg-slate-hi"
             >
-                <IconArrowsSort size={16} aria-hidden />
+                <IconArrowsSort size={16} aria-hidden className="self-center" />
                 {sortLabels[sort]}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto">
