@@ -40,6 +40,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 ## Recipe photos
 
 - `storeImage` in `lib/recipes/recipe-utils.ts` saves every uploaded or downloaded photo to `public/uploads` through `shrinkImage` (`lib/recipes/shrink-image.ts`, sharp): EXIF orientation applied, longest side at most 1600 px, WebP. A file sharp cannot read (e.g. HEIC) is kept as it came. sharp is a direct dependency and lands in the standalone build; the NAS builds the image on Alpine, so npm installs its musl binary there.
+- Photos saved before that are shrunk by `scripts/shrink-uploads.mjs` (`npm run shrink-uploads`; on the NAS `docker compose exec umai node scripts/shrink-uploads.mjs`). Without `--apply` it only lists what would change. It keeps each file's name and format, so the database and the photo names in backups stay valid, and rewrites a file only when the result is smaller.
 
 ## Recipe tags
 
