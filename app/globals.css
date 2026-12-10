@@ -299,11 +299,6 @@
   animation-timing-function: var(--ease-smooth);
   z-index: 51;
 }
-/* the skeleton's photo and buttons vanish at once when the recipe replaces them, so that swap ends in a frame */
-::view-transition-old(recipe-photo):only-child,
-::view-transition-old(recipe-photo-actions):only-child {
-  animation: none;
-}
 ::view-transition-old(recipe-photo),
 ::view-transition-new(recipe-photo) {
   height: 100%;
@@ -316,7 +311,7 @@
 }
 ::view-transition-new(.nav-forward) {
   animation: screen-in-right 0.48s var(--ease-smooth) both;
-  box-shadow: -8px 0 16px rgb(0 0 0 / 0.4);
+  box-shadow: -20px 0 40px rgb(0 0 0 / 0.45);
 }
 
 ::view-transition-old(.nav-back) {
