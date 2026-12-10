@@ -84,6 +84,10 @@ describe("proxy without the device cookie", () => {
         expect(response.status).toBe(200);
     });
 
+    it.each(["/api/share/x", "/api/sharex"])("still answers a POST to %s with 401", (path) => {
+        expect(proxy(request(path, { method: "POST" })).status).toBe(401);
+    });
+
     it("answers other requests, e.g. server actions, with 401 instead of a redirect", () => {
         const response = proxy(request("/recipes/5", { method: "POST" }));
         expect(response.status).toBe(401);
