@@ -1,12 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import * as recipeSource from "@/lib/import/recipe-source";
+import { fetchPublicUrl } from "@/lib/import/recipe-source";
 import { db } from "@/db";
 import { ingredients, recipes, steps } from "@/db/schema";
 import type { ImportedRecipe } from "@/lib/import/claude-import";
 import { getRecipeTagNames } from "@/lib/recipes/tags";
 import { downloadRecipeImage } from "@/lib/recipes/recipe-utils";
 import { saveImportedRecipe } from "@/lib/recipes/save-imported-recipe";
+
+vi.mock("@/lib/import/recipe-source", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/lib/import/recipe-source")>()),
+    fetchPublicUrl: vi.fn(),
+}));
 
 function importedRecipe(overrides: Partial<ImportedRecipe> = {}): ImportedRecipe {
     return {
@@ -68,15 +76,70 @@ describe("saveImportedRecipe", () => {
 });
 
 describe("downloadRecipeImage", () => {
-    it("returns null for a private host", async () => {
+    const fetchMock = vi.mocked(fetchPublicUrl);
+    const savedFiles: string[] = [];
+
+    afterEach(async () => {
+        fetchMock.mockReset();
+        await Promise.all(savedFiles.splice(0).map((file) => rm(file, { force: true })));
+    });
+
+    function respond(body: BodyInit | null, headers: Record<string, string>, init: ResponseInit = {}) {
+        fetchMock.mockResolvedValue(new Response(body, { headers, ...init }));
+    }
+
+    function streamOfChunks(chunkCount: number, chunkBytes: number) {
+        let sent = 0;
+        return new ReadableStream<Uint8Array>({
+            pull(controller) {
+                if (sent++ === chunkCount) return controller.close();
+                controller.enqueue(new Uint8Array(chunkBytes));
+            },
+        });
+    }
+
+    it("returns null for a private host without fetching a body", async () => {
+        fetchMock.mockRejectedValue(new Error("Adresy z lokální sítě nejsou povolené."));
+
         expect(await downloadRecipeImage("http://127.0.0.1/photo.jpg")).toBeNull();
+        expect(fetchMock).toHaveBeenCalledOnce();
     });
 
     it("returns null for a response that is not an image", async () => {
-        const html = new Response("<html></html>", { headers: { "content-type": "text/html" } });
-        const fetchMock = vi.spyOn(recipeSource, "fetchPublicUrl").mockResolvedValue(html);
+        respond("<html></html>", { "content-type": "text/html" });
 
         expect(await downloadRecipeImage("https://example.com/page")).toBeNull();
-        fetchMock.mockRestore();
+        expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
+    it("returns null for an unsuccessful response", async () => {
+        respond("nope", { "content-type": "image/jpeg" }, { status: 404 });
+
+        expect(await downloadRecipeImage("https://example.com/missing.jpg")).toBeNull();
+    });
+
+    it("returns null when content-length is over the limit", async () => {
+        respond(new Uint8Array(10), { "content-type": "image/png", "content-length": String(6 * 1024 * 1024) });
+
+        expect(await downloadRecipeImage("https://example.com/big.png")).toBeNull();
+    });
+
+    it("stops reading a body that grows past the limit without content-length", async () => {
+        const stream = streamOfChunks(100, 1024 * 1024);
+        respond(stream, { "content-type": "image/jpeg" });
+
+        expect(await downloadRecipeImage("https://example.com/endless.jpg")).toBeNull();
+        expect(stream.locked).toBe(true);
+    });
+
+    it("saves an image to the uploads folder", async () => {
+        respond(new Uint8Array([1, 2, 3]), { "content-type": "image/webp; charset=binary" });
+
+        const saved = await downloadRecipeImage("https://example.com/photo.webp");
+
+        expect(saved).toMatch(/^\/uploads\/[0-9a-f-]+\.webp$/);
+        const file = path.join(process.cwd(), "public", saved as string);
+        savedFiles.push(file);
+        expect(existsSync(file)).toBe(true);
     });
 });

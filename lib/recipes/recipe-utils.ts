@@ -31,8 +31,11 @@ export async function downloadRecipeImage(url: string): Promise<string | null> {
         const extension = IMAGE_EXTENSIONS[mimeType];
         if (!extension) return null;
 
-        const buffer = Buffer.from(await res.arrayBuffer());
-        if (buffer.length === 0 || buffer.length > MAX_DOWNLOADED_IMAGE_BYTES) return null;
+        const declaredLength = Number(res.headers.get("content-length"));
+        if (declaredLength > MAX_DOWNLOADED_IMAGE_BYTES) return null;
+
+        const buffer = await readBodyWithLimit(res, MAX_DOWNLOADED_IMAGE_BYTES);
+        if (!buffer || buffer.length === 0) return null;
 
         const filename = `${crypto.randomUUID()}.${extension}`;
         const uploadDir = path.join(process.cwd(), "public", "uploads");
@@ -42,4 +45,22 @@ export async function downloadRecipeImage(url: string): Promise<string | null> {
     } catch {
         return null;
     }
+}
+
+async function readBodyWithLimit(res: Response, maxBytes: number): Promise<Buffer | null> {
+    if (!res.body) return null;
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > maxBytes) {
+            await reader.cancel();
+            return null;
+        }
+        chunks.push(value);
+    }
+    return Buffer.concat(chunks);
 }

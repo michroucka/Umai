@@ -61,6 +61,7 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - description je krátký popis (1–2 věty), nebo null.
 - tags: 1–4 krátké štítky (kategorie, kuchyně, typ jídla, např. Polévka, Česká, Rychlovka). Přednostně vyber ze seznamu existujících štítků v přesném znění; nový navrhni jen, když žádný existující nesedí.
 - U fotek: recept může pokračovat přes víc fotek v daném pořadí; jiné recepty na stejné stránce vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null.
+- noRecipeReason vyplň krátkým českým důvodem jen tehdy, když podklady neobsahují žádný recept; jinak null.
 - Nic si nevymýšlej – pokud nějaká informace v podkladech není, použij null.
 
 ${STEP_AMOUNT_RULES}
