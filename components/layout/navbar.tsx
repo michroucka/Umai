@@ -35,11 +35,10 @@ const NAVBAR_ITEMS: NavbarItem[] = [
         isActive: (path) => path === "/recipes/new",
     },
     {
-        href: "/settings/devices",
+        href: "/settings/share",
         label: "Nastavení",
         Icon: IconSettings,
         isActive: (path) => path.startsWith("/settings"),
-        adminOnly: true,
         hideOnMobile: true,
     },
 ];
