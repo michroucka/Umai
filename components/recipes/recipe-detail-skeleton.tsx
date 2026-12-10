@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
-import { PHOTO_ACTIONS_MORPH_NAME, PHOTO_MORPH_NAME, getMorphingPhoto } from "@/lib/recipes/photo-morph";
+import { PHOTO_ACTIONS_MORPH_NAME, PHOTO_MORPH_NAME, takePhotoMorphForSkeleton } from "@/lib/recipes/photo-morph";
 import { cn } from "@/lib/utils";
 
 const PLACEHOLDER_INGREDIENT_COUNT = 5;
@@ -19,7 +19,7 @@ const PLACEHOLDER_STEP_COUNT = 3;
 export function RecipeDetailSkeleton() {
     const { id } = useParams<{ id: string }>();
     const recipeId = Number(id);
-    const [morphingPhoto] = useState(() => getMorphingPhoto(recipeId));
+    const [morphingPhoto] = useState(() => takePhotoMorphForSkeleton(recipeId));
     const homeListHref = useHomeListHref();
 
     return (
