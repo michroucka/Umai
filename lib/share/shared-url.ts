@@ -38,6 +38,7 @@ function youtubeVideoId(url: URL, host: string): string | null {
     if (isDomainOrSubdomain(host, "youtube.com")) {
         const shorts = url.pathname.match(/^\/shorts\/([^/]+)/);
         if (shorts) return shorts[1];
+        if (url.pathname === "/watch") return url.searchParams.get("v") || null;
     }
     return null;
 }
@@ -45,7 +46,7 @@ function youtubeVideoId(url: URL, host: string): string | null {
 export function normalizeSourceUrl(url: URL): string {
     const host = stripPrefixes(url.host.toLowerCase());
     const videoId = youtubeVideoId(url, stripPrefixes(url.hostname.toLowerCase()));
-    if (videoId) return `${url.protocol}//youtube.com/watch?v=${videoId}`;
+    if (videoId) return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 
     const params = new URLSearchParams(url.search);
     for (const name of [...params.keys()]) {

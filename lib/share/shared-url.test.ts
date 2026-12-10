@@ -38,9 +38,14 @@ describe("classifySharedUrl", () => {
 describe("normalizeSourceUrl", () => {
     it.each([
         ["https://www.instagram.com/reel/ABC/?igsh=xyz", "https://instagram.com/reel/ABC"],
-        ["https://youtu.be/ID?si=1", "https://youtube.com/watch?v=ID"],
-        ["https://www.youtube.com/shorts/ID", "https://youtube.com/watch?v=ID"],
-        ["https://m.youtube.com/watch?v=ID&feature=share", "https://youtube.com/watch?v=ID"],
+        ["https://youtu.be/ID?si=1", "https://www.youtube.com/watch?v=ID"],
+        ["http://youtu.be/ID?t=42", "https://www.youtube.com/watch?v=ID"],
+        ["https://www.youtube.com/shorts/ID", "https://www.youtube.com/watch?v=ID"],
+        ["https://youtube.com/shorts/ID?si=x", "https://www.youtube.com/watch?v=ID"],
+        ["https://m.youtube.com/watch?v=ID&feature=share", "https://www.youtube.com/watch?v=ID"],
+        ["https://www.youtube.com/watch?v=ID&t=42s&pp=abc&list=PL1", "https://www.youtube.com/watch?v=ID"],
+        ["https://youtube.com/watch?list=PL1&v=ID", "https://www.youtube.com/watch?v=ID"],
+        ["https://www.youtube.com/playlist?list=PL1", "https://youtube.com/playlist?list=PL1"],
         ["https://web.cz/r?id=5&utm_source=x#top", "https://web.cz/r?id=5"],
         ["https://WWW.Web.cz/?fbclid=1&igshid=2", "https://web.cz"],
         ["https://m.facebook.com/reel/1/", "https://facebook.com/reel/1"],

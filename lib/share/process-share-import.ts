@@ -13,6 +13,8 @@ import type { ShareImport } from "@/lib/share/share-imports";
 import { classifySharedUrl, type SharedSourceKind } from "@/lib/share/shared-url";
 import type { Transcriber } from "@/lib/share/transcribe";
 
+export const SHARE_DIR_PREFIX = "umai-share-";
+
 export type ShareImportDeps = {
     media: MediaTools;
     transcribe: Transcriber | null;
@@ -79,7 +81,7 @@ async function prepareVideoImport(
         throw new MediaToolError("Video je delší než 20 minut.");
     }
 
-    const dir = await mkdtemp(join(tmpdir(), "umai-share-"));
+    const dir = await mkdtemp(join(tmpdir(), SHARE_DIR_PREFIX));
     try {
         let transcript = kind === "youtube" ? await readSubtitles(url, dir, deps.media) : null;
         const mediaPath = await deps.media.downloadMedia(url, dir);

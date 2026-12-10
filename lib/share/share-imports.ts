@@ -11,6 +11,15 @@ type EnqueueResult =
 const MAX_ATTEMPTS = 2;
 const INTERRUPTED_MESSAGE = "Zpracování bylo přerušeno.";
 
+export async function findRecipeBySourceUrl(sourceUrl: string): Promise<{ id: number; name: string } | null> {
+    const [recipe] = await db
+        .select({ id: recipes.id, name: recipes.name })
+        .from(recipes)
+        .where(eq(recipes.sourceUrl, sourceUrl))
+        .limit(1);
+    return recipe ?? null;
+}
+
 export async function enqueueShareImport(deviceId: number, url: URL): Promise<EnqueueResult> {
     const sourceUrl = normalizeSourceUrl(url);
 
@@ -82,16 +91,19 @@ export async function failShareImport(id: number, error: string): Promise<void> 
         .where(eq(shareImports.id, id));
 }
 
-export async function recoverInterruptedShareImports(): Promise<void> {
-    db.transaction((tx) => {
+// Returns the jobs given up on, so their devices can be told.
+export async function recoverInterruptedShareImports(): Promise<ShareImport[]> {
+    return db.transaction((tx) => {
         tx.update(shareImports)
             .set({ status: "queued" })
             .where(and(eq(shareImports.status, "processing"), lt(shareImports.attempts, MAX_ATTEMPTS)))
             .run();
-        tx.update(shareImports)
+        return tx
+            .update(shareImports)
             .set({ status: "failed", error: INTERRUPTED_MESSAGE, finishedAt: new Date() })
             .where(eq(shareImports.status, "processing"))
-            .run();
+            .returning()
+            .all();
     });
 }
 

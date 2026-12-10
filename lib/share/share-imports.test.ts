@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { devices, recipes, shareImports } from "@/db/schema";
 import {
     enqueueShareImport,
+    findRecipeBySourceUrl,
     listRecentShareImports,
     recoverInterruptedShareImports,
     takeNextShareImport,
@@ -78,6 +79,19 @@ describe("share import queue", () => {
         expect(await db.select().from(shareImports)).toHaveLength(0);
     });
 
+    it("finds a recipe by its source URL", async () => {
+        const [recipe] = await db
+            .insert(recipes)
+            .values({ name: "Guacamole", portions: 2, sourceUrl: "https://example.com/recept" })
+            .returning();
+
+        expect(await findRecipeBySourceUrl("https://example.com/recept")).toEqual({
+            id: recipe.id,
+            name: "Guacamole",
+        });
+        expect(await findRecipeBySourceUrl("https://example.com/jiny")).toBeNull();
+    });
+
     it("takes the oldest queued job and marks it processing", async () => {
         const deviceId = await createDevice();
         const olderId = await enqueueAndGetId(deviceId, "https://example.com/a");
@@ -107,8 +121,11 @@ describe("share import queue", () => {
             .set({ status: "processing", attempts: 2 })
             .where(eq(shareImports.id, interruptedTwice));
 
-        await recoverInterruptedShareImports();
+        const failedJobs = await recoverInterruptedShareImports();
 
+        expect(failedJobs).toEqual([
+            expect.objectContaining({ id: interruptedTwice, deviceId, status: "failed", url: "https://example.com/b" }),
+        ]);
         const [requeued] = await db.select().from(shareImports).where(eq(shareImports.id, interruptedOnce));
         expect(requeued.status).toBe("queued");
         const [failed] = await db.select().from(shareImports).where(eq(shareImports.id, interruptedTwice));

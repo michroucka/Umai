@@ -70,6 +70,34 @@ describe("POST /api/share", () => {
         expect(await response.json()).toEqual({ message: "Adresy z lokální sítě nejsou povolené." });
     });
 
+    it("answers 400 for a link longer than 2048 characters", async () => {
+        const { token } = await pairedDeviceToken();
+        const longUrl = `https://example.com/${"a".repeat(2049 - "https://example.com/".length)}`;
+
+        const response = await share({ url: longUrl }, token);
+
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ message: "Odkaz je příliš dlouhý." });
+        expect(await db.select().from(shareImports)).toHaveLength(0);
+    });
+
+    it("accepts a link of exactly 2048 characters", async () => {
+        const { token } = await pairedDeviceToken();
+        const url = `https://example.com/${"a".repeat(2048 - "https://example.com/".length)}`;
+
+        expect((await share({ url }, token)).status).toBe(202);
+    });
+
+    it("answers 202 for a duplicate without waiting for the push", async () => {
+        const { token } = await pairedDeviceToken();
+        await db.insert(recipes).values({ name: "Svíčková", portions: 4, sourceUrl: "https://example.com/recept" });
+        vi.mocked(notifyShareResult).mockImplementationOnce(() => new Promise(() => {}));
+
+        const response = await share({ url: "https://example.com/recept" }, token);
+
+        expect(response.status).toBe(202);
+    });
+
     it("queues a link and answers 202", async () => {
         const { token } = await pairedDeviceToken();
         const response = await share({ url: "https://example.com/recept" }, token);

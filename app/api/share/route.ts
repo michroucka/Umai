@@ -1,8 +1,11 @@
 import { isPrivateHost } from "@/lib/import/recipe-source";
 import { enqueueShareImport } from "@/lib/share/share-imports";
 import { notifyShareResult } from "@/lib/share/share-notify";
+import { alreadySavedPayload } from "@/lib/share/share-push-payloads";
 import { findDeviceIdByShareToken } from "@/lib/share/share-tokens";
 import { extractSharedUrl } from "@/lib/share/shared-url";
+
+const MAX_URL_LENGTH = 2048;
 
 function message(text: string, status: number): Response {
     return Response.json({ message: text }, { status });
@@ -30,18 +33,14 @@ export async function POST(request: Request): Promise<Response> {
 
     const url = extractSharedUrl(await readSharedText(request));
     if (!url) return message("Ve sdíleném obsahu není odkaz.", 400);
+    if (url.href.length > MAX_URL_LENGTH) return message("Odkaz je příliš dlouhý.", 400);
     if (isPrivateHost(url.hostname)) return message("Adresy z lokální sítě nejsou povolené.", 400);
 
     const result = await enqueueShareImport(deviceId, url);
     if (result.kind === "duplicate") {
-        const title = `Už uloženo: ${result.recipeName}`;
-        await notifyShareResult(deviceId, {
-            title,
-            body: "",
-            url: `/recipes/${result.recipeId}`,
-            tag: `share-duplicate-${result.recipeId}`,
-        });
-        return message(title, 202);
+        const payload = alreadySavedPayload(result.recipeId, result.recipeName);
+        void notifyShareResult(deviceId, payload);
+        return message(payload.title, 202);
     }
     return message("Posláno do Umai", 202);
 }

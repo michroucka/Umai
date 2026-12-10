@@ -91,7 +91,7 @@ const tiktokJob = {
     url: "https://www.tiktok.com/@kuchar/video/1?is_from_webapp=1",
     sourceUrl: "https://tiktok.com/@kuchar/video/1",
 };
-const youtubeJob = { url: "https://youtu.be/abc?si=x", sourceUrl: "https://youtube.com/watch?v=abc" };
+const youtubeJob = { url: "https://youtu.be/abc?si=x", sourceUrl: "https://www.youtube.com/watch?v=abc" };
 
 describe("processShareImport", () => {
     it("web URL uses the page source and saves the recipe", async () => {
