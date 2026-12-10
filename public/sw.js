@@ -53,9 +53,10 @@ async function showInAppWindow(targetUrl) {
     const appWindow = windows.find((window) => "focus" in window);
     if (appWindow) {
         const { pathname, search, hash } = new URL(targetUrl);
-        appWindow.postMessage({ type: "open-url", url: pathname + search + hash });
         try {
-            await appWindow.focus();
+            // Focus first: a suspended page may drop a message sent before it wakes up.
+            const focusedWindow = await appWindow.focus();
+            (focusedWindow ?? appWindow).postMessage({ type: "open-url", url: pathname + search + hash });
             return;
         } catch {}
     }
