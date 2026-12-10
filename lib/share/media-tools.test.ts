@@ -1,0 +1,303 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+    MAX_VIDEO_FRAMES,
+    MAX_VIDEO_SECONDS,
+    MediaToolError,
+    createMediaTools,
+    describeYtDlpError,
+    frameTimestamps,
+    subtitlesToText,
+    type RunCommand,
+} from "@/lib/share/media-tools";
+
+describe("limits", () => {
+    it("allows 20 minutes and 12 frames", () => {
+        expect(MAX_VIDEO_SECONDS).toBe(1200);
+        expect(MAX_VIDEO_FRAMES).toBe(12);
+    });
+});
+
+describe("frameTimestamps", () => {
+    it("spreads 12 frames evenly inside a minute", () => {
+        const timestamps = frameTimestamps(60);
+        expect(timestamps).toHaveLength(12);
+        expect(timestamps.every((t) => t > 0 && t < 60)).toBe(true);
+        const gaps = timestamps.slice(1).map((t, index) => t - timestamps[index]);
+        expect(new Set(gaps.map((gap) => gap.toFixed(6))).size).toBe(1);
+    });
+
+    it("takes at most one frame per second of a short video", () => {
+        const timestamps = frameTimestamps(5);
+        expect(timestamps.length).toBeLessThanOrEqual(5);
+        expect(timestamps.every((t) => t > 0 && t < 5)).toBe(true);
+    });
+
+    it("takes one frame inside a video shorter than a second", () => {
+        expect(frameTimestamps(0.4)).toEqual([0.2]);
+    });
+
+    it("falls back to the first second when the duration is unknown", () => {
+        expect(frameTimestamps(null)).toEqual([1]);
+    });
+
+    it("honours a custom maximum", () => {
+        expect(frameTimestamps(600, 3)).toHaveLength(3);
+    });
+});
+
+describe("subtitlesToText", () => {
+    it("drops header, timings and tags and joins the spoken text", () => {
+        const vtt = [
+            "WEBVTT",
+            "Kind: captions",
+            "Language: cs",
+            "",
+            "1",
+            "00:00:01.000 --> 00:00:03.000 align:start position:0%",
+            "Nakrájíme <c>cibuli</c>",
+            "",
+            "00:00:03.000 --> 00:00:05.000",
+            "<00:00:03.500><c>a</c> česnek &amp; sůl",
+            "",
+        ].join("\n");
+        expect(subtitlesToText(vtt)).toBe("Nakrájíme cibuli a česnek & sůl");
+    });
+
+    it("removes lines repeated by rolling auto captions", () => {
+        const vtt = [
+            "WEBVTT",
+            "",
+            "00:00:01.000 --> 00:00:02.000",
+            "přidáme mouku",
+            "",
+            "00:00:02.000 --> 00:00:03.000",
+            "přidáme mouku",
+            "a vodu",
+            "",
+            "00:00:03.000 --> 00:00:04.000",
+            "a vodu",
+            "",
+        ].join("\n");
+        expect(subtitlesToText(vtt)).toBe("přidáme mouku a vodu");
+    });
+});
+
+describe("describeYtDlpError", () => {
+    it("explains a login requirement", () => {
+        expect(describeYtDlpError("ERROR: login required, use --cookies")).toBe("Příspěvek vyžaduje přihlášení.");
+        expect(describeYtDlpError("Use --cookies-from-browser")).toBe("Příspěvek vyžaduje přihlášení.");
+    });
+
+    it("explains a private video", () => {
+        expect(describeYtDlpError("ERROR: Private video. Sign in")).toBe("Příspěvek je soukromý.");
+    });
+
+    it("explains an unsupported URL", () => {
+        expect(describeYtDlpError("ERROR: Unsupported URL: https://x.cz")).toBe("Tenhle odkaz neumím stáhnout.");
+    });
+
+    it("falls back to a generic message", () => {
+        expect(describeYtDlpError("something else")).toBe("Video se nepodařilo stáhnout.");
+    });
+});
+
+describe("createMediaTools", () => {
+    let dir: string;
+    let calls: { file: string; args: string[] }[];
+
+    beforeEach(async () => {
+        dir = await mkdtemp(join(tmpdir(), "umai-media-test-"));
+        calls = [];
+    });
+
+    afterEach(async () => {
+        await rm(dir, { recursive: true, force: true });
+    });
+
+    function toolsWith(
+        env: Record<string, string | undefined>,
+        respond: (file: string, args: string[]) => Promise<string> | string = () => "",
+    ) {
+        const run: RunCommand = async (file, args) => {
+            calls.push({ file, args });
+            return respond(file, args);
+        };
+        return createMediaTools(env, run);
+    }
+
+    it("reads metadata from yt-dlp JSON with cookies and the URL after --", async () => {
+        const tools = toolsWith({ YTDLP_PATH: "/opt/yt-dlp", YTDLP_COOKIES_FILE: "/c.txt" }, () =>
+            JSON.stringify({
+                title: "Guacamole",
+                description: "Avokádo",
+                duration: 95,
+                thumbnail: "https://cdn.example/t.jpg",
+                subtitles: { en: [{}] },
+                automatic_captions: { cs: [{}], en: [{}] },
+            }),
+        );
+
+        const metadata = await tools.readMetadata("https://example.com/v");
+
+        expect(metadata).toEqual({
+            title: "Guacamole",
+            description: "Avokádo",
+            durationSeconds: 95,
+            thumbnailUrl: "https://cdn.example/t.jpg",
+            subtitleLanguages: ["en", "cs"],
+        });
+        expect(calls[0].file).toBe("/opt/yt-dlp");
+        expect(calls[0].args).toEqual([
+            "--cookies",
+            "/c.txt",
+            "--dump-json",
+            "--no-playlist",
+            "--skip-download",
+            "--",
+            "https://example.com/v",
+        ]);
+    });
+
+    it("tolerates missing metadata fields", async () => {
+        const tools = toolsWith({}, () => JSON.stringify({}));
+        expect(await tools.readMetadata("https://example.com/v")).toEqual({
+            title: "",
+            description: "",
+            durationSeconds: null,
+            thumbnailUrl: null,
+            subtitleLanguages: [],
+        });
+        expect(calls[0].file).toBe("yt-dlp");
+    });
+
+    it("turns a failing yt-dlp into a MediaToolError with a Czech message", async () => {
+        const tools = toolsWith({}, () => {
+            throw Object.assign(new Error("failed"), { stderr: "ERROR: Private video" });
+        });
+        await expect(tools.readMetadata("https://example.com/v")).rejects.toThrow(MediaToolError);
+        await expect(tools.readMetadata("https://example.com/v")).rejects.toThrow("Příspěvek je soukromý.");
+    });
+
+    it("reports a timeout", async () => {
+        const tools = toolsWith({}, () => {
+            throw Object.assign(new Error("timed out"), { killed: true, stderr: "" });
+        });
+        await expect(tools.readMetadata("https://example.com/v")).rejects.toThrow(
+            "Stahování videa trvalo příliš dlouho.",
+        );
+    });
+
+    it("prefers manual Czech subtitles and skips the automatic pass", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            const template = args[args.indexOf("-o") + 1];
+            await writeFile(template.replace("%(ext)s", "en.vtt"), "WEBVTT\n");
+            await writeFile(template.replace("%(ext)s", "cs.vtt"), "WEBVTT\n");
+            return "";
+        });
+
+        const path = await tools.downloadSubtitles("https://example.com/v", dir);
+
+        expect(path).toBe(join(dir, "subs.cs.vtt"));
+        expect(calls).toHaveLength(1);
+        expect(calls[0].args).toEqual([
+            "--skip-download",
+            "--no-playlist",
+            "--write-subs",
+            "--sub-langs",
+            "cs,en",
+            "--sub-format",
+            "vtt",
+            "-o",
+            join(dir, "subs.%(ext)s"),
+            "--",
+            "https://example.com/v",
+        ]);
+    });
+
+    it("falls back to automatic captions and returns null when there are none", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            if (args.includes("--write-auto-subs")) {
+                const template = args[args.indexOf("-o") + 1];
+                await writeFile(template.replace("%(ext)s", "en.vtt"), "WEBVTT\n");
+            }
+            return "";
+        });
+
+        expect(await tools.downloadSubtitles("https://example.com/v", dir)).toBe(join(dir, "subs.en.vtt"));
+        expect(calls).toHaveLength(2);
+        expect(calls[1].args).toContain("--write-auto-subs");
+        expect(calls[1].args).not.toContain("--write-subs");
+
+        const emptyTools = toolsWith({}, () => "");
+        const emptyDir = await mkdtemp(join(tmpdir(), "umai-media-empty-"));
+        try {
+            expect(await emptyTools.downloadSubtitles("https://example.com/v", emptyDir)).toBeNull();
+        } finally {
+            await rm(emptyDir, { recursive: true, force: true });
+        }
+    });
+
+    it("downloads media as a single file at most 720p high", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            const template = args[args.indexOf("-o") + 1];
+            await writeFile(template.replace("%(ext)s", "mp4"), "x");
+            return "";
+        });
+
+        const path = await tools.downloadMedia("https://example.com/v", dir);
+
+        expect(path).toBe(join(dir, "media.mp4"));
+        expect(calls[0].args).toEqual([
+            "--no-playlist",
+            "-f",
+            "b[height<=720]/b",
+            "-o",
+            join(dir, "media.%(ext)s"),
+            "--",
+            "https://example.com/v",
+        ]);
+    });
+
+    it("extracts mono 16 kHz mp3 audio", async () => {
+        const tools = toolsWith({ FFMPEG_PATH: "/opt/ffmpeg" });
+        const path = await tools.extractAudio("/m/media.mp4", dir);
+        expect(path).toBe(join(dir, "audio.mp3"));
+        expect(calls[0].file).toBe("/opt/ffmpeg");
+        expect(calls[0].args).toEqual([
+            "-y",
+            "-i",
+            "/m/media.mp4",
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            join(dir, "audio.mp3"),
+        ]);
+    });
+
+    it("extracts one scaled JPEG per timestamp", async () => {
+        const tools = toolsWith({});
+        const paths = await tools.extractFrames("/m/media.mp4", dir, 4);
+
+        expect(paths).toEqual([1, 2, 3, 4].map((n) => join(dir, `frame-${String(n).padStart(2, "0")}.jpg`)));
+        expect(calls[0].file).toBe("ffmpeg");
+        expect(calls[0].args).toEqual([
+            "-y",
+            "-ss",
+            "0.5",
+            "-i",
+            "/m/media.mp4",
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale='min(1024,iw)':'min(1024,ih)':force_original_aspect_ratio=decrease",
+            "-q:v",
+            "3",
+            join(dir, "frame-01.jpg"),
+        ]);
+    });
+});
