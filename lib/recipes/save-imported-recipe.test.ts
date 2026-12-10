@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { fetchPublicUrl } from "@/lib/import/recipe-source";
@@ -141,7 +142,21 @@ describe("downloadRecipeImage", () => {
         expect(stream.locked).toBe(true);
     });
 
-    it("saves an image to the uploads folder", async () => {
+    it("saves a downloaded photo shrunk to WebP", async () => {
+        const photo = await sharp({ create: { width: 3200, height: 2400, channels: 3, background: "#d98b3a" } })
+            .jpeg()
+            .toBuffer();
+        respond(new Uint8Array(photo), { "content-type": "image/jpeg" });
+
+        const saved = await downloadRecipeImage("https://example.com/photo.jpg");
+
+        expect(saved).toMatch(/^\/uploads\/[0-9a-f-]+\.webp$/);
+        const file = path.join(process.cwd(), "public", saved as string);
+        savedFiles.push(file);
+        expect(await sharp(file).metadata()).toMatchObject({ format: "webp", width: 1600, height: 1200 });
+    });
+
+    it("keeps a file sharp cannot read as it came", async () => {
         respond(new Uint8Array([1, 2, 3]), { "content-type": "image/webp; charset=binary" });
 
         const saved = await downloadRecipeImage("https://example.com/photo.webp");

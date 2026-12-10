@@ -27,5 +27,7 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/drizzle ./drizzle
 # For creating pairing codes: docker compose exec umai node scripts/create-pairing-code.mjs --admin
 COPY --from=builder /app/scripts/create-pairing-code.mjs ./scripts/
+# Shrinks photos saved before uploads were shrunk: docker compose exec umai node scripts/shrink-uploads.mjs --apply
+COPY --from=builder /app/scripts/shrink-uploads.mjs ./scripts/
 EXPOSE 3000
 CMD ["node", "server.js"]

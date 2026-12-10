@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { recipes } from "@/db/schema";
 import { requireDevice } from "@/lib/auth/session";
-import RecipePage from "@/app/(app)/recipes/[id]/page";
+import RecipePage from "@/app/(app)/recipes/[id]/(detail)/page";
 import EditRecipePage from "@/app/(app)/recipes/[id]/edit/page";
 
 vi.mock("next/navigation", () => ({

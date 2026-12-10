@@ -26,7 +26,7 @@ export function RecipeCard({
     function morphPhotoIntoDetail() {
         const photo = photoRef.current;
         if (!photo) return;
-        startPhotoMorph(recipe.id);
+        startPhotoMorph(recipe.id, recipe.image);
         photo.style.viewTransitionName = PHOTO_MORPH_NAME;
         setTimeout(() => (photo.style.viewTransitionName = ""), PHOTO_MORPH_MS);
     }
