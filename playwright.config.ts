@@ -10,8 +10,8 @@ export const E2E_DATABASE_PATH = path.join(os.tmpdir(), "umai-e2e.db");
 
 // The share import runs yt-dlp and ffmpeg and calls the transcription service; the fakes stand in for all three.
 const SHARE_FAKES_ENV = [
-    `YTDLP_PATH=${path.resolve("e2e/fake-yt-dlp.mjs")}`,
-    `FFMPEG_PATH=${path.resolve("e2e/fake-ffmpeg.mjs")}`,
+    `YTDLP_PATH="${path.resolve("e2e/fake-yt-dlp.mjs")}"`,
+    `FFMPEG_PATH="${path.resolve("e2e/fake-ffmpeg.mjs")}"`,
     `TRANSCRIPTION_URL=${FAKE_ANTHROPIC_URL}`,
 ].join(" ");
 

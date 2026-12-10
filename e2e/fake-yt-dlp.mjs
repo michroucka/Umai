@@ -16,6 +16,11 @@ if (args.includes("--dump-json")) {
         }),
     );
 } else if (!args.includes("--skip-download")) {
-    const template = args[args.indexOf("-o") + 1];
+    const templateIndex = args.indexOf("-o") + 1;
+    if (templateIndex === 0 || templateIndex >= args.length) {
+        console.error("fake-yt-dlp: a download needs -o <template>");
+        process.exit(1);
+    }
+    const template = args[templateIndex];
     writeFileSync(template.replace("%(ext)s", "mp4"), "fake video");
 }

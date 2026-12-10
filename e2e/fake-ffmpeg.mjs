@@ -9,5 +9,11 @@ const TINY_JPEG = Buffer.from(
     "base64",
 );
 
-const outputPath = process.argv[process.argv.length - 1];
+const args = process.argv.slice(2);
+const inputIndex = args.indexOf("-i");
+if (inputIndex === -1 || inputIndex >= args.length - 2) {
+    console.error("fake-ffmpeg: needs -i <input> and an output path");
+    process.exit(1);
+}
+const outputPath = args[args.length - 1];
 writeFileSync(outputPath, outputPath.endsWith(".jpg") ? TINY_JPEG : "fake audio");
