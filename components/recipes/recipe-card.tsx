@@ -9,6 +9,10 @@ import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { FavoriteButton } from "@/components/recipes/favorite-button";
 
+// Cards rise one after another, but only the first screenful waits its turn: with the full delay, the 60th card
+// would stay invisible for almost 3 s while someone scrolls down to it.
+const MAX_STAGGER_STEPS = 10;
+
 export function RecipeCard({
     recipe,
     index,
@@ -34,7 +38,7 @@ export function RecipeCard({
     return (
         <div
             className={cn("group/card relative animate-rise [animation-delay:calc(var(--i)*45ms)]", className)}
-            style={{ "--i": index } as CSSProperties}
+            style={{ "--i": Math.min(index, MAX_STAGGER_STEPS) } as CSSProperties}
         >
             <Link
                 href={`/recipes/${recipe.id}`}

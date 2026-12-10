@@ -23,6 +23,22 @@ function recipe(favorite: boolean, needsReview = false): RecipeWithTags {
 }
 
 describe("RecipeCard", () => {
+    it("loads a thumbnail of an uploaded photo lazily", () => {
+        const { container } = render(
+            <RecipeCard recipe={{ ...recipe(false), image: "/uploads/svickova.webp" }} index={0} />,
+        );
+
+        const photo = container.querySelector("img");
+        expect(photo?.getAttribute("src")).toBe("/uploads/thumbs/svickova.webp");
+        expect(photo?.getAttribute("loading")).toBe("lazy");
+    });
+
+    it("lets only the first screenful of cards wait for their turn to rise", () => {
+        const { container } = render(<RecipeCard recipe={recipe(false)} index={40} />);
+
+        expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--i")).toBe("10");
+    });
+
     it("keeps the heart outside the recipe link", () => {
         render(<RecipeCard recipe={recipe(false)} index={0} />);
 
