@@ -39,7 +39,7 @@ export function RecipeStepsField({
                         >
                             <FieldLabel
                                 className="pt-2 font-serif text-[1.5625rem] font-normal leading-[1.1] text-yuzu"
-                                htmlFor={`${baseId}-step-${item.id}`}
+                                htmlFor={`${baseId}-step-${index}`}
                             >
                                 {index + 1}
                             </FieldLabel>
@@ -49,7 +49,7 @@ export function RecipeStepsField({
                                 render={({ field, fieldState }) => (
                                     <div className="min-w-0">
                                         <Textarea
-                                            id={`${baseId}-step-${item.id}`}
+                                            id={`${baseId}-step-${index}`}
                                             {...field}
                                             aria-invalid={fieldState.invalid}
                                             className={stepTextareaClass}
