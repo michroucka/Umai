@@ -36,7 +36,7 @@ export function RecipeDetailSkeleton() {
                         style={morphingPhoto ? { viewTransitionName: PHOTO_MORPH_NAME } : undefined}
                     >
                         {morphingPhoto ? (
-                            <RecipePhoto src={morphingPhoto.image} id={recipeId} />
+                            <RecipePhoto src={morphingPhoto.image} id={recipeId} size="full" priority />
                         ) : (
                             <Skeleton className="size-full rounded-none" />
                         )}

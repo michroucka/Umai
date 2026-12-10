@@ -4,6 +4,23 @@ import sharp from "sharp";
 export const MAX_IMAGE_SIDE = 1600;
 const WEBP_QUALITY = 80;
 
+// The shorter side, so the 4:3 card crop stays sharp: a phone card is about 170 CSS px wide at 3x.
+export const THUMBNAIL_MIN_SIDE = 600;
+const THUMBNAIL_WEBP_QUALITY = 75;
+
+export async function createThumbnail(input: Buffer): Promise<Buffer> {
+    return sharp(input)
+        .rotate()
+        .resize({
+            width: THUMBNAIL_MIN_SIDE,
+            height: THUMBNAIL_MIN_SIDE,
+            fit: "outside",
+            withoutEnlargement: true,
+        })
+        .webp({ quality: THUMBNAIL_WEBP_QUALITY })
+        .toBuffer();
+}
+
 export async function shrinkImage(input: Buffer): Promise<Buffer> {
     return sharp(input)
         .rotate()

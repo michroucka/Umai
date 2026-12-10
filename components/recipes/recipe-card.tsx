@@ -46,7 +46,7 @@ export function RecipeCard({
                     ref={photoRef}
                     className="relative aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover/card:-translate-y-0.75 lg:will-change-transform"
                 >
-                    <RecipePhoto src={recipe.image} id={recipe.id} />
+                    <RecipePhoto src={recipe.image} id={recipe.id} size="thumb" />
                     {photoLabel && (
                         <span className="absolute top-2 left-2 rounded-full bg-rice/90 px-2 py-0.5 text-[0.72rem] font-semibold text-ink">
                             {photoLabel}

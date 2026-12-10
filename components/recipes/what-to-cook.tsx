@@ -185,7 +185,7 @@ export function WhatToCook({
                     <div className={cn("transition-opacity duration-200", isRolling && "opacity-50")} inert={isRolling}>
                         <div className="animate-rise">
                             <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
-                                <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} />
+                                <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} size="full" />
                             </div>
                             {pickedMeta && (
                                 <p data-testid="picked-meta" className="text-[0.8rem] text-rice-dim mt-5">

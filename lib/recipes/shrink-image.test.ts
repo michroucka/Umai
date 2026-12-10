@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { MAX_IMAGE_SIDE, shrinkImage } from "@/lib/recipes/shrink-image";
+import { MAX_IMAGE_SIDE, THUMBNAIL_MIN_SIDE, createThumbnail, shrinkImage } from "@/lib/recipes/shrink-image";
 
 function solidImage(width: number, height: number) {
     return sharp({ create: { width, height, channels: 3, background: "#b8552a" } })
@@ -35,5 +35,25 @@ describe("shrinkImage", () => {
 
     it("rejects bytes that are not an image", async () => {
         await expect(shrinkImage(Buffer.from([1, 2, 3]))).rejects.toThrow();
+    });
+});
+
+describe("createThumbnail", () => {
+    it("scales the shorter side down to the thumbnail size, so a 4:3 crop stays sharp", async () => {
+        const metadata = await sharp(await createThumbnail(await solidImage(1600, 1200))).metadata();
+
+        expect(metadata).toMatchObject({ format: "webp", width: 800, height: THUMBNAIL_MIN_SIDE });
+    });
+
+    it("keeps a portrait photo upright and its short side at the thumbnail size", async () => {
+        const metadata = await sharp(await createThumbnail(await solidImage(1200, 1600))).metadata();
+
+        expect(metadata).toMatchObject({ width: THUMBNAIL_MIN_SIDE, height: 800 });
+    });
+
+    it("never enlarges a small photo", async () => {
+        const metadata = await sharp(await createThumbnail(await solidImage(400, 300))).metadata();
+
+        expect(metadata).toMatchObject({ width: 400, height: 300 });
     });
 });

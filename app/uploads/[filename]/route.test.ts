@@ -70,6 +70,13 @@ describe("GET /uploads/[filename] for a paired device", () => {
         expect(await response.text()).toBe("jpeg-bytes");
     });
 
+    // Every upload gets a new random name, so the browser may keep it for good; private keeps it out of Cloudflare.
+    it("lets the browser cache the image for good", async () => {
+        const response = await getUpload(EXISTING_UPLOAD);
+
+        expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    });
+
     it("returns 404 for a missing file", async () => {
         const response = await getUpload("neexistuje.jpg");
         expect(response.status).toBe(404);
