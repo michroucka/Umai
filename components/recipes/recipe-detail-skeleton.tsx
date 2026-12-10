@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
-import { PHOTO_MORPH_NAME, getMorphingPhoto } from "@/lib/recipes/photo-morph";
+import { PHOTO_ACTIONS_MORPH_NAME, PHOTO_MORPH_NAME, getMorphingPhoto } from "@/lib/recipes/photo-morph";
 import { cn } from "@/lib/utils";
 
 const PLACEHOLDER_INGREDIENT_COUNT = 5;
@@ -41,7 +41,11 @@ export function RecipeDetailSkeleton() {
                             <Skeleton className="size-full rounded-none" />
                         )}
                     </div>
-                    <div className="absolute top-4 left-4 z-10">
+                    {/* Same box as the hero's button bar, so the back button stays put when the recipe replaces the skeleton. */}
+                    <div
+                        className="absolute top-4 inset-x-4 flex justify-between z-10"
+                        style={morphingPhoto ? { viewTransitionName: PHOTO_ACTIONS_MORPH_NAME } : undefined}
+                    >
                         <Button variant="glass" size="icon" asChild aria-label="Zpět">
                             <Link href={homeListHref} transitionTypes={["nav-back"]}>
                                 <IconChevronLeft />

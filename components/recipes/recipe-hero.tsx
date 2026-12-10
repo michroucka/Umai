@@ -3,7 +3,13 @@ import { Button } from "@/components/ui/button";
 import { IconChevronLeft, IconDots, IconPencil, IconSparkles, IconTrash } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PHOTO_MORPH_MS, PHOTO_MORPH_NAME, endPhotoMorph, isPhotoMorphing } from "@/lib/recipes/photo-morph";
+import {
+    PHOTO_ACTIONS_MORPH_NAME,
+    PHOTO_MORPH_MS,
+    PHOTO_MORPH_NAME,
+    endPhotoMorph,
+    isPhotoMorphing,
+} from "@/lib/recipes/photo-morph";
 import { FavoriteButton } from "@/components/recipes/favorite-button";
 import { useHomeListHref } from "@/components/recipes/home-list-href";
 import {
@@ -53,7 +59,10 @@ export function RecipeHero({
             >
                 <RecipePhoto src={image} id={id} />
             </div>
-            <div className="absolute top-4 inset-x-4 flex justify-between z-10">
+            <div
+                className="absolute top-4 inset-x-4 flex justify-between z-10"
+                style={isMorphTarget ? { viewTransitionName: PHOTO_ACTIONS_MORPH_NAME } : undefined}
+            >
                 <Button variant="glass" size="icon" asChild aria-label="Zpět">
                     <Link href={homeListHref} transitionTypes={["nav-back"]}>
                         <IconChevronLeft />
