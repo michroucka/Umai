@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readdir } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
@@ -9,9 +9,12 @@ export const MAX_VIDEO_FRAMES = 12;
 const METADATA_TIMEOUT_MS = 60_000;
 const DOWNLOAD_TIMEOUT_MS = 180_000;
 const FFMPEG_TIMEOUT_MS = 120_000;
+const MAX_DOWNLOAD_SIZE = "300M";
+const CHILD_ENV_KEYS = ["PATH", "HOME", "TMPDIR", "LANG"];
 const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
 const FRAME_LONGEST_SIDE = 1024;
 const SUBTITLE_LANGUAGES = ["cs", "en"];
+const MEDIA_FORMAT = "bv*[height<=720][width<=720]+ba/b[height<=720][width<=720]/bv*+ba/b";
 const FRAME_SCALE_FILTER = `scale='min(${FRAME_LONGEST_SIDE},iw)':'min(${FRAME_LONGEST_SIDE},ih)':force_original_aspect_ratio=decrease`;
 
 export type VideoMetadata = {
@@ -30,7 +33,11 @@ export type MediaTools = {
     extractFrames(mediaPath: string, dir: string, durationSeconds: number | null): Promise<string[]>;
 };
 
-export type RunCommand = (file: string, args: string[], options: { timeoutMs: number }) => Promise<string>;
+export type RunCommand = (
+    file: string,
+    args: string[],
+    options: { timeoutMs: number; env: Record<string, string> },
+) => Promise<string>;
 
 export class MediaToolError extends Error {
     constructor(message: string, options?: ErrorOptions) {
@@ -49,13 +56,14 @@ export function frameTimestamps(durationSeconds: number | null, max = MAX_VIDEO_
 export function subtitlesToText(vtt: string): string {
     const lines: string[] = [];
     let inHeader = true;
-    for (const rawLine of vtt.split(/\r?\n/)) {
-        const line = rawLine.trim();
+    const trimmedLines = vtt.split(/\r?\n/).map((rawLine) => rawLine.trim());
+    for (const [index, line] of trimmedLines.entries()) {
         if (inHeader) {
             if (line === "") inHeader = false;
             continue;
         }
-        if (line === "" || line.includes("-->") || /^\d+$/.test(line) || /^NOTE\b/.test(line)) {
+        const isCueNumber = /^\d+$/.test(line) && trimmedLines[index + 1]?.includes("-->");
+        if (line === "" || line.includes("-->") || isCueNumber || /^NOTE\b/.test(line)) {
             continue;
         }
         const text = decodeEntities(line.replace(/<[^>]*>/g, "")).trim();
@@ -76,17 +84,19 @@ function decodeEntities(text: string): string {
 
 export function describeYtDlpError(stderr: string): string {
     const text = stderr.toLowerCase();
+    if (text.includes("unsupported url")) return "Tenhle odkaz neumím stáhnout.";
     if (text.includes("private video")) return "Příspěvek je soukromý.";
     if (text.includes("login") || text.includes("cookies")) return "Příspěvek vyžaduje přihlášení.";
-    if (text.includes("unsupported url")) return "Tenhle odkaz neumím stáhnout.";
     return "Video se nepodařilo stáhnout.";
 }
 
 const execFileAsync = promisify(execFile);
 
-const runWithExecFile: RunCommand = async (file, args, { timeoutMs }) => {
+const runWithExecFile: RunCommand = async (file, args, { timeoutMs, env }) => {
     const { stdout } = await execFileAsync(file, args, {
         timeout: timeoutMs,
+        killSignal: "SIGKILL",
+        env,
         maxBuffer: MAX_OUTPUT_BYTES,
     });
     return stdout;
@@ -100,11 +110,17 @@ export function createMediaTools(
 ): MediaTools {
     const ytDlpPath = env.YTDLP_PATH || "yt-dlp";
     const ffmpegPath = env.FFMPEG_PATH || "ffmpeg";
+    // The server env holds API keys that yt-dlp and ffmpeg must never see.
+    const childEnv: Record<string, string> = {};
+    for (const key of CHILD_ENV_KEYS) {
+        const value = env[key];
+        if (value !== undefined) childEnv[key] = value;
+    }
     const cookiesArgs = env.YTDLP_COOKIES_FILE ? ["--cookies", env.YTDLP_COOKIES_FILE] : [];
 
     async function runYtDlp(args: string[], timeoutMs: number): Promise<string> {
         try {
-            return await run(ytDlpPath, [...cookiesArgs, ...args], { timeoutMs });
+            return await run(ytDlpPath, [...cookiesArgs, ...args], { timeoutMs, env: childEnv });
         } catch (error) {
             throw toMediaToolError(error, describeYtDlpError);
         }
@@ -112,7 +128,10 @@ export function createMediaTools(
 
     async function runFfmpeg(args: string[]): Promise<void> {
         try {
-            await run(ffmpegPath, args, { timeoutMs: FFMPEG_TIMEOUT_MS });
+            await run(ffmpegPath, ["-nostdin", "-loglevel", "error", "-nostats", ...args], {
+                timeoutMs: FFMPEG_TIMEOUT_MS,
+                env: childEnv,
+            });
         } catch (error) {
             throw toMediaToolError(error, () => "Ze videa se nepodařilo zpracovat zvuk ani obraz.");
         }
@@ -149,16 +168,30 @@ export function createMediaTools(
 
         async downloadSubtitles(url, dir) {
             // Missing subtitles must not fail the import: the audio can still be transcribed.
-            try {
-                return (await downloadSubtitleFiles(url, dir, false)) ?? (await downloadSubtitleFiles(url, dir, true));
-            } catch {
-                return null;
+            for (const automatic of [false, true]) {
+                try {
+                    const path = await downloadSubtitleFiles(url, dir, automatic);
+                    if (path) return path;
+                } catch (error) {
+                    if (isToolUnavailableOrTimedOut(error)) return null;
+                }
             }
+            return null;
         },
 
         async downloadMedia(url, dir) {
             await runYtDlp(
-                ["--no-playlist", "-f", "b[height<=720]/b", "-o", join(dir, "media.%(ext)s"), "--", url],
+                [
+                    "--no-playlist",
+                    "-f",
+                    MEDIA_FORMAT,
+                    "--max-filesize",
+                    MAX_DOWNLOAD_SIZE,
+                    "-o",
+                    join(dir, "media.%(ext)s"),
+                    "--",
+                    url,
+                ],
                 DOWNLOAD_TIMEOUT_MS,
             );
             const files = await readdir(dir);
@@ -169,7 +202,7 @@ export function createMediaTools(
 
         async extractAudio(mediaPath, dir) {
             const audioPath = join(dir, "audio.mp3");
-            await runFfmpeg(["-y", "-i", mediaPath, "-vn", "-ac", "1", "-ar", "16000", audioPath]);
+            await runFfmpeg(["-y", "-i", mediaPath, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "32k", audioPath]);
             return audioPath;
         },
 
@@ -191,11 +224,28 @@ export function createMediaTools(
                     "3",
                     framePath,
                 ]);
-                framePaths.push(framePath);
+                if (await fileHasContent(framePath)) framePaths.push(framePath);
+            }
+            if (framePaths.length === 0) {
+                throw new MediaToolError("Ze videa se nepodařilo získat žádný obraz.");
             }
             return framePaths;
         },
     };
+}
+
+// ffmpeg exits 0 without output when -ss lies past the end of the stream.
+async function fileHasContent(path: string): Promise<boolean> {
+    try {
+        return (await stat(path)).size > 0;
+    } catch {
+        return false;
+    }
+}
+
+function isToolUnavailableOrTimedOut(error: unknown): boolean {
+    const failure = ((error as Error | undefined)?.cause ?? {}) as CommandFailure;
+    return failure.killed === true || failure.code === "ENOENT";
 }
 
 function toMediaToolError(error: unknown, describeStderr: (stderr: string) => string) {

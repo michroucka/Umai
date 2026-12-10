@@ -66,6 +66,22 @@ describe("subtitlesToText", () => {
         expect(subtitlesToText(vtt)).toBe("Nakrájíme cibuli a česnek & sůl");
     });
 
+    it("keeps spoken numbers but drops cue numbers", () => {
+        const vtt = [
+            "WEBVTT",
+            "",
+            "1",
+            "00:00:01.000 --> 00:00:02.000",
+            "180",
+            "",
+            "2",
+            "00:00:02.000 --> 00:00:03.000",
+            "stupňů",
+            "",
+        ].join("\n");
+        expect(subtitlesToText(vtt)).toBe("180 stupňů");
+    });
+
     it("removes lines repeated by rolling auto captions", () => {
         const vtt = [
             "WEBVTT",
@@ -99,6 +115,10 @@ describe("describeYtDlpError", () => {
         expect(describeYtDlpError("ERROR: Unsupported URL: https://x.cz")).toBe("Tenhle odkaz neumím stáhnout.");
     });
 
+    it("prefers the unsupported URL message over words echoed from the URL", () => {
+        expect(describeYtDlpError("ERROR: Unsupported URL: https://x/login")).toBe("Tenhle odkaz neumím stáhnout.");
+    });
+
     it("falls back to a generic message", () => {
         expect(describeYtDlpError("something else")).toBe("Video se nepodařilo stáhnout.");
     });
@@ -106,7 +126,7 @@ describe("describeYtDlpError", () => {
 
 describe("createMediaTools", () => {
     let dir: string;
-    let calls: { file: string; args: string[] }[];
+    let calls: { file: string; args: string[]; env: Record<string, string> }[];
 
     beforeEach(async () => {
         dir = await mkdtemp(join(tmpdir(), "umai-media-test-"));
@@ -121,8 +141,8 @@ describe("createMediaTools", () => {
         env: Record<string, string | undefined>,
         respond: (file: string, args: string[]) => Promise<string> | string = () => "",
     ) {
-        const run: RunCommand = async (file, args) => {
-            calls.push({ file, args });
+        const run: RunCommand = async (file, args, options) => {
+            calls.push({ file, args, env: options.env });
             return respond(file, args);
         };
         return createMediaTools(env, run);
@@ -253,7 +273,9 @@ describe("createMediaTools", () => {
         expect(calls[0].args).toEqual([
             "--no-playlist",
             "-f",
-            "b[height<=720]/b",
+            "bv*[height<=720][width<=720]+ba/b[height<=720][width<=720]/bv*+ba/b",
+            "--max-filesize",
+            "300M",
             "-o",
             join(dir, "media.%(ext)s"),
             "--",
@@ -267,6 +289,7 @@ describe("createMediaTools", () => {
         expect(path).toBe(join(dir, "audio.mp3"));
         expect(calls[0].file).toBe("/opt/ffmpeg");
         expect(calls[0].args).toEqual([
+            ...FFMPEG_QUIET_FLAGS,
             "-y",
             "-i",
             "/m/media.mp4",
@@ -275,17 +298,20 @@ describe("createMediaTools", () => {
             "1",
             "-ar",
             "16000",
+            "-b:a",
+            "32k",
             join(dir, "audio.mp3"),
         ]);
     });
 
     it("extracts one scaled JPEG per timestamp", async () => {
-        const tools = toolsWith({});
+        const tools = toolsWith({}, writeLastArgument);
         const paths = await tools.extractFrames("/m/media.mp4", dir, 4);
 
         expect(paths).toEqual([1, 2, 3, 4].map((n) => join(dir, `frame-${String(n).padStart(2, "0")}.jpg`)));
         expect(calls[0].file).toBe("ffmpeg");
         expect(calls[0].args).toEqual([
+            ...FFMPEG_QUIET_FLAGS,
             "-y",
             "-ss",
             "0.5",
@@ -300,4 +326,58 @@ describe("createMediaTools", () => {
             join(dir, "frame-01.jpg"),
         ]);
     });
+
+    it("drops frames ffmpeg did not write", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            if (args.includes("0.5")) await writeLastArgument(_file, args);
+            return "";
+        });
+        const paths = await tools.extractFrames("/m/media.mp4", dir, 4);
+        expect(paths).toEqual([join(dir, "frame-01.jpg")]);
+    });
+
+    it("fails when ffmpeg wrote no frame at all", async () => {
+        const tools = toolsWith({}, () => "");
+        await expect(tools.extractFrames("/m/media.mp4", dir, null)).rejects.toThrow(MediaToolError);
+    });
+
+    it("keeps trying automatic captions when the manual pass fails", async () => {
+        const tools = toolsWith({}, async (_file, args) => {
+            if (!args.includes("--write-auto-subs")) {
+                throw Object.assign(new Error("failed"), { stderr: "ERROR: boom" });
+            }
+            const template = args[args.indexOf("-o") + 1];
+            await writeFile(template.replace("%(ext)s", "cs.vtt"), "WEBVTT\n");
+            return "";
+        });
+        expect(await tools.downloadSubtitles("https://example.com/v", dir)).toBe(join(dir, "subs.cs.vtt"));
+        expect(calls).toHaveLength(2);
+    });
+
+    it("stops after a timeout instead of trying the automatic pass", async () => {
+        const tools = toolsWith({}, () => {
+            throw Object.assign(new Error("timed out"), { killed: true, stderr: "" });
+        });
+        expect(await tools.downloadSubtitles("https://example.com/v", dir)).toBeNull();
+        expect(calls).toHaveLength(1);
+    });
+
+    it("gives child processes only a minimal environment", async () => {
+        const tools = toolsWith(
+            { PATH: "/usr/bin", HOME: "/home/u", ANTHROPIC_API_KEY: "secret", VAPID_PRIVATE_KEY: "secret" },
+            () => "{}",
+        );
+        await tools.readMetadata("https://example.com/v");
+        await tools.extractAudio("/m/media.mp4", dir);
+        for (const call of calls) {
+            expect(call.env).toEqual({ PATH: "/usr/bin", HOME: "/home/u" });
+        }
+    });
 });
+
+const FFMPEG_QUIET_FLAGS = ["-nostdin", "-loglevel", "error", "-nostats"];
+
+async function writeLastArgument(_file: string, args: string[]) {
+    await writeFile(args[args.length - 1], "jpeg");
+    return "";
+}
