@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { AppResumeHandler } from "@/components/layout/app-resume-handler";
+import { AppResumeHandler, REFRESH_AFTER_HIDDEN_MS } from "@/components/layout/app-resume-handler";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -16,6 +16,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+    vi.useRealTimers();
 });
 
 function messageFromWorker(data: unknown) {
@@ -53,10 +54,22 @@ describe("AppResumeHandler", () => {
         expect(router.push).not.toHaveBeenCalled();
     });
 
-    it("refreshes when the app becomes visible", () => {
+    it("refreshes when the app becomes visible after a while in the background", () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
         render(<AppResumeHandler />);
+        setVisibility("hidden");
+        vi.advanceTimersByTime(REFRESH_AFTER_HIDDEN_MS);
         setVisibility("visible");
         expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not refresh after a quick look at another app", () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        render(<AppResumeHandler />);
+        setVisibility("hidden");
+        vi.advanceTimersByTime(REFRESH_AFTER_HIDDEN_MS - 1000);
+        setVisibility("visible");
+        expect(router.refresh).not.toHaveBeenCalled();
     });
 
     it("does not refresh when the app becomes hidden", () => {
@@ -66,8 +79,11 @@ describe("AppResumeHandler", () => {
     });
 
     it("stops listening after unmount", () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
         const { unmount } = render(<AppResumeHandler />);
+        setVisibility("hidden");
         unmount();
+        vi.advanceTimersByTime(REFRESH_AFTER_HIDDEN_MS);
         messageFromWorker({ type: "open-url", url: "/recipes/7" });
         setVisibility("visible");
         expect(router.push).not.toHaveBeenCalled();
