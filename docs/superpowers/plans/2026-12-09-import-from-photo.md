@@ -54,7 +54,7 @@ result handling with `importRecipe`.
 - Produces (`lib/actions/import-recipe.ts`):
   - `export async function importRecipeFromPhotos(photos: string[], instructions?: string): Promise<ImportResult>`
 
-- [ ] **Step 1: Write failing tests in `lib/import/import-prompt.test.ts`**
+- [x] **Step 1: Write failing tests in `lib/import/import-prompt.test.ts`**
 
 ```ts
 describe("buildPhotoImportContent", () => {
@@ -91,14 +91,14 @@ describe("validateImportPhotos", () => {
 });
 ```
 
-- [ ] **Step 2: Run `npx vitest run lib/import/import-prompt.test.ts`** – expected FAIL (not exported).
+- [x] **Step 2: Run `npx vitest run lib/import/import-prompt.test.ts`** – expected FAIL (not exported).
 
-- [ ] **Step 3: Implement both helpers.** The text block reuses `buildImportMessage` with the source
+- [x] **Step 3: Implement both helpers.** The text block reuses `buildImportMessage` with the source
       `Fotky receptu (${photos.length}) v pořadí stránek.`. Base64 check: `/^[A-Za-z0-9+/]+={0,2}$/`.
 
-- [ ] **Step 4: Run the test again** – expected PASS.
+- [x] **Step 4: Run the test again** – expected PASS.
 
-- [ ] **Step 5: Refactor `lib/actions/import-recipe.ts`.** Move the Claude call and result handling from
+- [x] **Step 5: Refactor `lib/actions/import-recipe.ts`.** Move the Claude call and result handling from
       `importRecipe` into a private `async function requestImportedRecipe(content: string | Anthropic.Beta.BetaContentBlockParam[], existingTags: string[]): Promise<ImportResult>`
       (not exported). `importRecipe` keeps its behavior. Add `importRecipeFromPhotos`: `requireDevice()`, the
       `ANTHROPIC_API_KEY` check, `validateImportPhotos`, `listTagNames()`, then `requestImportedRecipe` with
@@ -108,9 +108,9 @@ describe("validateImportPhotos", () => {
       vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null."
       Error message for `max_tokens` stays.
 
-- [ ] **Step 6: Run `npm run typecheck && npx vitest run lib/import`** – expected PASS.
+- [x] **Step 6: Run `npm run typecheck && npx vitest run lib/import`** – expected PASS.
 
-- [ ] **Step 7: Commit** `git commit -m "Add a server action that imports a recipe from photos"`
+- [x] **Step 7: Commit** `git commit -m "Add a server action that imports a recipe from photos"`
 
 ### Task 2: Client – resize and the "Fotka" source
 
@@ -128,7 +128,7 @@ describe("validateImportPhotos", () => {
   `canvas.toBlob(..., "image/jpeg", 0.85)`, then `FileReader.readAsDataURL` and strip the prefix). No unit test
   (jsdom has no canvas); covered by E2E in Task 3.
 
-- [ ] **Step 1: Write failing component tests in `recipe-add-flow.test.tsx`.** Mock
+- [x] **Step 1: Write failing component tests in `recipe-add-flow.test.tsx`.** Mock
       `@/lib/import/resize-photo` (`resizePhoto: vi.fn(async (file) => \`b64-${file.name}\`)`) and add
 `importRecipeFromPhotos: vi.fn()`to the import-recipe mock.`URL.createObjectURL`is missing in jsdom: stub it.
 Tests (pick files with`userEvent.upload(screen.getByLabelText("Přidat fotky"), files)`):
@@ -144,9 +144,9 @@ Tests (pick files with`userEvent.upload(screen.getByLabelText("Přidat fotky"), 
   - "keeps the photos after going back from the form": import, then `window.history.back()` (as existing tests do
     for the text draft) -> counter still "2/8".
 
-- [ ] **Step 2: Run `npx vitest run components/recipes/recipe-add-flow.test.tsx`** – expected FAIL.
+- [x] **Step 2: Run `npx vitest run components/recipes/recipe-add-flow.test.tsx`** – expected FAIL.
 
-- [ ] **Step 3: Implement.**
+- [x] **Step 3: Implement.**
   - `ImportSource = "link" | "text" | "photo"`; `ImportDraft` gains `photos: File[]`.
   - `sourceOptions` gets `{ value: "photo", label: "Fotka", Icon: IconCamera }`; the indicator width becomes
     `w-[calc((100%-6px)/3)]` and translates by the option index (`translate-x-full` / `translate-x-[200%]`).
@@ -161,9 +161,9 @@ Tests (pick files with`userEvent.upload(screen.getByLabelText("Přidat fotky"), 
     import, stránky v pořadí) and "Ručně psané recepty" (AI přečte i rukopis; co nepřečte, vynechá – zkontroluj
     množství ve formuláři).
 
-- [ ] **Step 4: Run the component tests, `npm run lint` and `npm run typecheck`** – expected PASS.
+- [x] **Step 4: Run the component tests, `npm run lint` and `npm run typecheck`** – expected PASS.
 
-- [ ] **Step 5: Commit** `git commit -m "Add the photo source to the recipe import"`
+- [x] **Step 5: Commit** `git commit -m "Add the photo source to the recipe import"`
 
 ### Task 3: E2E and docs
 
@@ -173,21 +173,21 @@ Tests (pick files with`userEvent.upload(screen.getByLabelText("Přidat fotky"), 
 - Modify: `CLAUDE.md` (new "Import from a photo" note), `docs/superpowers/plans/2026-11-21-umai-roadmap.md`
   (tick "Import from a photo")
 
-- [ ] **Step 1: Fake API.** Requests whose first message content has an `image` block are answered with
+- [x] **Step 1: Fake API.** Requests whose first message content has an `image` block are answered with
       `FAKE_RECIPE` (already the default); only update the header comment to say image requests are accepted. Make
       `buildUpgradeAnswer`-style text joining skip image blocks if touched.
 
-- [ ] **Step 2: Add the E2E test** "import a recipe from photos" in `e2e/import.spec.ts`: pair, open
+- [x] **Step 2: Add the E2E test** "import a recipe from photos" in `e2e/import.spec.ts`: pair, open
       `/recipes/new`, click "Fotka", `setInputFiles` on the label "Přidat fotky" with two in-memory PNG files
       (a valid 2×2 PNG buffer), click "Importovat", expect the name "Guacamole", then read `/last-request` and expect
       two `image` blocks with `media_type: "image/jpeg"`. Save, open the recipe and delete it with `deleteOpenRecipe`.
 
-- [ ] **Step 3: Run `npm run test:e2e -- import`** (use `E2E_PORT` when 3100 is taken) – expected PASS.
+- [x] **Step 3: Run `npm run test:e2e -- import`** (use `E2E_PORT` when 3100 is taken) – expected PASS.
 
-- [ ] **Step 4: Docs.** CLAUDE.md: photos are resized in the browser (`lib/import/resize-photo.ts`, 1600 px JPEG),
+- [x] **Step 4: Docs.** CLAUDE.md: photos are resized in the browser (`lib/import/resize-photo.ts`, 1600 px JPEG),
       sent to `importRecipeFromPhotos` (max 8, checked by `validateImportPhotos`), one Claude request, `imageUrl` null;
       the fake API accepts image requests. Tick the roadmap item.
 
-- [ ] **Step 5: Run `npm run format && npm run lint && npm run typecheck && npm test`** – expected PASS.
+- [x] **Step 5: Run `npm run format && npm run lint && npm run typecheck && npm test`** – expected PASS.
 
-- [ ] **Step 6: Commit** `git commit -m "Test and document the photo import"`
+- [x] **Step 6: Commit** `git commit -m "Test and document the photo import"`
