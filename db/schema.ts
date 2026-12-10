@@ -43,6 +43,9 @@ export const devices = sqliteTable("devices", {
     name: text("name").notNull(),
     tokenHash: text("token_hash").unique().notNull(),
     isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
+    homeSort: text("home_sort", { enum: ["name", "newest", "cooked"] })
+        .notNull()
+        .default("name"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
         .notNull()
         .$defaultFn(() => new Date()),

@@ -5,6 +5,7 @@ import { cooks, recipes } from "@/db/schema";
 import {
     COOK_NOTE_MAX_LENGTH,
     getLastCookedAt,
+    getLastCookedAtByRecipe,
     insertCook,
     listCookNotes,
     listRecentCooks,
@@ -169,5 +170,21 @@ describe("listCookNotes", () => {
 
         const notes = await listCookNotes(a.id);
         expect(notes.map((n) => n.note)).toEqual(["recent", "old"]);
+    });
+});
+
+describe("getLastCookedAtByRecipe", () => {
+    it("maps every cooked recipe to its last cook and leaves out the others", async () => {
+        const a = await insertRecipe("A");
+        const b = await insertRecipe("B");
+        await insertRecipe("C");
+        insertCook(a.id, day(1));
+        insertCook(a.id, day(3));
+        insertCook(b.id, day(2));
+
+        expect(await getLastCookedAtByRecipe()).toEqual({
+            [a.id]: day(3).toISOString(),
+            [b.id]: day(2).toISOString(),
+        });
     });
 });
