@@ -273,7 +273,9 @@ describe("createMediaTools", () => {
         expect(calls[0].args).toEqual([
             "--no-playlist",
             "-f",
-            "bv*[height<=720][width<=720]+ba/b[height<=720][width<=720]/bv*+ba/b",
+            "bv*+ba/b",
+            "-S",
+            "res:720",
             "--max-filesize",
             "300M",
             "-o",

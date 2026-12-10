@@ -14,7 +14,8 @@ const CHILD_ENV_KEYS = ["PATH", "HOME", "TMPDIR", "LANG"];
 const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
 const FRAME_LONGEST_SIDE = 1024;
 const SUBTITLE_LANGUAGES = ["cs", "en"];
-const MEDIA_FORMAT = "bv*[height<=720][width<=720]+ba/b[height<=720][width<=720]/bv*+ba/b";
+const MEDIA_FORMAT = "bv*+ba/b";
+const MEDIA_SORT = "res:720";
 const FRAME_SCALE_FILTER = `scale='min(${FRAME_LONGEST_SIDE},iw)':'min(${FRAME_LONGEST_SIDE},ih)':force_original_aspect_ratio=decrease`;
 
 export type VideoMetadata = {
@@ -185,6 +186,8 @@ export function createMediaTools(
                     "--no-playlist",
                     "-f",
                     MEDIA_FORMAT,
+                    "-S",
+                    MEDIA_SORT,
                     "--max-filesize",
                     MAX_DOWNLOAD_SIZE,
                     "-o",
