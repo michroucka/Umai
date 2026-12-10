@@ -96,7 +96,7 @@ const runWithExecFile: RunCommand = async (file, args, { timeoutMs, env }) => {
     const { stdout } = await execFileAsync(file, args, {
         timeout: timeoutMs,
         killSignal: "SIGKILL",
-        env,
+        env: env as NodeJS.ProcessEnv,
         maxBuffer: MAX_OUTPUT_BYTES,
     });
     return stdout;
