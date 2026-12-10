@@ -102,7 +102,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 - `/settings/backup` (admin only, linked from the "Správa" group on `/settings/share`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.
 - The file holds recipes with ingredients, steps, tag names and cooks, no database ids. Photos are kept only by file name; the files in `uploads/` are backed up with that folder. Devices, push, share tokens and the shopping list are not included.
-- Restore only adds, in one transaction: a recipe is skipped when one with the same `sourceUrl` exists, or, without a `sourceUrl`, with the same name (`tagKey` normalization), also within the same file. An invalid file changes nothing ("Soubor není záloha Umai.").
+- Restore only adds, in one transaction: a recipe is skipped when one with the same `sourceUrl` exists, or, without a `sourceUrl`, with the same name (`tagKey` normalization). Only recipes that existed before the restore count, so same-named recipes inside one file are all added. An invalid file changes nothing ("Soubor není záloha Umai.").
 
 ## How to work with the user
 

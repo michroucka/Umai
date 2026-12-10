@@ -6,6 +6,7 @@ import { setRecipeTags } from "@/lib/recipes/tags";
 
 export function restoreBackup(backup: Backup): { added: number; skipped: number } {
     return db.transaction((tx) => {
+        // Only recipes that existed before the restore count, so two distinct same-named recipes in one file both come back.
         const existing = tx.select({ name: recipes.name, sourceUrl: recipes.sourceUrl }).from(recipes).all();
         const knownSourceUrls = new Set(existing.flatMap((recipe) => (recipe.sourceUrl ? [recipe.sourceUrl] : [])));
         const knownNameKeys = new Set(existing.map((recipe) => tagKey(recipe.name)));
@@ -47,9 +48,6 @@ export function restoreBackup(backup: Backup): { added: number; skipped: number 
                     .run();
             }
             setRecipeTags(tx, recipe.id, tags);
-
-            if (backupRecipe.sourceUrl) knownSourceUrls.add(backupRecipe.sourceUrl);
-            knownNameKeys.add(tagKey(backupRecipe.name));
             added += 1;
         }
 

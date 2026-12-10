@@ -67,10 +67,11 @@ describe("restoreBackup", () => {
         expect(await countRecipes()).toBe(1);
     });
 
-    it("skips the second of two same-named recipes inside one backup", () => {
+    it("adds both of two same-named recipes inside one backup", () => {
         const backup = backupOf(backupRecipe({ name: "Svíčková" }), backupRecipe({ name: " svickova " }));
 
-        expect(restoreBackup(backup)).toEqual({ added: 1, skipped: 1 });
+        expect(restoreBackup(backup)).toEqual({ added: 2, skipped: 0 });
+        expect(restoreBackup(backup)).toEqual({ added: 0, skipped: 2 });
     });
 
     it("skips a recipe with the same sourceUrl even under another name", async () => {

@@ -24,7 +24,7 @@
 
 - A file that is not JSON, or JSON of another shape / `version: 2` -> Czech error "Soubor není záloha Umai.", nothing written.
 - Restoring the same backup twice -> second run adds 0 and skips all.
-- Two recipes with the same name inside one backup (no `sourceUrl`) -> the first is added, the second skipped (dedup also against recipes added earlier in the same restore).
+- Two recipes with the same name inside one backup (no `sourceUrl`) -> both are added (only recipes that existed before the restore count).
 - A backup recipe with a `sourceUrl` that differs from an existing same-name recipe -> added (sourceUrl decides when present).
 - Tags restored with `setRecipeTags`, so an existing tag with a different case/diacritics is reused, not duplicated.
 
