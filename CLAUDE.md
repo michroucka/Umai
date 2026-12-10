@@ -45,6 +45,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 ## Recipe photos
 
 - `storeImage` in `lib/recipes/recipe-utils.ts` saves every uploaded or downloaded photo to `public/uploads` through `shrinkImage` (`lib/recipes/shrink-image.ts`, sharp): EXIF orientation applied, longest side at most 1600 px, WebP. A file sharp cannot read (e.g. HEIC) is kept as it came. sharp is a direct dependency and lands in the standalone build; the NAS builds the image on Alpine, so npm installs its musl binary there.
+- Cards show a thumbnail: `/uploads/thumbs/<name>` (`thumbnailSrc` in `lib/recipes/photo-src.ts`) serves a WebP with the short side at 450 px, made on the first request by `readOrCreateThumbnail` (`lib/uploads/thumbnails.ts`) and kept in `uploads/thumbs`, so no migration is needed. `RecipePhoto` takes `size`: `"thumb"` loads lazily, `"full"` shows the thumbnail as its background until the large photo arrives, so the photo morph from a card never blinks. Both upload routes send `Cache-Control: private, max-age=31536000, immutable` (names are random and never reused).
 - Photos saved before that are shrunk by `scripts/shrink-uploads.mjs` (`npm run shrink-uploads`; on the NAS `docker compose exec umai node scripts/shrink-uploads.mjs`). Without `--apply` it only lists what would change. It keeps each file's name and format, so the database and the photo names in backups stay valid, and rewrites a file only when the result is smaller.
 
 ## Recipe tags
