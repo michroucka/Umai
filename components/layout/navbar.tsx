@@ -34,7 +34,7 @@ const NAVBAR_ITEMS: NavbarItem[] = [
         isActive: (path) => path === "/recipes/new",
     },
     {
-        href: "/settings/share",
+        href: "/settings",
         label: "Nastavení",
         Icon: IconSettings,
         isActive: (path) => path.startsWith("/settings"),

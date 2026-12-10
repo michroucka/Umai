@@ -9,7 +9,7 @@ export default async function BackupPage() {
     return (
         <PageTransition>
             <div className="mx-auto max-w-[760px] pb-8">
-                <SettingsHeader title="Záloha" backHref="/settings/share" />
+                <SettingsHeader title="Záloha" backHref="/settings" />
                 <BackupSettings />
             </div>
         </PageTransition>

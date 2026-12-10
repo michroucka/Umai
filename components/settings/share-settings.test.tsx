@@ -9,9 +9,6 @@ vi.mock("@/lib/actions/share-token", () => ({
     createDeviceShareToken: vi.fn(),
     revokeDeviceShareToken: vi.fn(),
 }));
-vi.mock("@/components/timers/enable-push-button", () => ({
-    EnablePushButton: () => <button>Upozornit i na pozadí</button>,
-}));
 
 const createTokenMock = vi.mocked(createDeviceShareToken);
 const revokeTokenMock = vi.mocked(revokeDeviceShareToken);
@@ -25,12 +22,8 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-function renderSettings(
-    props: Partial<{ hasToken: boolean; hasPushSubscription: boolean; imports: ShareImportListItem[] }> = {},
-) {
-    render(
-        <ShareSettings origin="https://umai.example.cz" hasToken={false} hasPushSubscription imports={[]} {...props} />,
-    );
+function renderSettings(props: Partial<{ hasToken: boolean; imports: ShareImportListItem[] }> = {}) {
+    render(<ShareSettings origin="https://umai.example.cz" hasToken={false} imports={[]} {...props} />);
 }
 
 function shareImport(overrides: Partial<ShareImportListItem>): ShareImportListItem {
@@ -85,21 +78,6 @@ describe("guide", () => {
         renderSettings();
 
         expect(screen.getByText("https://umai.example.cz/api/share")).toBeTruthy();
-    });
-});
-
-describe("push warning", () => {
-    it("is shown with the enable button when the device has no push subscription", () => {
-        renderSettings({ hasPushSubscription: false });
-
-        expect(screen.getByText("Upozornění nejsou zapnutá")).toBeTruthy();
-        expect(screen.getByRole("button", { name: "Upozornit i na pozadí" })).toBeTruthy();
-    });
-
-    it("is hidden when the device has a push subscription", () => {
-        renderSettings({ hasPushSubscription: true });
-
-        expect(screen.queryByText("Upozornění nejsou zapnutá")).toBeNull();
     });
 });
 

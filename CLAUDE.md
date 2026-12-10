@@ -34,8 +34,12 @@ The project has not been scaffolded yet — this file will need to be updated wi
 ## Loading skeletons
 
 - Every page in `app/(app)` reads data at request time, and Next.js prefetches such a route only up to its `loading.tsx`. Without one a tap waits for the whole server response before anything moves, so every page has its own `loading.tsx` with a skeleton (`PageSkeleton` in `components/layout/page-skeleton.tsx` wraps it in `PageTransition`, so it slides in like the page; `Skeleton` in `components/ui/skeleton.tsx`).
-- A `loading.tsx` also covers every route below its folder, so the home page lives in the route group `(home)` and the recipe detail in `recipes/[id]/(detail)`; otherwise the home skeleton would show for every page and the detail skeleton for edit and upgrade.
+- A `loading.tsx` also covers every route below its folder, so the home page lives in the route group `(home)`, the settings hub in `settings/(hub)` and the recipe detail in `recipes/[id]/(detail)`; otherwise the home skeleton would show for every page and the detail skeleton for edit and upgrade.
 - Static parts (home header, page titles, settings headers) are shared components, so the skeleton and the page match. The detail skeleton (`RecipeDetailSkeleton`) shows the tapped card's photo (`startPhotoMorph(id, image)`), so the photo morph has its target before the recipe arrives.
+
+## Settings
+
+- The settings button (home header, sidebar) opens the hub `/settings` (`app/(app)/settings/(hub)`): the notifications row (`NotificationsSetting`, state from `usePushNotifications`, which `EnablePushButton` shares) and links to the subpages `/settings/share`, and for admins `/settings/devices` and `/settings/backup`. Subpages link back to `/settings` at every width; the hub's back link to `/` is phone only.
 
 ## Recipe photos
 
@@ -122,7 +126,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 ## Backup
 
-- `/settings/backup` (admin only, linked from the "Správa" group on `/settings/share`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.
+- `/settings/backup` (admin only, linked from the "Správa" group on `/settings`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.
 - The file holds recipes with ingredients, steps, tag names and cooks, no database ids. Photos are kept only by file name; the files in `uploads/` are backed up with that folder. Devices, push, share tokens and the shopping list are not included.
 - Restore only adds, in one transaction: a recipe is skipped when one with the same `sourceUrl` exists, or, without a `sourceUrl`, with the same name (`tagKey` normalization). Only recipes that existed before the restore count, so same-named recipes inside one file are all added. An invalid file changes nothing ("Soubor není záloha Umai.").
 
