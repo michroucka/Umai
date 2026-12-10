@@ -7,7 +7,7 @@ export function proxy(request: NextRequest): NextResponse {
         const response = NextResponse.next();
         response.cookies.set(DEVICE_COOKIE_NAME, cookie.value, deviceCookieOptions);
         return response;
-    } else if (request.nextUrl.pathname === "/pair") {
+    } else if (request.nextUrl.pathname === "/pair" || request.nextUrl.pathname === "/api/share") {
         return NextResponse.next();
     } else if (request.method !== "GET" && request.method !== "HEAD") {
         return new NextResponse(null, { status: 401 });
