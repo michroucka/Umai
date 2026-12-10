@@ -3,6 +3,7 @@ import { ReactNode, Suspense } from "react";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { getVapidConfig } from "@/lib/push/vapid";
 import { TimerDock } from "@/components/timers/timer-dock";
+import { AppResumeHandler } from "@/components/layout/app-resume-handler";
 
 export default async function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
@@ -14,6 +15,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
             <Suspense>
                 <TimerDock />
             </Suspense>
+            <AppResumeHandler />
         </TimersProvider>
     );
 }

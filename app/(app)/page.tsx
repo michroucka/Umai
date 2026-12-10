@@ -9,6 +9,7 @@ import { PageTransition } from "@/components/layout/page-transition";
 import { RECENT_COOK_DAYS, listRecentCooks, listRecipeIdsCookedSince } from "@/lib/recipes/cooks";
 import { formatCookedDay, startOfPragueDayDaysAgo } from "@/lib/recipes/last-cooked";
 import { getTagsByRecipe, listTagNames } from "@/lib/recipes/tags";
+import { sortRecipesByName } from "@/lib/recipes/sort-recipes";
 import { getIngredientNamesByRecipe } from "@/lib/recipes/ingredient-names";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function Home() {
         recipeId: cook.recipeId,
         day: formatCookedDay(cook.lastCookedAt, now),
     }));
-    const recipesWithTags = allRecipes.map((recipe) => ({
+    const recipesWithTags = sortRecipesByName(allRecipes).map((recipe) => ({
         ...recipe,
         tags: tagsByRecipe.get(recipe.id) ?? [],
         ingredientNames: ingredientNamesByRecipe.get(recipe.id) ?? [],

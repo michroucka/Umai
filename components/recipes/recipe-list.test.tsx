@@ -64,6 +64,32 @@ function chip(name: string) {
 }
 
 describe("RecipeList search", () => {
+    it("writes the search text to the URL and removes it when cleared", async () => {
+        const user = userEvent.setup();
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
+        const searchbox = screen.getByRole("searchbox", { name: "Hledat" });
+        await user.type(searchbox, "svíč");
+        expect(new URLSearchParams(window.location.search).get("q")).toBe("svíč");
+        await user.clear(searchbox);
+        expect(window.location.search).toBe("");
+    });
+
+    it("keeps the other filters in the URL while typing", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState(null, "", "/?tag=%C4%8Cesk%C3%A1");
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
+        await user.type(screen.getByRole("searchbox", { name: "Hledat" }), "s");
+        expect(new URLSearchParams(window.location.search).getAll("tag")).toEqual(["Česká"]);
+    });
+
+    it("restores the search text from the URL", () => {
+        window.history.replaceState(null, "", "/?q=svíčková");
+        render(<RecipeList recipes={recipes} tags={tags} recentCookDays={[]} cookedThisWeekIds={[]} />);
+        expect((screen.getByRole("searchbox", { name: "Hledat" }) as HTMLInputElement).value).toBe("svíčková");
+        expect(screen.queryByText("Gulášová polévka")).toBeNull();
+        expect(screen.getByText("Svíčková")).toBeTruthy();
+    });
+
     it("finds a recipe by an ingredient", async () => {
         const user = userEvent.setup();
         const withIngredients = [

@@ -25,9 +25,16 @@ export function RecipeList({
     recentCookDays: RecentCookDay[];
     cookedThisWeekIds: number[];
 }) {
-    const [nameFilter, setNameFilter] = useState<string>("");
     const searchParams = useSearchParams();
     const search = searchParams.toString();
+    const urlQuery = searchParams.get("q") ?? "";
+    // The input keeps its own state so typing never waits for the URL; the URL only feeds it when it changes elsewhere.
+    const [nameFilter, setNameFilter] = useState(urlQuery);
+    const [syncedUrlQuery, setSyncedUrlQuery] = useState(urlQuery);
+    if (urlQuery !== syncedUrlQuery) {
+        setSyncedUrlQuery(urlQuery);
+        setNameFilter(urlQuery);
+    }
 
     useEffect(() => {
         rememberHomeListSearch(search ? `?${search}` : "");
@@ -52,7 +59,10 @@ export function RecipeList({
                         placeholder="Recept nebo surovina…"
                         aria-label="Hledat"
                         value={nameFilter}
-                        onChange={(e) => setNameFilter(e.target.value)}
+                        onChange={(e) => {
+                            setNameFilter(e.target.value);
+                            writeNameFilter(e.target.value);
+                        }}
                     />
                 </label>
                 {(tags.length > 0 || hasFavorites || favoritesOnly) && (
@@ -133,6 +143,13 @@ function writeFavoritesOnly(favoritesOnly: boolean) {
     const params = new URLSearchParams(window.location.search);
     if (favoritesOnly) params.set("fav", "1");
     else params.delete("fav");
+    replaceSearchParams(params);
+}
+
+function writeNameFilter(query: string) {
+    const params = new URLSearchParams(window.location.search);
+    if (query !== "") params.set("q", query);
+    else params.delete("q");
     replaceSearchParams(params);
 }
 
