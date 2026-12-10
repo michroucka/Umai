@@ -23,13 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Umai is a personal recipe-keeping web app, for single-user use on the owner's home server (NAS), accessible from a phone. Planned stack: **React + Next.js + SQLite**. Core features (planned):
-
-- Store recipes with ingredients and step-by-step instructions
-- Clean, mobile-friendly overview of all recipes
-- Variable portion sizes (scale ingredient quantities based on desired serving count)
-
-The project has not been scaffolded yet — this file will need to be updated with real commands and architecture notes once the codebase exists.
+Umai is a personal recipe-keeping web app that runs on the owner's home server (NAS) in Docker and is used mostly from a phone; family devices get in by pairing (no accounts). Stack: Next.js + React, SQLite through Drizzle ORM. It stores recipes with ingredients, steps and photos, scales amounts to the chosen portions, imports recipes with Claude and has a cook mode with timers, a shopping list and backups; the sections below describe each part.
 
 ## Loading skeletons
 
@@ -141,7 +135,4 @@ This is a learning project: the user wants to learn React and try out Next.js. S
 
 ## Update this file
 
-As the project develops, update this CLAUDE.md with:
-
-- Setup/build/dev/lint/test commands once the project is scaffolded
-- Architecture notes (routing structure, data layer/SQLite access patterns, component organization)
+When a change adds a command, a convention or a part that works in a non-obvious way, add it here in the same PR: commands under "Commands", each feature in its own section.
