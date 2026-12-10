@@ -3,6 +3,7 @@ import {
     MAX_PHOTO_BASE64_LENGTH,
     buildImportMessage,
     buildPhotoImportContent,
+    buildVideoImportContent,
     validateImportPhotos,
 } from "@/lib/import/import-prompt";
 
@@ -58,5 +59,45 @@ describe("validateImportPhotos", () => {
         expect(validateImportPhotos([42])).toBe(invalid);
         expect(validateImportPhotos(["data:image/jpeg;base64,QUJD"])).toBe(invalid);
         expect(validateImportPhotos(["A".repeat(MAX_PHOTO_BASE64_LENGTH + 1)])).toBe(invalid);
+    });
+});
+
+describe("buildVideoImportContent", () => {
+    const input = {
+        url: "https://www.tiktok.com/@kuchar/video/1",
+        title: "Rychlá polévka",
+        caption: "Recept v komentáři",
+        transcript: "Dáme dvě cibule.",
+        frames: ["AAA", "BBB"],
+    };
+
+    it("names every part in a text block before the frames", () => {
+        const [text, ...images] = buildVideoImportContent(input, ["Polévka"]);
+        expect(text).toEqual({
+            type: "text",
+            text: [
+                "Video z https://www.tiktok.com/@kuchar/video/1",
+                "Název: Rychlá polévka",
+                "Popisek:\nRecept v komentáři",
+                "Přepis řeči:\nDáme dvě cibule.",
+                "Snímky z videa (2) následují v časovém pořadí.",
+                "Recept může být rozdělený mezi popisek, přepis řeči a snímky. Snímky často ukazují množství surovin.",
+                "Existující štítky: Polévka",
+            ].join("\n\n"),
+        });
+        expect(images).toEqual([
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "AAA" } },
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: "BBB" } },
+        ]);
+    });
+
+    it("says when the transcript, caption or frames are missing", () => {
+        const content = buildVideoImportContent({ ...input, caption: "  ", transcript: null, frames: [] }, []);
+        expect(content).toHaveLength(1);
+        const text = (content[0] as { text: string }).text;
+        expect(text).toContain("Popisek: není k dispozici");
+        expect(text).toContain("Přepis řeči: není k dispozici");
+        expect(text).toContain("Snímky z videa: nejsou k dispozici");
+        expect(text).not.toContain("následují");
     });
 });

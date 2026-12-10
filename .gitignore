@@ -58,6 +58,9 @@ next-env.d.ts
 !/public/uploads/.gitkeep
 /uploads/*
 
+# Whisper model cache of the transcribe service
+/whisper-models/
+
 # playwright mcp
 /.playwright-mcp/
 

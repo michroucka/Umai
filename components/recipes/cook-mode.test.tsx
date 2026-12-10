@@ -33,6 +33,8 @@ const pancakes: RecipeWithDetails = {
     image: null,
     portions: 4,
     favorite: false,
+    sourceUrl: null,
+    needsReview: false,
     lastCookedAt: null,
     cookNotes: [],
     tags: [],

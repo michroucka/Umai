@@ -11,7 +11,6 @@ type NavbarItem = {
     label: string;
     Icon: Icon;
     isActive: (path: string) => boolean;
-    adminOnly?: boolean;
     hideOnMobile?: boolean;
 };
 
@@ -35,16 +34,15 @@ const NAVBAR_ITEMS: NavbarItem[] = [
         isActive: (path) => path === "/recipes/new",
     },
     {
-        href: "/settings/devices",
+        href: "/settings/share",
         label: "Nastavení",
         Icon: IconSettings,
         isActive: (path) => path.startsWith("/settings"),
-        adminOnly: true,
         hideOnMobile: true,
     },
 ];
 
-export function Navbar({ isAdmin }: { isAdmin: boolean }) {
+export function Navbar() {
     const path = usePathname();
 
     return (
@@ -63,31 +61,25 @@ export function Navbar({ isAdmin }: { isAdmin: boolean }) {
                 <Image src="/brand/umai-horizontal.svg" alt="Umai" width={144} height={48} className="w-full lg:w-29" />
             </Link>
             <ul className="grid grid-cols-3 md:grid-cols-1 md:auto-rows-[64px] md:gap-1.5 lg:auto-rows-[52px]">
-                {NAVBAR_ITEMS.map(
-                    (item) =>
-                        (!item.adminOnly || isAdmin) && (
-                            <li key={item.href} className={cn(item.hideOnMobile && "hidden md:block")}>
-                                <Link
-                                    href={item.href}
-                                    aria-current={item.isActive(path) ? "page" : undefined}
-                                    className={cn(
-                                        "group flex flex-col items-center gap-0.75 rounded-[20px] pt-2.25 pb-1.75",
-                                        "text-[0.74rem] font-medium text-rice-dim",
-                                        "aria-[current=page]:bg-nori aria-[current=page]:text-rice",
-                                        "md:h-full md:justify-center md:rounded-2xl md:hover:text-rice",
-                                        "lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:py-0 lg:text-[0.98rem]",
-                                    )}
-                                    transitionTypes={["nav-fade"]}
-                                >
-                                    <item.Icon
-                                        className="shrink-0 group-aria-[current=page]:text-nori-light"
-                                        size={22}
-                                    />
-                                    <span className="leading-[1.3]">{item.label}</span>
-                                </Link>
-                            </li>
-                        ),
-                )}
+                {NAVBAR_ITEMS.map((item) => (
+                    <li key={item.href} className={cn(item.hideOnMobile && "hidden md:block")}>
+                        <Link
+                            href={item.href}
+                            aria-current={item.isActive(path) ? "page" : undefined}
+                            className={cn(
+                                "group flex flex-col items-center gap-0.75 rounded-[20px] pt-2.25 pb-1.75",
+                                "text-[0.74rem] font-medium text-rice-dim",
+                                "aria-[current=page]:bg-nori aria-[current=page]:text-rice",
+                                "md:h-full md:justify-center md:rounded-2xl md:hover:text-rice",
+                                "lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:py-0 lg:text-[0.98rem]",
+                            )}
+                            transitionTypes={["nav-fade"]}
+                        >
+                            <item.Icon className="shrink-0 group-aria-[current=page]:text-nori-light" size={22} />
+                            <span className="leading-[1.3]">{item.label}</span>
+                        </Link>
+                    </li>
+                ))}
             </ul>
         </nav>
     );

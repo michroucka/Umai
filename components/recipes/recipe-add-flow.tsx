@@ -11,12 +11,8 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import {
-    importRecipe,
-    importRecipeFromPhotos,
-    type ImportedRecipe,
-    type ImportResult,
-} from "@/lib/actions/import-recipe";
+import { importRecipe, importRecipeFromPhotos } from "@/lib/actions/import-recipe";
+import type { ImportedRecipe, ImportResult } from "@/lib/import/claude-import";
 import { MAX_IMPORT_PHOTOS } from "@/lib/import/import-prompt";
 import { resizePhoto } from "@/lib/import/resize-photo";
 import { FORM_VIEW_PARAM } from "@/lib/recipes/form-view-param";

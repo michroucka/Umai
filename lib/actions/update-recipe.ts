@@ -32,6 +32,7 @@ export async function updateRecipe(recipeId: number, data: FormData) {
                 prepTime: prepTime,
                 image: imgPath,
                 portions: Number(data.get("portions")),
+                needsReview: false,
             })
             .where(eq(recipes.id, recipeId))
             .run();

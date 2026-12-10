@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { RecipeForm } from "@/components/recipes/recipe-form";
 import { createRecipe } from "@/lib/actions/create-recipe";
 import { updateRecipe } from "@/lib/actions/update-recipe";
-import type { ImportedRecipe } from "@/lib/actions/import-recipe";
+import type { ImportedRecipe } from "@/lib/import/claude-import";
 import type { RecipeWithDetails } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
@@ -24,6 +24,7 @@ const importedPancakes: ImportedRecipe = {
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,
+    noRecipeReason: null,
     ingredients: [{ name: "Mouka", amount: 500, amountMax: null, unit: "g", note: null }],
     steps: ["Smíchej mouku s mlékem."],
     tags: [],

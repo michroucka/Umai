@@ -52,6 +52,11 @@ export function RecipeCard({
                             {photoLabel}
                         </span>
                     )}
+                    {recipe.needsReview && (
+                        <span className="absolute bottom-2 left-2 rounded-full bg-rice/90 px-2 py-0.5 text-[0.72rem] font-semibold text-ink">
+                            Ke kontrole
+                        </span>
+                    )}
                 </div>
                 <div>
                     <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>

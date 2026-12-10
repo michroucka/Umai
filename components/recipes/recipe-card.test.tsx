@@ -8,13 +8,14 @@ vi.mock("@/lib/actions/toggle-favorite", () => ({ toggleFavorite: vi.fn() }));
 
 afterEach(cleanup);
 
-function recipe(favorite: boolean): RecipeWithTags {
+function recipe(favorite: boolean, needsReview = false): RecipeWithTags {
     return {
         id: 3,
         name: "Svíčková",
         tags: [] as string[],
         ingredientNames: [] as string[],
         favorite,
+        needsReview,
         image: null,
         prepTime: null,
         portions: 2,
@@ -35,5 +36,14 @@ describe("RecipeCard", () => {
 
         const heart = screen.getByRole("button", { name: "Odebrat z oblíbených" });
         expect(heart.getAttribute("aria-pressed")).toBe("true");
+    });
+
+    it("shows the review badge only for a recipe that needs review", () => {
+        render(<RecipeCard recipe={recipe(false, true)} index={0} />);
+        expect(screen.getByText("Ke kontrole")).toBeTruthy();
+
+        cleanup();
+        render(<RecipeCard recipe={recipe(false, false)} index={0} />);
+        expect(screen.queryByText("Ke kontrole")).toBeNull();
     });
 });

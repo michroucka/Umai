@@ -1,3 +1,5 @@
+import type Anthropic from "@anthropic-ai/sdk";
+
 export function buildImportMessage(source: string, instructions: string | undefined, existingTags: string[]) {
     const parts = [source];
     if (instructions?.trim()) parts.push(`Doplňující pokyny uživatele:\n${instructions.trim()}`);
@@ -30,5 +32,38 @@ export function buildPhotoImportContent(photos: string[], instructions: string |
             type: "text" as const,
             text: buildImportMessage(`Fotky receptu (${photos.length}) v pořadí stránek.`, instructions, existingTags),
         },
+    ];
+}
+
+export type VideoImportInput = {
+    url: string;
+    title: string;
+    caption: string;
+    transcript: string | null;
+    frames: string[];
+};
+
+export function buildVideoImportContent(
+    input: VideoImportInput,
+    existingTags: string[],
+): Anthropic.Beta.BetaContentBlockParam[] {
+    const caption = input.caption.trim();
+    const transcript = input.transcript?.trim();
+    const parts = [
+        `Video z ${input.url}`,
+        ...(input.title.trim() ? [`Název: ${input.title.trim()}`] : []),
+        caption ? `Popisek:\n${caption}` : "Popisek: není k dispozici",
+        transcript ? `Přepis řeči:\n${transcript}` : "Přepis řeči: není k dispozici",
+        input.frames.length > 0
+            ? `Snímky z videa (${input.frames.length}) následují v časovém pořadí.`
+            : "Snímky z videa: nejsou k dispozici",
+        "Recept může být rozdělený mezi popisek, přepis řeči a snímky. Snímky často ukazují množství surovin.",
+    ];
+    return [
+        { type: "text", text: buildImportMessage(parts.join("\n\n"), undefined, existingTags) },
+        ...input.frames.map((data) => ({
+            type: "image" as const,
+            source: { type: "base64" as const, media_type: "image/jpeg" as const, data },
+        })),
     ];
 }

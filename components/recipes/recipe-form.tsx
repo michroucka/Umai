@@ -21,7 +21,7 @@ import { withTags } from "@/lib/recipes/tag-names";
 import { RecipeWithDetails } from "@/lib/types";
 import { cn, parseHoursMinutes } from "@/lib/utils";
 import { updateRecipe } from "@/lib/actions/update-recipe";
-import { ImportedRecipe } from "@/lib/actions/import-recipe";
+import type { ImportedRecipe } from "@/lib/import/claude-import";
 import { PortionStepper } from "@/components/recipes/portion-stepper";
 import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 import { normalizeAmountMax } from "@/lib/recipes/amount-range";

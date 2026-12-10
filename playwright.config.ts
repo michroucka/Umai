@@ -8,6 +8,13 @@ export const FAKE_ANTHROPIC_URL = "http://127.0.0.1:3190";
 // Outside test-results: Playwright empties that folder after the server has already opened the database.
 export const E2E_DATABASE_PATH = path.join(os.tmpdir(), "umai-e2e.db");
 
+// The share import runs yt-dlp and ffmpeg and calls the transcription service; the fakes stand in for all three.
+const SHARE_FAKES_ENV = [
+    `YTDLP_PATH="${path.resolve("e2e/fake-yt-dlp.mjs")}"`,
+    `FFMPEG_PATH="${path.resolve("e2e/fake-ffmpeg.mjs")}"`,
+    `TRANSCRIPTION_URL=${FAKE_ANTHROPIC_URL}`,
+].join(" ");
+
 export default defineConfig({
     testDir: "e2e",
     fullyParallel: false,
@@ -34,7 +41,7 @@ export default defineConfig({
                 `rm -f ${E2E_DATABASE_PATH}*`,
                 ...(process.env.CI ? [] : ["npm run build"]),
                 // A dummy key and the fake API keep the import away from the real Anthropic API and any local .env key.
-                `DATABASE_PATH=${E2E_DATABASE_PATH} ANTHROPIC_API_KEY=e2e ANTHROPIC_BASE_URL=${FAKE_ANTHROPIC_URL} npm run start -- -p ${PORT}`,
+                `DATABASE_PATH=${E2E_DATABASE_PATH} ANTHROPIC_API_KEY=e2e ANTHROPIC_BASE_URL=${FAKE_ANTHROPIC_URL} ${SHARE_FAKES_ENV} npm run start -- -p ${PORT}`,
             ].join(" && "),
             url: `http://localhost:${PORT}/pair`,
             reuseExistingServer: false,

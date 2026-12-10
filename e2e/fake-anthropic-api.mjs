@@ -6,6 +6,7 @@
 //                       (a photo import request with image blocks is answered the same way);
 //                       a recipe upgrade request (system prompt "vylepšuje uložený recept") gets the recipe's own
 //                       steps with a scalable amount appended instead
+// POST /v1/audio/transcriptions  answers with a fixed transcript (the share import's transcription service)
 // GET  /last-request    returns the body of the last POST, so a test can check what the app sent
 
 import { createServer } from "node:http";
@@ -16,6 +17,7 @@ const FAKE_RECIPE = {
     portions: 2,
     prepTimeMinutes: 10,
     imageUrl: null,
+    noRecipeReason: null,
     ingredients: [
         { name: "Avokádo", amount: 2, amountMax: 3, unit: "ks", note: "zralé" },
         { name: "Limetka", amount: 1, amountMax: null, unit: "ks", note: null },
@@ -49,6 +51,13 @@ function buildUpgradeAnswer(body) {
 const server = createServer(async (request, response) => {
     if (request.method === "GET" && request.url === "/last-request") {
         sendJson(response, 200, lastRequestBody);
+        return;
+    }
+
+    if (request.method === "POST" && request.url === "/v1/audio/transcriptions") {
+        request.resume();
+        await new Promise((resolve) => request.on("end", resolve));
+        sendJson(response, 200, { text: "Rozmačkej avokádo." });
         return;
     }
 
