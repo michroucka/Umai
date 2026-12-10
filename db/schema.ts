@@ -16,26 +16,34 @@ export const recipes = sqliteTable(
     (table) => [index("recipes_source_url_idx").on(table.sourceUrl)],
 );
 
-export const ingredients = sqliteTable("ingredients", {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    recipeId: integer("recipe_id")
-        .notNull()
-        .references(() => recipes.id, { onDelete: "cascade" }),
-    name: text("name").notNull(),
-    note: text("note"),
-    amount: real("amount"),
-    amountMax: real("amount_max"),
-    unit: text("unit").notNull(),
-});
+export const ingredients = sqliteTable(
+    "ingredients",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        recipeId: integer("recipe_id")
+            .notNull()
+            .references(() => recipes.id, { onDelete: "cascade" }),
+        name: text("name").notNull(),
+        note: text("note"),
+        amount: real("amount"),
+        amountMax: real("amount_max"),
+        unit: text("unit").notNull(),
+    },
+    (table) => [index("ingredients_recipe_id_idx").on(table.recipeId)],
+);
 
-export const steps = sqliteTable("steps", {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    recipeId: integer("recipe_id")
-        .notNull()
-        .references(() => recipes.id, { onDelete: "cascade" }),
-    stepOrder: integer("step_order").notNull(),
-    content: text("content").notNull(),
-});
+export const steps = sqliteTable(
+    "steps",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        recipeId: integer("recipe_id")
+            .notNull()
+            .references(() => recipes.id, { onDelete: "cascade" }),
+        stepOrder: integer("step_order").notNull(),
+        content: text("content").notNull(),
+    },
+    (table) => [index("steps_recipe_id_idx").on(table.recipeId, table.stepOrder)],
+);
 
 export const devices = sqliteTable("devices", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -105,7 +113,11 @@ export const recipeTags = sqliteTable(
             .notNull()
             .references(() => tags.id, { onDelete: "cascade" }),
     },
-    (table) => [primaryKey({ columns: [table.recipeId, table.tagId] })],
+    // The primary key starts with recipe_id; tag_id gets its own index for the cascade and the unused-tag check.
+    (table) => [
+        primaryKey({ columns: [table.recipeId, table.tagId] }),
+        index("recipe_tags_tag_id_idx").on(table.tagId),
+    ],
 );
 
 export const cooks = sqliteTable(
@@ -132,18 +144,22 @@ export const shoppingRecipes = sqliteTable("shopping_recipes", {
     skippedIngredientIds: text("skipped_ingredient_ids", { mode: "json" }).$type<number[]>().notNull().default([]),
 });
 
-export const shoppingItems = sqliteTable("shopping_items", {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    recipeId: integer("recipe_id").references(() => shoppingRecipes.recipeId, { onDelete: "cascade" }),
-    // Not a foreign key: a re-add replaces the items, and the old id only matters to carry ticks over.
-    ingredientId: integer("ingredient_id"),
-    name: text("name").notNull(),
-    amount: real("amount"),
-    amountMax: real("amount_max"),
-    unit: text("unit"),
-    checked: integer("checked", { mode: "boolean" }).notNull().default(false),
-    createdAt: text("created_at").notNull(),
-});
+export const shoppingItems = sqliteTable(
+    "shopping_items",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        recipeId: integer("recipe_id").references(() => shoppingRecipes.recipeId, { onDelete: "cascade" }),
+        // Not a foreign key: a re-add replaces the items, and the old id only matters to carry ticks over.
+        ingredientId: integer("ingredient_id"),
+        name: text("name").notNull(),
+        amount: real("amount"),
+        amountMax: real("amount_max"),
+        unit: text("unit"),
+        checked: integer("checked", { mode: "boolean" }).notNull().default(false),
+        createdAt: text("created_at").notNull(),
+    },
+    (table) => [index("shopping_items_recipe_id_idx").on(table.recipeId)],
+);
 
 export const shareTokens = sqliteTable("share_tokens", {
     id: integer("id").primaryKey({ autoIncrement: true }),
