@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { ingredients, recipes, steps } from "@/db/schema";
 import type { ImportedRecipe } from "@/lib/import/claude-import";
 import { normalizeAmountMax } from "@/lib/recipes/amount-range";
+import { MAX_PORTIONS, MIN_PORTIONS } from "@/lib/recipes/portions";
 import { setRecipeTags } from "@/lib/recipes/tags";
 
 export async function saveImportedRecipe(
@@ -17,7 +18,7 @@ export async function saveImportedRecipe(
                 date: new Date().toISOString(),
                 prepTime: recipe.prepTimeMinutes ? Math.round(recipe.prepTimeMinutes) : null,
                 image: options.image,
-                portions: Math.max(1, Math.round(recipe.portions)),
+                portions: Math.min(MAX_PORTIONS, Math.max(MIN_PORTIONS, Math.round(recipe.portions))),
                 sourceUrl: options.sourceUrl,
                 needsReview: true,
             })

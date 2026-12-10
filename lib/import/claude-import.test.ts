@@ -34,6 +34,18 @@ describe("requestImportedRecipe", () => {
             parsed_output: parsedRecipe({ noRecipeReason: "Video je o cestování." }),
         });
 
+        expect(await requestImportedRecipe("text", [])).toEqual({
+            ok: false,
+            error: "V podkladech není recept: Video je o cestování.",
+        });
+    });
+
+    it("keeps the plain error when the reason is blank", async () => {
+        parseMock.mockResolvedValue({
+            stop_reason: "end_turn",
+            parsed_output: parsedRecipe({ noRecipeReason: "  " }),
+        });
+
         expect(await requestImportedRecipe("text", [])).toEqual({ ok: false, error: "V podkladech není recept." });
     });
 

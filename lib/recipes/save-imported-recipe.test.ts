@@ -62,6 +62,17 @@ describe("saveImportedRecipe", () => {
         expect(recipe).toMatchObject({ sourceUrl: options.sourceUrl, image: "/uploads/a.jpg" });
     });
 
+    it.each([
+        [500, 99],
+        [0, 1],
+        [2.4, 2],
+    ])("clamps %d portions to %d", async (portions, expected) => {
+        const id = await saveImportedRecipe(importedRecipe({ portions }), options);
+
+        const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
+        expect(recipe?.portions).toBe(expected);
+    });
+
     it("drops a bad amount range", async () => {
         const id = await saveImportedRecipe(
             importedRecipe({

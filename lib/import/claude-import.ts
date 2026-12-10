@@ -99,7 +99,10 @@ export async function requestImportedRecipe(
         if (!response.parsed_output) return { ok: false, error: "Nepodařilo se rozpoznat recept." };
 
         const recipe = response.parsed_output;
-        if (recipe.noRecipeReason) return { ok: false, error: "V podkladech není recept." };
+        if (recipe.noRecipeReason) {
+            const reason = recipe.noRecipeReason.trim();
+            return { ok: false, error: reason ? `V podkladech není recept: ${reason}` : "V podkladech není recept." };
+        }
         return {
             ok: true,
             recipe: {
