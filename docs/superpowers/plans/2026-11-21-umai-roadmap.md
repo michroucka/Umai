@@ -175,7 +175,8 @@ Features to add:
 - [x] Ingredient amount ranges ("10–12 ks", own branch and PR): a nullable `amountMax` column plus a migration, the recipe form field, display and scaling in the detail, cook mode and shopping list (summing ranges), the import schema and a prompt rule.
 - [x] Import from a photo
 - [x] Share to Umai: an iOS Shortcut posts a shared link (web, YouTube, TikTok, Instagram, Facebook) to `/api/share`, which imports it in the background and notifies by push. iOS has no Web Share Target for PWAs, so the planned PWA share target (`method: "GET"`) could not work there.
-- [ ] JSON backup
+- [x] JSON backup: download all recipes (with ingredients, steps, tags, cooks; photos only by file name) as JSON on `/settings/backup` (admin), restore merges (skips recipes with the same `sourceUrl` or name)
+- [ ] Recipe source link (own branch and PR): the in-app URL import keeps `sourceUrl` (hidden form field -> `createRecipe`); the detail shows a chip with an icon and the source name (Instagram, YouTube, TikTok, Facebook, or the web domain) that opens the link in a new tab; the edit form can change or clear it
 - [ ] Volba řazení receptů na domovské stránce (podle názvu, nejnovější, naposledy vařené), pamatovaná pro každé zařízení.
 - [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
 
