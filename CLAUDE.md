@@ -33,7 +33,11 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 ## Recipe tags
 
-- Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`, plus `?q=` for the search text), updated with `window.history.replaceState`; the home list is sorted by name with Czech collation (`lib/recipes/sort-recipes.ts`).
+- Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`, plus `?q=` for the search text), updated with `window.history.replaceState`; the server sorts the home list by name with Czech collation (`lib/recipes/sort-recipes.ts`).
+
+## Home sort
+
+- Each device remembers its home sort in `devices.home_sort` (`name`, `newest`, `cooked`; default `name`), chosen from the "Řazení" menu beside the recipe count and saved by the server action `saveHomeSort` (`lib/actions/save-home-sort.ts`). `RecipeList` re-sorts the name-sorted list in the browser with `sortRecipes`, comparing only ISO strings and ids, so ties keep name order. "Nejnovější" uses `recipes.date` (recipes without one last, same dates by newer id), "Naposledy vařené" the last cook per recipe (`getLastCookedAtByRecipe`, never cooked last). The sort applies to search and filter results too.
 
 ## Favorites and cooks
 
