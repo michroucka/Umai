@@ -30,3 +30,7 @@ export function suggestDeviceName(userAgent: string | null): string {
 
     return [firstMatch(userAgent, SYSTEMS), firstMatch(userAgent, BROWSERS)].filter(Boolean).join(" · ");
 }
+
+export function isIPhone(userAgent: string | null): boolean {
+    return userAgent !== null && /iPhone/.test(userAgent);
+}

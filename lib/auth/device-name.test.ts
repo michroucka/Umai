@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_DEVICE_NAME_LENGTH, suggestDeviceName } from "@/lib/auth/device-name";
+import { isIPhone, MAX_DEVICE_NAME_LENGTH, suggestDeviceName } from "@/lib/auth/device-name";
 
 const userAgents = {
     iPhoneSafari:
@@ -59,5 +59,18 @@ describe("suggestDeviceName", () => {
         for (const userAgent of Object.values(userAgents)) {
             expect(suggestDeviceName(userAgent).length).toBeLessThanOrEqual(MAX_DEVICE_NAME_LENGTH);
         }
+    });
+});
+
+describe("isIPhone", () => {
+    it("recognizes iPhone browsers", () => {
+        expect(isIPhone(userAgents.iPhoneSafari)).toBe(true);
+        expect(isIPhone(userAgents.iPhoneChrome)).toBe(true);
+    });
+
+    it("leaves out other devices and a missing user agent", () => {
+        expect(isIPhone(userAgents.iPadSafari)).toBe(false);
+        expect(isIPhone(userAgents.androidChrome)).toBe(false);
+        expect(isIPhone(null)).toBe(false);
     });
 });
