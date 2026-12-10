@@ -136,6 +136,15 @@ beforeEach(async () => {
 });
 
 describe("updateRecipe", () => {
+    it("clears the review flag of a shared recipe", async () => {
+        const recipe = await insertRecipe("Palačinky");
+        await db.update(recipes).set({ needsReview: true }).where(eq(recipes.id, recipe.id));
+
+        await submitEdit(recipe.id, await editFormFor(recipe.id));
+
+        expect((await loadRecipe(recipe.id))?.needsReview).toBe(false);
+    });
+
     it("keeps every ingredient and step when the recipe is saved without changes", async () => {
         const recipe = await insertRecipe("Palačinky", { image: "/uploads/palacinky.jpg" });
         const before = await loadRecipe(recipe.id);
