@@ -150,7 +150,7 @@ describe("processShareImport", () => {
         });
     });
 
-    it("YouTube with subtitles does not download the media", async () => {
+    it("YouTube with subtitles skips transcription but still sends frames", async () => {
         const subtitles = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nNakrájíme <c>avokádo</c>.\n";
         const { media } = fakeMedia({ subtitles });
         const deps = fakeDeps(media);
@@ -160,11 +160,12 @@ describe("processShareImport", () => {
         expect(result).toEqual({ ok: true, recipeId: 42, recipeName: "Guacamole" });
         expect(media.readMetadata).toHaveBeenCalledWith(youtubeJob.url);
         expect(media.downloadSubtitles).toHaveBeenCalledWith(youtubeJob.url, expect.any(String));
-        expect(media.downloadMedia).not.toHaveBeenCalled();
+        expect(media.downloadMedia).toHaveBeenCalledWith(youtubeJob.url, expect.any(String));
+        expect(media.extractAudio).not.toHaveBeenCalled();
         expect(deps.transcribe).not.toHaveBeenCalled();
         const { text, images } = sentContent(deps);
         expect(text).toContain("Přepis řeči:\nNakrájíme avokádo.");
-        expect(images).toEqual([]);
+        expect(images).toHaveLength(2);
     });
 
     it("YouTube without subtitles downloads and transcribes the audio", async () => {

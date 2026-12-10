@@ -82,15 +82,12 @@ async function prepareVideoImport(
     const dir = await mkdtemp(join(tmpdir(), "umai-share-"));
     try {
         let transcript = kind === "youtube" ? await readSubtitles(url, dir, deps.media) : null;
-        let frames: string[] = [];
-        if (!transcript) {
-            const mediaPath = await deps.media.downloadMedia(url, dir);
-            if (deps.transcribe) {
-                transcript = await deps.transcribe(await deps.media.extractAudio(mediaPath, dir));
-            }
-            const framePaths = await deps.media.extractFrames(mediaPath, dir, metadata.durationSeconds);
-            frames = await Promise.all(framePaths.map(async (path) => (await readFile(path)).toString("base64")));
+        const mediaPath = await deps.media.downloadMedia(url, dir);
+        if (!transcript && deps.transcribe) {
+            transcript = await deps.transcribe(await deps.media.extractAudio(mediaPath, dir));
         }
+        const framePaths = await deps.media.extractFrames(mediaPath, dir, metadata.durationSeconds);
+        const frames = await Promise.all(framePaths.map(async (path) => (await readFile(path)).toString("base64")));
 
         return {
             content: buildVideoImportContent(
