@@ -21,7 +21,6 @@ type StepRow = { content: string };
 // Mirrors what components/recipe-form.tsx sends: the ingredient list always ends with an empty row.
 function recipeFormData(fields: {
     name: string;
-    description?: string;
     portions?: number;
     hours?: number;
     minutes?: number;
@@ -33,7 +32,6 @@ function recipeFormData(fields: {
 }) {
     const formData = new FormData();
     formData.append("name", fields.name);
-    if (fields.description) formData.append("description", fields.description);
     formData.append("portions", String(fields.portions ?? 4));
     formData.append("hours", String(fields.hours ?? 0));
     formData.append("minutes", String(fields.minutes ?? 0));
@@ -76,7 +74,6 @@ describe("createRecipe", () => {
         await submitNewRecipe(
             recipeFormData({
                 name: "Smažený rýže",
-                description: "Z rýže od včera",
                 portions: 2,
                 hours: 1,
                 minutes: 15,
@@ -92,7 +89,6 @@ describe("createRecipe", () => {
         const recipe = await onlySavedRecipe();
         expect(recipe).toMatchObject({
             name: "Smažený rýže",
-            description: "Z rýže od včera",
             portions: 2,
             prepTime: 75,
             image: null,
@@ -196,7 +192,7 @@ describe("createRecipe", () => {
         );
 
         const recipe = await onlySavedRecipe();
-        expect(recipe).toMatchObject({ description: null, prepTime: null, image: null });
+        expect(recipe).toMatchObject({ prepTime: null, image: null });
         expect(recipe.ingredients[0]).toMatchObject({ amount: null, note: null });
         expect(recipe.date).toEqual(expect.any(String));
     });

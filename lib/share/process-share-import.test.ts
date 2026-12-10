@@ -13,7 +13,6 @@ const FRAME_BASE64 = FRAME_BYTES.toString("base64");
 
 const recipe: ImportedRecipe = {
     name: "Guacamole",
-    description: null,
     portions: 2,
     prepTimeMinutes: 10,
     imageUrl: "https://example.com/guac.jpg",

@@ -27,7 +27,6 @@ afterEach(cleanup);
 const pancakes: RecipeWithDetails = {
     id: 1,
     name: "Palačinky",
-    description: null,
     date: "2026-01-02T10:00:00.000Z",
     prepTime: 30,
     image: null,

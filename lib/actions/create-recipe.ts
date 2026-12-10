@@ -31,7 +31,6 @@ export async function createRecipe(data: FormData) {
             .insert(recipes)
             .values({
                 name: data.get("name") as string,
-                description: (data.get("description") as string) || null,
                 date: date,
                 prepTime: prepTime,
                 image: imgPath,

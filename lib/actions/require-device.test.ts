@@ -92,7 +92,6 @@ async function insertRecipe() {
 function recipeForm(name: string) {
     const formData = new FormData();
     formData.set("name", name);
-    formData.set("description", "");
     formData.set("hours", "1");
     formData.set("minutes", "30");
     formData.set("portions", "4");

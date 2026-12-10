@@ -19,7 +19,6 @@ vi.mock("@/lib/import/recipe-source", async (importOriginal) => ({
 function importedRecipe(overrides: Partial<ImportedRecipe> = {}): ImportedRecipe {
     return {
         name: "Guacamole",
-        description: "Krémová pomazánka",
         portions: 2,
         prepTimeMinutes: 10,
         imageUrl: null,
@@ -42,7 +41,6 @@ describe("saveImportedRecipe", () => {
 
         const recipe = db.select().from(recipes).where(eq(recipes.id, id)).get();
         expect(recipe).toMatchObject({ name: "Guacamole", portions: 2, prepTime: 10, needsReview: true });
-        expect(recipe?.description).toBeNull();
 
         const savedIngredients = db.select().from(ingredients).where(eq(ingredients.recipeId, id)).all();
         expect(savedIngredients.map((i) => [i.name, i.amount, i.amountMax, i.unit, i.note])).toEqual([

@@ -92,6 +92,13 @@
       "when": 1796919596839,
       "tag": "0012_home_sort",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796921380378,
+      "tag": "0013_drop_recipe_description",
+      "breakpoints": true
     }
   ]
 }

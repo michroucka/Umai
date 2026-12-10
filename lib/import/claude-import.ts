@@ -9,7 +9,6 @@ import { withExistingSpelling } from "@/lib/recipes/tag-names";
 
 export const importedRecipeSchema = z.object({
     name: z.string(),
-    description: z.string().nullable(),
     portions: z.number(),
     prepTimeMinutes: z.number().nullable(),
     imageUrl: z.string().nullable(),
@@ -59,7 +58,6 @@ Dostaneš recept – buď jako strukturovaná data (schema.org JSON-LD), nebo ja
 - portions je počet porcí; pokud není uveden, odhadni ho rozumně podle množství.
 - prepTimeMinutes je celkový čas přípravy v minutách, nebo null, pokud není znám.
 - imageUrl je absolutní URL hlavního obrázku receptu, pokud je v podkladech, jinak null.
-- description je krátký popis (1–2 věty), nebo null.
 - tags: 1–4 krátké štítky (kategorie, kuchyně, typ jídla, např. Polévka, Česká, Rychlovka). Přednostně vyber ze seznamu existujících štítků v přesném znění; nový navrhni jen, když žádný existující nesedí.
 - U fotek: recept může pokračovat přes víc fotek v daném pořadí; jiné recepty na stejné stránce vynech. Co nejde přečíst, vynech nebo dej null – nehádej. imageUrl je u fotek vždy null.
 - noRecipeReason vyplň krátkým českým důvodem jen tehdy, když podklady neobsahují žádný recept; jinak null.

@@ -5,7 +5,6 @@ export const recipes = sqliteTable(
     {
         id: integer("id").primaryKey({ autoIncrement: true }),
         name: text("name").notNull(),
-        description: text("description"),
         date: text("date"),
         prepTime: integer("prep_time"),
         image: text("image"),

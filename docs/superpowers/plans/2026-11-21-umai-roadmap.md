@@ -178,7 +178,7 @@ Features to add:
 - [x] JSON backup: download all recipes (with ingredients, steps, tags, cooks; photos only by file name) as JSON on `/settings/backup` (admin), restore merges (skips recipes with the same `sourceUrl` or name)
 - [x] Recipe source link (own branch and PR): the in-app URL import keeps `sourceUrl` (hidden form field -> `createRecipe`); the detail shows a chip with an icon and the source name (Instagram, YouTube, TikTok, Facebook, or the web domain) that opens the link in a new tab; the edit form can change or clear it
 - [x] Volba řazení receptů na domovské stránce (podle názvu, nejnovější, naposledy vařené), pamatovaná pro každé zařízení.
-- [ ] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
+- [x] Remove the recipe description everywhere (own branch and PR): recipe form, `create-recipe` and `update-recipe` incl. their tests, AI import (`lib/actions/import-recipe.ts`), seed script, and a migration that drops the `description` column from `db/schema.ts`. The detail stopped showing it in the redesign.
 
 ## 8. E2E tests
 

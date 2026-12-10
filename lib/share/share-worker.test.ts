@@ -17,7 +17,6 @@ import {
 
 const recipe: ImportedRecipe = {
     name: "Guacamole",
-    description: null,
     portions: 2,
     prepTimeMinutes: 10,
     imageUrl: null,

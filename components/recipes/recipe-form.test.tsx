@@ -20,7 +20,6 @@ const saveFailedMessage = "Recept se nepodařilo uložit. Zkus to znovu.";
 
 const importedPancakes: ImportedRecipe = {
     name: "Palačinky",
-    description: null,
     portions: 4,
     prepTimeMinutes: 30,
     imageUrl: null,
@@ -33,7 +32,6 @@ const importedPancakes: ImportedRecipe = {
 const savedPancakes = {
     id: 7,
     name: "Palačinky",
-    description: null,
     portions: 4,
     prepTime: 90,
     image: null,

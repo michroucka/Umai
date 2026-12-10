@@ -43,7 +43,6 @@ const validBackup = JSON.stringify({
     recipes: [
         {
             name: "Guacamole",
-            description: null,
             date: null,
             prepTime: null,
             image: null,

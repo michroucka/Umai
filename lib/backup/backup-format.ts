@@ -15,7 +15,6 @@ const backupCookSchema = z.object({
 
 const backupRecipeSchema = z.object({
     name: z.string().min(1).max(500),
-    description: z.string().max(20000).nullable(),
     date: z.string().max(100).nullable(),
     prepTime: z.number().int().nullable(),
     image: z.string().max(500).nullable(),

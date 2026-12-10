@@ -41,7 +41,6 @@ export async function buildBackup(now = new Date()): Promise<Backup> {
 
     const backupRecipes: BackupRecipe[] = recipeRows.map((recipe) => ({
         name: recipe.name,
-        description: recipe.description,
         date: recipe.date,
         prepTime: recipe.prepTime,
         image: recipe.image,

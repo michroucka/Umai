@@ -14,7 +14,7 @@ const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 
 /**
  * @typedef {{ name: string, amount: number | null, amountMax?: number, unit: string, note?: string }} SampleIngredient
- * @typedef {{ name: string, description: string | null, prepTime: number | null, portions: number,
+ * @typedef {{ name: string, prepTime: number | null, portions: number,
  *             daysAgo: number, favorite?: boolean, cookedDaysAgo?: number[], noteOnLatestCook?: string, tags: string[],
  *             ingredients: SampleIngredient[], steps: string[] }} SampleRecipe
  */
@@ -23,7 +23,6 @@ const USAGE = "Použití: node scripts/seed-dev-data.mjs [--reset | --clear]";
 export const SAMPLE_RECIPES = [
     {
         name: "Tonkotsu ramen",
-        description: "Krémový vývar z vepřových kostí, chašu bůček a marinované vejce. Na víkend, kdy je čas.",
         prepTime: 240,
         portions: 4,
         tags: ["Asie", "Polévka"],
@@ -49,7 +48,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Miso polévka s tofu",
-        description: "Hotová za čtvrt hodiny. Miso nikdy nevař, jen rozmíchej.",
         prepTime: 15,
         portions: 2,
         tags: ["Asie", "Polévka", "Rychlovka", "Vegetariánské"],
@@ -69,7 +67,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Svíčková na smetaně",
-        description: "Nedělní klasika. Maso je nejlepší přes noc v kořenové zelenině.",
         prepTime: 180,
         portions: 6,
         tags: ["Česká"],
@@ -97,7 +94,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Bramboráky",
-        description: null,
         prepTime: 45,
         portions: 4,
         tags: ["Česká", "Vegetariánské"],
@@ -120,7 +116,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Kuřecí curry s rýží",
-        description: "Jemné kari s kokosovým mlékem, které zvládne i dítě.",
         prepTime: 40,
         portions: 4,
         tags: ["Asie"],
@@ -147,7 +142,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Palačinky",
-        description: "Na sladko i na slano.",
         prepTime: 30,
         portions: 4,
         tags: ["Rychlovka", "Vegetariánské"],
@@ -169,7 +163,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Spaghetti carbonara",
-        description: "Bez smetany, jen žloutky, pecorino a guanciale.",
         prepTime: 25,
         portions: 2,
         tags: ["Rychlovka"],
@@ -191,7 +184,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Okonomiyaki",
-        description: "Japonská zelná placka z Ósaky s majonézou a okonomi omáčkou.",
         prepTime: 35,
         portions: 2,
         tags: ["Asie"],
@@ -215,7 +207,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Banánový chlebíček",
-        description: "Na přezrálé banány, co nikdo nechce.",
         prepTime: 70,
         portions: 10,
         tags: ["Pečení", "Vegetariánské"],
@@ -238,7 +229,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Hummus",
-        description: null,
         prepTime: null,
         portions: 4,
         tags: ["Rychlovka", "Vegetariánské"],
@@ -258,7 +248,6 @@ export const SAMPLE_RECIPES = [
     },
     {
         name: "Pečená dýně s kozím sýrem, granátovým jablkem a praženými dýňovými semínky",
-        description: "Podzimní salát. Dlouhý název na zkoušku, jak se zalamují karty.",
         prepTime: 50,
         portions: 3,
         tags: ["Vegetariánské"],
@@ -342,7 +331,7 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
     }
 
     const insertRecipe = sqlite.prepare(
-        "INSERT INTO recipes (name, description, date, prep_time, image, portions, favorite) VALUES (?, ?, ?, ?, NULL, ?, ?)",
+        "INSERT INTO recipes (name, date, prep_time, image, portions, favorite) VALUES (?, ?, ?, NULL, ?, ?)",
     );
     const insertCook = sqlite.prepare("INSERT INTO cooks (recipe_id, cooked_at, note) VALUES (?, ?, ?)");
     const insertIngredient = sqlite.prepare(
@@ -367,7 +356,6 @@ export function seedDevData(sqlite, { reset = false, now = new Date() } = {}) {
             const date = daysBefore(now, recipe.daysAgo);
             const { lastInsertRowid: recipeId } = insertRecipe.run(
                 recipe.name,
-                recipe.description,
                 date,
                 recipe.prepTime,
                 recipe.portions,
