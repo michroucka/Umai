@@ -41,10 +41,10 @@ self.addEventListener("notificationclick", (event) => {
     event.waitUntil(showInAppWindow(targetUrl));
 });
 
-// The click reuses an already open app window (navigated to the recipe)
-// instead of opening a duplicate. navigate() throws for a window this worker
-// doesn't control (e.g. opened before the worker was installed) - then a new
-// window is the fallback.
+// The click reuses an already open app window instead of opening a duplicate.
+// iOS standalone apps ignore WindowClient.navigate(), so the page is asked to
+// navigate itself with a message (handled by AppResumeHandler). With no window
+// (or one that cannot be focused) a new one opens.
 async function showInAppWindow(targetUrl) {
     const windows = await clients.matchAll({
         type: "window",
@@ -52,10 +52,10 @@ async function showInAppWindow(targetUrl) {
     });
     const appWindow = windows.find((window) => "focus" in window);
     if (appWindow) {
+        const { pathname, search, hash } = new URL(targetUrl);
+        appWindow.postMessage({ type: "open-url", url: pathname + search + hash });
         try {
-            const focusedWindow = await appWindow.focus();
-            if (focusedWindow.url === targetUrl) return;
-            await focusedWindow.navigate(targetUrl);
+            await appWindow.focus();
             return;
         } catch {}
     }
