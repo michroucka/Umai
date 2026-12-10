@@ -1,15 +1,21 @@
 import { sqliteTable, integer, text, real, index, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
-export const recipes = sqliteTable("recipes", {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    name: text("name").notNull(),
-    description: text("description"),
-    date: text("date"),
-    prepTime: integer("prep_time"),
-    image: text("image"),
-    portions: integer("portions").notNull(),
-    favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
-});
+export const recipes = sqliteTable(
+    "recipes",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        name: text("name").notNull(),
+        description: text("description"),
+        date: text("date"),
+        prepTime: integer("prep_time"),
+        image: text("image"),
+        portions: integer("portions").notNull(),
+        favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
+        sourceUrl: text("source_url"),
+        needsReview: integer("needs_review", { mode: "boolean" }).notNull().default(false),
+    },
+    (table) => [index("recipes_source_url_idx").on(table.sourceUrl)],
+);
 
 export const ingredients = sqliteTable("ingredients", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -136,3 +142,40 @@ export const shoppingItems = sqliteTable("shopping_items", {
     checked: integer("checked", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull(),
 });
+
+export const shareTokens = sqliteTable("share_tokens", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    deviceId: integer("device_id")
+        .notNull()
+        .unique()
+        .references(() => devices.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").unique().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+        .notNull()
+        .$defaultFn(() => new Date()),
+    lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }),
+});
+
+export const SHARE_IMPORT_STATUSES = ["queued", "processing", "done", "failed"] as const;
+export type ShareImportStatus = (typeof SHARE_IMPORT_STATUSES)[number];
+
+export const shareImports = sqliteTable(
+    "share_imports",
+    {
+        id: integer("id").primaryKey({ autoIncrement: true }),
+        deviceId: integer("device_id")
+            .notNull()
+            .references(() => devices.id, { onDelete: "cascade" }),
+        url: text("url").notNull(),
+        sourceUrl: text("source_url").notNull(),
+        status: text("status", { enum: SHARE_IMPORT_STATUSES }).notNull().default("queued"),
+        attempts: integer("attempts").notNull().default(0),
+        recipeId: integer("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+        error: text("error"),
+        createdAt: integer("created_at", { mode: "timestamp_ms" })
+            .notNull()
+            .$defaultFn(() => new Date()),
+        finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    },
+    (table) => [index("share_imports_status_idx").on(table.status)],
+);
