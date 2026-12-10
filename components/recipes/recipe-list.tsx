@@ -98,7 +98,7 @@ export function RecipeList({
             </div>
             {recentlyCookedRecipes.length > 0 && <RecentlyCooked cooks={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
-                <div className="flex items-baseline justify-between mt-7 mb-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 mt-7 mb-3">
                     <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
                     <div className="flex items-baseline gap-1">
                         <RecipeSortMenu
