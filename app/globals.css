@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant view-transitioning (:root:active-view-transition &);
 
 /* Umai brand: dark-only. Palette: ink #1E211F, slate #2A302C, rice #F4F1EA,
    nori light #94BFA2, yuzu #E8B931, nori #2F4A3A. Source: graphic-design/recepty/kit */
