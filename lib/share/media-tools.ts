@@ -73,10 +73,20 @@ export function subtitlesToText(vtt: string): string {
         if (line === "" || line.includes("-->") || isCueNumber || /^NOTE\b/.test(line)) {
             continue;
         }
-        const text = decodeEntities(line.replace(/<[^>]*>/g, "")).trim();
+        const text = decodeEntities(removeTags(line)).trim();
         if (text !== "" && text !== lines[lines.length - 1]) lines.push(text);
     }
     return lines.join(" ");
+}
+
+function removeTags(text: string): string {
+    let previous: string;
+    let current = text;
+    do {
+        previous = current;
+        current = current.replace(/<[^<>]*>/g, "");
+    } while (current !== previous);
+    return current.replace(/[<>]/g, "");
 }
 
 function decodeEntities(text: string): string {

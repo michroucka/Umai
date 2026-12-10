@@ -67,6 +67,11 @@ describe("subtitlesToText", () => {
         expect(subtitlesToText(vtt)).toBe("Nakrájíme cibuli a česnek & sůl");
     });
 
+    it("removes tags hidden inside other tags", () => {
+        const vtt = ["WEBVTT", "", "00:00:01.000 --> 00:00:02.000", "Sůl<<c>script>", ""].join("\n");
+        expect(subtitlesToText(vtt)).toBe("Sůl");
+    });
+
     it("keeps spoken numbers but drops cue numbers", () => {
         const vtt = [
             "WEBVTT",
