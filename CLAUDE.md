@@ -33,11 +33,11 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 ## Recipe tags
 
-- Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`), updated with `window.history.replaceState`.
+- Tags are stored once in `tags` with a normalized `key` (`tagKey`: trimmed, lowercase, no diacritics) and linked through `recipe_tags`. Saving and deleting a recipe removes tags no recipe uses in the same transaction. The home filter lives in the URL (`?tag=`, plus `?q=` for the search text), updated with `window.history.replaceState`; the home list is sorted by name with Czech collation (`lib/recipes/sort-recipes.ts`).
 
 ## Favorites and cooks
 
-- `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=`.
+- `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=` and `?q=`.
 - `cooks` gets one row per cook-mode session when it reaches "Dobrou chuť!" (`recordCook`, guarded by a ref so stepping back and forward does not count twice). The home page shows the 6 most recently cooked recipes when no search or filter is active; the detail shows "Naposledy vařeno …" counted in calendar days in `Europe/Prague`.
 - Cook notes: `cooks.note` ("Poznámka na příště", at most `COOK_NOTE_MAX_LENGTH` characters) is written from the done screen of cook mode through the cook id that `recordCook` returns (server action `saveCookNote` in `lib/actions/cook-notes.ts`, which uses the helpers in `lib/recipes/cooks.ts`). The detail lists the notes in its "Poznámky na příště" section, newest first. Deleting a note (server action `deleteCookNote`, same file) sets it to NULL and keeps the cook, so "Naposledy vařeno" is unchanged.
 - "Co dneska?" picks from the visible list minus recipes cooked in the last 7 Prague calendar days (`listRecipeIdsCookedSince`, `buildPickPool`), falling back to the whole list.
@@ -47,7 +47,7 @@ The project has not been scaffolded yet — this file will need to be updated wi
 
 - Timers live in the browser (`components/timers/timers-provider.tsx`, `localStorage`). The provider syncs the running ones to the server with `syncTimerPushes`; the server stores one pending push per timer in `timer_pushes` (send time = server time + `remainingMs`), per device.
 - `instrumentation.ts` starts `lib/push/push-scheduler.ts`: every 2 s it takes due pushes from SQLite and sends them with `web-push`, so pending pushes survive a restart. Gone subscriptions (404/410) are deleted.
-- `public/sw.js` only shows notifications (no fetch handler, no caching) and is excluded from the proxy matcher.
+- `public/sw.js` only shows notifications (no fetch handler, no caching) and is excluded from the proxy matcher. A notification click in a running app is handled by a message to the page (`open-url`, `components/layout/app-resume-handler.tsx`, which also calls `router.refresh()` when the app becomes visible), because iOS standalone apps ignore `WindowClient.navigate()`; with no window the worker opens one.
 - VAPID keys come from `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` at runtime (the Docker image is built without `.env`, so no `NEXT_PUBLIC_` key); the layout passes the public key to the client. Without them push is off. Generate with `npx web-push generate-vapid-keys` once and keep them: existing browser subscriptions are bound to the public key, so new keys break push until each browser subscribes again.
 - Times in step text ("15 min") are found by `lib/timers/step-times.ts` and are buttons only in cook mode. `Timer.source` (`step:{stepId}:{durationMs}`) stops a second timer for the same step time while one runs.
 - On iOS push works only in the app added to the home screen.
