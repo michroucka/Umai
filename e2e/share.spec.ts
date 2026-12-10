@@ -57,6 +57,7 @@ test("share a TikTok to Umai", async ({ page, request }) => {
         await expect(page.getByLabel("Odkaz na zdroj")).toHaveValue("https://tiktok.com/@kuchar/video/1");
         await page.getByLabel("Odkaz na zdroj").fill("");
         await page.getByRole("button", { name: "Uložit" }).click();
+        await expect(page).toHaveURL(/\/recipes\/\d+$/);
         await expect(page.getByRole("heading", { name: "Guacamole" })).toBeVisible();
         await expect(page.getByRole("link", { name: "TikTok" })).toBeHidden();
     } finally {
