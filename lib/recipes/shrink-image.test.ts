@@ -42,18 +42,22 @@ describe("createThumbnail", () => {
     it("scales the shorter side down to the thumbnail size, so a 4:3 crop stays sharp", async () => {
         const metadata = await sharp(await createThumbnail(await solidImage(1600, 1200))).metadata();
 
-        expect(metadata).toMatchObject({ format: "webp", width: 800, height: THUMBNAIL_MIN_SIDE });
+        expect(metadata).toMatchObject({
+            format: "webp",
+            width: (THUMBNAIL_MIN_SIDE * 4) / 3,
+            height: THUMBNAIL_MIN_SIDE,
+        });
     });
 
     it("keeps a portrait photo upright and its short side at the thumbnail size", async () => {
         const metadata = await sharp(await createThumbnail(await solidImage(1200, 1600))).metadata();
 
-        expect(metadata).toMatchObject({ width: THUMBNAIL_MIN_SIDE, height: 800 });
+        expect(metadata).toMatchObject({ width: THUMBNAIL_MIN_SIDE, height: (THUMBNAIL_MIN_SIDE * 4) / 3 });
     });
 
     it("never enlarges a small photo", async () => {
-        const metadata = await sharp(await createThumbnail(await solidImage(400, 300))).metadata();
+        const metadata = await sharp(await createThumbnail(await solidImage(300, 200))).metadata();
 
-        expect(metadata).toMatchObject({ width: 400, height: 300 });
+        expect(metadata).toMatchObject({ width: 300, height: 200 });
     });
 });
