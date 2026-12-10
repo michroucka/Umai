@@ -1,6 +1,7 @@
 "use server";
 
-import { fetchRecipeSource, parseUrl } from "@/lib/import/recipe-source";
+import { fetchRecipeSource } from "@/lib/import/recipe-source";
+import { parseUrl } from "@/lib/import/parse-url";
 import { requireDevice } from "@/lib/auth/session";
 import { buildImportMessage, buildPhotoImportContent, validateImportPhotos } from "@/lib/import/import-prompt";
 import { requestImportedRecipe, type ImportResult } from "@/lib/import/claude-import";

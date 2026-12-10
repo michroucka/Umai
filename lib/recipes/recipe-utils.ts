@@ -1,6 +1,7 @@
 import path from "path";
 import { mkdir, writeFile } from "fs/promises";
-import { fetchPublicUrl, parseUrl } from "@/lib/import/recipe-source";
+import { fetchPublicUrl } from "@/lib/import/recipe-source";
+import { parseUrl } from "@/lib/import/parse-url";
 
 export async function saveImage(img: FormDataEntryValue | null): Promise<string | null> {
     if (img instanceof File) {

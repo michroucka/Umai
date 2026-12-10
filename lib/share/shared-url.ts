@@ -1,4 +1,4 @@
-import { parseUrl } from "@/lib/import/recipe-source";
+import { parseUrl } from "@/lib/import/parse-url";
 
 export type SharedSourceKind = "instagram" | "tiktok" | "facebook" | "youtube" | "web";
 
