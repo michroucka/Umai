@@ -19,7 +19,7 @@ vi.mock("fs/promises", async (importOriginal) => ({
     readFile: vi.fn(),
 }));
 
-const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+const UPLOADS_DIR = path.join(process.cwd(), "uploads");
 const EXISTING_UPLOAD = "gulas.jpg";
 
 let cookieJar: Map<string, string>;
@@ -75,6 +75,13 @@ describe("GET /uploads/[filename] for a paired device", () => {
         const response = await getUpload(EXISTING_UPLOAD);
 
         expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    });
+
+    it("never lets the browser run an upload as a page", async () => {
+        const response = await getUpload(EXISTING_UPLOAD);
+
+        expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+        expect(response.headers.get("Content-Security-Policy")).toBe("sandbox");
     });
 
     it("returns 404 for a missing file", async () => {

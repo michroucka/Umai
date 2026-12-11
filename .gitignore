@@ -54,8 +54,6 @@ next-env.d.ts
 *.db-wal
 
 # user-uploaded images
-/public/uploads/*
-!/public/uploads/.gitkeep
 /uploads/*
 
 # Whisper model cache of the transcribe service

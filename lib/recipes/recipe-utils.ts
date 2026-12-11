@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import { fetchPublicUrl } from "@/lib/import/recipe-source";
 import { parseUrl } from "@/lib/import/parse-url";
 import { shrinkImage } from "@/lib/recipes/shrink-image";
+import { UPLOADS_DIR } from "@/lib/uploads/uploads";
 
 export async function saveImage(img: FormDataEntryValue | null): Promise<string | null> {
     if (img instanceof File) {
@@ -56,16 +57,22 @@ async function readBodyWithLimit(res: Response, maxBytes: number): Promise<Buffe
     return Buffer.concat(chunks);
 }
 
-// Stores the photo shrunk to WebP; a file sharp cannot read (e.g. HEIC) is kept as it came.
+// Photo types phones make that sharp cannot read; any other file sharp rejects is not a photo.
+const KEPT_ORIGINAL_EXTENSIONS = new Set(["heic", "heif"]);
+
+// Stores the photo shrunk to WebP; a HEIC or HEIF photo sharp cannot read is kept as it came.
 async function storeImage(buffer: Buffer, originalExtension: string): Promise<string> {
-    let stored = { buffer, extension: originalExtension };
+    let stored: { buffer: Buffer; extension: string };
     try {
         stored = { buffer: await shrinkImage(buffer), extension: "webp" };
-    } catch {}
+    } catch {
+        const extension = originalExtension.toLowerCase();
+        if (!KEPT_ORIGINAL_EXTENSIONS.has(extension)) throw new Error("Soubor není obrázek.");
+        stored = { buffer, extension };
+    }
 
     const filename = `${crypto.randomUUID()}.${stored.extension}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(uploadDir, { recursive: true });
-    await writeFile(path.join(uploadDir, filename), stored.buffer);
+    await mkdir(UPLOADS_DIR, { recursive: true });
+    await writeFile(path.join(UPLOADS_DIR, filename), stored.buffer);
     return `/uploads/${filename}`;
 }
