@@ -57,7 +57,7 @@ services:
   # on the router. The public hostname points to http://umai:3000 (the service name in this network).
   # No Cloudflare Access in front: device pairing in the app is the gate.
   cloudflared:
-    image: cloudflare/cloudflared:2026.11.2
+    image: cloudflare/cloudflared:2026.12.0
     container_name: umai-cloudflared
     restart: unless-stopped
     command: tunnel --no-autoupdate run
