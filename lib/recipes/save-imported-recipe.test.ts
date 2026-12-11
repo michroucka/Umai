@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -151,19 +150,14 @@ describe("downloadRecipeImage", () => {
         const saved = await downloadRecipeImage("https://example.com/photo.jpg");
 
         expect(saved).toMatch(/^\/uploads\/[0-9a-f-]+\.webp$/);
-        const file = path.join(process.cwd(), "public", saved as string);
+        const file = path.join(process.cwd(), saved as string);
         savedFiles.push(file);
         expect(await sharp(file).metadata()).toMatchObject({ format: "webp", width: 1600, height: 1200 });
     });
 
-    it("keeps a file sharp cannot read as it came", async () => {
+    it("skips a file sharp cannot read", async () => {
         respond(new Uint8Array([1, 2, 3]), { "content-type": "image/webp; charset=binary" });
 
-        const saved = await downloadRecipeImage("https://example.com/photo.webp");
-
-        expect(saved).toMatch(/^\/uploads\/[0-9a-f-]+\.webp$/);
-        const file = path.join(process.cwd(), "public", saved as string);
-        savedFiles.push(file);
-        expect(existsSync(file)).toBe(true);
+        expect(await downloadRecipeImage("https://example.com/photo.webp")).toBeNull();
     });
 });

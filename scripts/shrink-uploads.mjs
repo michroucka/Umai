@@ -88,7 +88,7 @@ function formatSize(bytes) {
 
 async function main() {
     const { apply } = parseOptions(process.argv.slice(2));
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    const uploadsDir = path.join(process.cwd(), "uploads");
     const results = await shrinkUploads(uploadsDir, { apply });
 
     let saved = 0;

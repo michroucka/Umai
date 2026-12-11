@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/uploads/thumbnails", () => ({ readOrCreateThumbnail: vi.fn() }));
 
-const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+const UPLOADS_DIR = path.join(process.cwd(), "uploads");
 const EXISTING_UPLOAD = "gulas.jpg";
 
 let cookieJar: Map<string, string>;
