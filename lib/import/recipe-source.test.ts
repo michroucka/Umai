@@ -114,6 +114,41 @@ describe("htmlToText", () => {
     it("decodes the common entities and collapses whitespace", () => {
         expect(htmlToText("<span>Sůl&nbsp;&amp;   pepř</span>")).toBe("Sůl & pepř");
     });
+
+    it("keeps the text after an element that is never closed", () => {
+        expect(htmlToText("<nav>Menu</nav><style>p{}<p>Recept</p>")).toBe("p{} Recept");
+    });
+});
+
+// Each page made the old regexes backtrack over the rest of the document (seconds for tens of kB).
+describe("hostile pages parse in linear time", () => {
+    const repeat = (fragment: string) => fragment.repeat(Math.ceil(400_000 / fragment.length));
+    const hostilePages = [
+        repeat("<meta property='og:image' "),
+        repeat("<"),
+        repeat("<script ") + "</script>",
+        repeat("<style>") + "</style>",
+        repeat('<script type="application/ld+json">') + "</script>",
+        repeat("<nav>") + "</nav>",
+    ];
+
+    beforeEach(() => {
+        lookupMock.mockResolvedValue([{ address: "93.184.215.14", family: 4 }]);
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        lookupMock.mockReset();
+    });
+
+    it.each(hostilePages.map((page, index) => [index, page]))("page %i", async (_, page) => {
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(page)));
+        const started = performance.now();
+        findJsonLdRecipe(page);
+        htmlToText(page);
+        await fetchRecipeSource(new URL("https://example.com/recept")).catch(() => {});
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
 });
 
 describe("fetchRecipeSource", () => {
@@ -209,6 +244,22 @@ describe("fetchRecipeSource", () => {
         const source = await fetchRecipeSource(new URL("https://example.com/recept"));
         expect(source).toContain("Obrázek: https://example.com/foto.jpg");
         expect(source).toContain("Nakrájejte cibuli");
+    });
+
+    it("finds the og:image when other meta tags come first", async () => {
+        stubFetch(
+            `<meta name="og:image" content="x"><meta content="https://example.com/foto.jpg" property="og:image"><p>${longText}</p>`,
+        );
+        const source = await fetchRecipeSource(new URL("https://example.com/recept"));
+        expect(source).toContain("Obrázek: https://example.com/foto.jpg");
+    });
+
+    it("stops reading a page that never ends", async () => {
+        const chunk = new TextEncoder().encode(`<p>${"a".repeat(64 * 1024)}</p>`);
+        const endless = new ReadableStream<Uint8Array>({ pull: (controller) => controller.enqueue(chunk) });
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(endless)));
+        const source = await fetchRecipeSource(new URL("https://example.com/recept"));
+        expect(source.length).toBeLessThan(200_000);
     });
 
     it("fails when the page has too little text to be a recipe", async () => {
