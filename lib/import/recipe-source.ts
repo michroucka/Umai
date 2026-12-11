@@ -61,24 +61,69 @@ export async function fetchPublicUrl(url: URL): Promise<Response> {
     throw new Error("Stránka přesměrovává příliš mnohokrát.");
 }
 
+// Bounds the decoded page (a few hundred gzip bytes can expand to megabytes) before any parsing.
+const MAX_PAGE_CHARS = 2 * 1024 * 1024;
+
+async function readTextCapped(res: Response, maxChars: number): Promise<string> {
+    if (!res.body) return "";
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "";
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return text;
+        text += value;
+        if (text.length >= maxChars) {
+            await reader.cancel();
+            return text.slice(0, maxChars);
+        }
+    }
+}
+
 export async function fetchRecipeSource(url: URL): Promise<string> {
     const res = await fetchPublicUrl(url);
     if (!res.ok) throw new Error(`Stránka vrátila chybu ${res.status}.`);
-    const html = await res.text();
+    const html = await readTextCapped(res, MAX_PAGE_CHARS);
 
     const jsonLd = findJsonLdRecipe(html);
     if (jsonLd) return `Strukturovaná data receptu z ${url}:\n${JSON.stringify(jsonLd)}`;
 
-    const ogImage = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    const ogImage = findOgImage(html);
     const text = htmlToText(html);
     if (text.length < 200) throw new Error("Na stránce se nepodařilo najít recept. Zkus vložit text receptu.");
 
     return `Text stránky ${url}:${ogImage ? `\nObrázek: ${ogImage}` : ""}\n\n${text.slice(0, 100_000)}`;
 }
 
+// All tag patterns stop at the next "<" or ">", and closing tags are found by a forward search that
+// resumes after the match, so every function here runs in linear time on hostile pages.
+function findClosingTag(html: string, tagName: string, from: number): RegExpExecArray | null {
+    const closing = new RegExp(`</${tagName}>`, "gi");
+    closing.lastIndex = from;
+    return closing.exec(html);
+}
+
+function findOgImage(html: string): string | undefined {
+    for (const [tag] of html.matchAll(/<meta\b[^<>]*>/gi)) {
+        if (/property=["']og:image["']/i.test(tag)) return tag.match(/content=["']([^"']+)["']/i)?.[1];
+    }
+    return undefined;
+}
+
+function jsonLdBlocks(html: string): string[] {
+    const blocks: string[] = [];
+    const scriptOpen = /<script\b[^<>]*>/gi;
+    for (let open; (open = scriptOpen.exec(html));) {
+        const start = open.index + open[0].length;
+        const close = findClosingTag(html, "script", start);
+        if (!close) break;
+        if (/type=["']application\/ld\+json["']/i.test(open[0])) blocks.push(html.slice(start, close.index));
+        scriptOpen.lastIndex = close.index + close[0].length;
+    }
+    return blocks;
+}
+
 export function findJsonLdRecipe(html: string): unknown {
-    const scripts = html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
-    for (const [, content] of scripts) {
+    for (const content of jsonLdBlocks(html)) {
         try {
             const recipe = findRecipeNode(JSON.parse(content));
             if (recipe) return recipe;
@@ -106,11 +151,31 @@ function findRecipeNode(node: unknown): unknown {
     return null;
 }
 
+// Like the old /<(script|...)[^>]*>[\s\S]*?<\/\1>/ replace: an element without a closing tag is kept.
+function removeNonContentElements(html: string): string {
+    const elementOpen = /<(script|style|noscript|svg|nav|footer|header)\b[^<>]*>/gi;
+    const unclosed = new Set<string>();
+    let out = "";
+    let copiedUpTo = 0;
+    for (let open; (open = elementOpen.exec(html));) {
+        const tagName = open[1].toLowerCase();
+        if (unclosed.has(tagName)) continue;
+        const close = findClosingTag(html, tagName, elementOpen.lastIndex);
+        if (!close) {
+            unclosed.add(tagName);
+            continue;
+        }
+        out += html.slice(copiedUpTo, open.index) + " ";
+        copiedUpTo = close.index + close[0].length;
+        elementOpen.lastIndex = copiedUpTo;
+    }
+    return out + html.slice(copiedUpTo);
+}
+
 export function htmlToText(html: string): string {
-    return html
-        .replace(/<(script|style|noscript|svg|nav|footer|header)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    return removeNonContentElements(html)
         .replace(/<br\s*\/?>|<\/(p|li|h\d|div)>/gi, "\n")
-        .replace(/<[^>]+>/g, " ")
+        .replace(/<[^<>]+>/g, " ")
         .replace(/&nbsp;/g, " ")
         .replace(/&amp;/g, "&")
         .replace(/[ \t]+/g, " ")
