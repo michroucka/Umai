@@ -120,6 +120,12 @@ Umai is a personal recipe-keeping web app that runs on the owner's home server (
 - The detail shows a chip (`describeSourceLink`): Instagram, YouTube, TikTok, Facebook or the domain, opening the link in a new tab. A stored value `parseUrl` rejects shows no chip.
 - `parseUrl` lives in `lib/import/parse-url.ts` with no node imports, so client code can use `lib/share/shared-url.ts`; `lib/import/recipe-source.ts` imports `node:dns`.
 
+## Share and print a recipe
+
+- The detail's `⋯` menu has "Sdílet text" and "Vytisknout"; both use the portions chosen in the detail. The app is private, so the text and the printout carry the whole recipe instead of a link.
+- "Sdílet text" builds the text with `buildRecipeShareText` (`lib/recipes/recipe-share-text.ts`: `*name*` for WhatsApp bold, `•` ingredients, numbered steps with amounts as plain scaled text, the source link) and hands it to `shareOrCopyText` (`lib/recipes/share-or-copy.ts`): the share sheet, or the clipboard with "Zkopírováno" where `navigator.share` is missing or refused. The message uses `aria-live`, not `role="status"`, which the portion stepper owns.
+- `/recipes/[id]/print?portions=N` lives in the route group `(print)`, outside the app layout, and renders `RecipePrintSheet` on A4 (`@page` in the component): photo with a "Bez fotky" toggle, ingredients with circles to tick by pen, steps, cook notes, the Umai logo (`public/brand/umai-horizontal-on-light.svg`, the wordmark recoloured for white paper) and a QR code of the source made on the server by `sourceQrSvg` (`qrcode`). It calls `window.print()` once fonts and images are loaded; the toolbar keeps its own button because iOS home screen apps may ignore it. The root layout's status bar strip is `print:hidden`.
+
 ## Backup
 
 - `/settings/backup` (admin only, linked from the "Správa" group on `/settings`) downloads all recipes as `umai-zaloha-YYYY-MM-DD.json` (route `app/(app)/settings/backup/download/route.ts`, `Content-Disposition: attachment`) and restores a file through the server action `restoreBackupAction` (`lib/actions/backup.ts`). The shape and the Zod check are in `lib/backup/backup-format.ts`, building in `lib/backup/export-backup.ts`, merging in `lib/backup/restore-backup.ts`.

@@ -1,7 +1,7 @@
 import { IconCheck } from "@tabler/icons-react";
 import { Ingredient } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { scaledQuantity } from "@/components/recipes/recipe-ingredient-list";
+import { scaledQuantity } from "@/lib/recipes/ingredient-quantity";
 import { ScalableText } from "@/components/recipes/scalable-text";
 
 export function CookIngredientChecklist({

@@ -1,6 +1,14 @@
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { Button } from "@/components/ui/button";
-import { IconChevronLeft, IconDots, IconPencil, IconSparkles, IconTrash } from "@tabler/icons-react";
+import {
+    IconChevronLeft,
+    IconDots,
+    IconPencil,
+    IconPrinter,
+    IconShare,
+    IconSparkles,
+    IconTrash,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -24,11 +32,15 @@ export function RecipeHero({
     image,
     id,
     favorite,
+    printHref,
+    onShare,
     onDelete,
 }: {
     image: string | null;
     id: number;
     favorite: boolean;
+    printHref: string;
+    onShare: () => void;
     onDelete: () => void;
 }) {
     const homeListHref = useHomeListHref();
@@ -87,6 +99,16 @@ export function RecipeHero({
                                 <Link href={`/recipes/${id}/upgrade`}>
                                     <IconSparkles />
                                     Vylepšit pomocí AI
+                                </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onShare}>
+                                <IconShare />
+                                Sdílet text
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                                <Link href={printHref}>
+                                    <IconPrinter />
+                                    Vytisknout
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />

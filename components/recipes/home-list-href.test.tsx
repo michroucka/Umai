@@ -8,7 +8,16 @@ beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
 
 function backLinkHref() {
-    render(<RecipeHero image={null} favorite={false} id={1} onDelete={() => {}} />);
+    render(
+        <RecipeHero
+            image={null}
+            favorite={false}
+            id={1}
+            printHref="/recipes/1/print"
+            onShare={() => {}}
+            onDelete={() => {}}
+        />,
+    );
     return screen.getByRole("link", { name: "Zpět" }).getAttribute("href");
 }
 
