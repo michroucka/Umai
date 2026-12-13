@@ -1,22 +1,9 @@
 import { IconCheck } from "@tabler/icons-react";
 import { Ingredient } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { formatQuantityRange } from "@/lib/recipes/quantity";
+import { scaledAmountMax } from "@/lib/recipes/ingredient-quantity";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { ConvertibleAmount } from "@/components/recipes/convertible-amount";
-
-export function scaledQuantity(ingredient: Ingredient, portionsFactor: number): string {
-    if (!ingredient.amount) return ingredient.unit;
-    return formatQuantityRange(
-        ingredient.amount * portionsFactor,
-        scaledAmountMax(ingredient, portionsFactor),
-        ingredient.unit,
-    );
-}
-
-function scaledAmountMax(ingredient: Ingredient, portionsFactor: number): number | null {
-    return ingredient.amountMax == null ? null : ingredient.amountMax * portionsFactor;
-}
 
 export function IngredientAmount({
     ingredient,

@@ -40,7 +40,7 @@ export default function RootLayout({
                     below it, at var(--status-bar-strip). Same fix as pedicure-web PR #43. */}
                 <div
                     aria-hidden
-                    className="sticky top-0 z-40 h-(--status-bar-strip) bg-background"
+                    className="sticky top-0 z-40 h-(--status-bar-strip) bg-background print:hidden"
                     style={{ viewTransitionName: "status-bar-strip" }}
                 />
                 {children}

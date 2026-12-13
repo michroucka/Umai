@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RecipeWithDetails, ShoppingEntry } from "@/lib/types";
 import {
     Dialog,
@@ -22,6 +22,15 @@ import { PrepChecks, RecipeIngredientList } from "@/components/recipes/recipe-in
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
 import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
 import { ShoppingButton } from "@/components/recipes/shopping-button";
+import { buildRecipeShareText } from "@/lib/recipes/recipe-share-text";
+import { shareOrCopyText, type ShareOutcome } from "@/lib/recipes/share-or-copy";
+
+const SHARE_STATUS_MS = 2500;
+
+const shareStatusMessages: Partial<Record<ShareOutcome, string>> = {
+    copied: "Zkopírováno",
+    failed: "Text se nepodařilo zkopírovat",
+};
 
 export function RecipeDetail({
     recipe,
@@ -41,6 +50,18 @@ export function RecipeDetail({
     shoppingEntry: ShoppingEntry | null;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
+    const [shareStatus, setShareStatus] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!shareStatus) return;
+        const timeout = setTimeout(() => setShareStatus(null), SHARE_STATUS_MS);
+        return () => clearTimeout(timeout);
+    }, [shareStatus]);
+
+    async function shareRecipe() {
+        const outcome = await shareOrCopyText(buildRecipeShareText(recipe, portions));
+        setShareStatus(shareStatusMessages[outcome] ?? null);
+    }
 
     return (
         <motion.div
@@ -77,6 +98,17 @@ export function RecipeDetail({
                 </DialogContent>
             </Dialog>
 
+            {/* aria-live without role="status": the portion stepper already owns that role on this page. */}
+            <p
+                aria-live="polite"
+                className={cn(
+                    "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 mx-auto w-fit rounded-full bg-slate px-4 py-2 text-sm text-rice shadow-lg transition-opacity duration-200",
+                    shareStatus ? "opacity-100" : "opacity-0",
+                )}
+            >
+                {shareStatus}
+            </p>
+
             {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
                 photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
             {/* The scroll area clips the photo glow, so it reaches 1.5rem past the column on top and sides and the padding gives it room. */}
@@ -85,6 +117,8 @@ export function RecipeDetail({
                     image={recipe.image}
                     id={recipe.id}
                     favorite={recipe.favorite}
+                    printHref={`/recipes/${recipe.id}/print?portions=${portions}`}
+                    onShare={() => void shareRecipe()}
                     onDelete={() => setDeleteOpen(true)}
                 />
                 <div className="order-2">
