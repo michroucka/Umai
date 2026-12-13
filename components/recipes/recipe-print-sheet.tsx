@@ -11,6 +11,7 @@ import { formatPragueDate } from "@/lib/recipes/last-cooked";
 import { formatPrepTime, cn } from "@/lib/utils";
 import { fetchPdfFile, isHomeScreenApp, printPdfUrl, sharePdfFile } from "@/lib/print/share-pdf";
 import { printTitle } from "@/lib/print/print-title";
+import { usesWideIngredientList } from "@/lib/print/print-layout";
 
 const PRINT_PAGE_CSS = `
 @page { size: A4; margin: 12mm 14mm; }
@@ -88,6 +89,7 @@ export function RecipePrintSheet({
     const source = describeSourceLink(recipe.sourceUrl);
     const meta = [formatPortions(portions), recipe.prepTime ? formatPrepTime(recipe.prepTime) : null].filter(Boolean);
     const hasPhoto = Boolean(recipe.image) && showPhoto;
+    const wideIngredientList = usesWideIngredientList(recipe.ingredients.length);
 
     return (
         <div className="min-h-dvh px-4 pb-10 print:min-h-0 print:p-0">
@@ -153,17 +155,23 @@ export function RecipePrintSheet({
                     className={cn(
                         "mt-[6mm] grid gap-[9mm]",
                         recipe.ingredients.length > 0 &&
+                            !wideIngredientList &&
                             "sm:grid-cols-[minmax(0,62mm)_minmax(0,1fr)] print:grid-cols-[minmax(0,62mm)_minmax(0,1fr)]",
                     )}
                 >
                     {recipe.ingredients.length > 0 && (
                         <section>
                             <h2 className="mb-[2.5mm] font-serif text-[15pt]">Suroviny</h2>
-                            <ul className="text-[10pt] leading-snug">
+                            <ul
+                                className={cn(
+                                    "text-[9.5pt] leading-snug",
+                                    wideIngredientList && "gap-x-[9mm] sm:columns-2 print:columns-2",
+                                )}
+                            >
                                 {recipe.ingredients.map((ingredient) => (
                                     <li
                                         key={ingredient.id}
-                                        className="flex break-inside-avoid gap-[2.5mm] border-b border-[#e6e2d8] py-[1.8mm] last:border-b-0"
+                                        className="flex break-inside-avoid gap-[2.5mm] border-b border-[#e6e2d8] py-[1.2mm] last:border-b-0"
                                     >
                                         <span
                                             aria-hidden
@@ -175,7 +183,7 @@ export function RecipePrintSheet({
                                             </span>{" "}
                                             {ingredient.name}
                                             {ingredient.note && (
-                                                <span className="block text-[8.5pt] text-[#6b6f6a]">
+                                                <span className="block text-[8pt] text-[#6b6f6a]">
                                                     {scaledPlainText(ingredient.note, portionsFactor)}
                                                 </span>
                                             )}
