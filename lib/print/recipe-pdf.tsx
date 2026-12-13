@@ -1,8 +1,10 @@
+import type { ComponentProps } from "react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { Document, Font, G, Image, Page, Path, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import type { RecipeWithDetails } from "@/lib/types";
+import type { Ingredient, RecipeWithDetails, Step } from "@/lib/types";
+import { splitIntoTwoColumns, usesWideIngredientList } from "@/lib/print/print-layout";
 import { scaledQuantity } from "@/lib/recipes/ingredient-quantity";
 import { formatPortions, scaledPlainText } from "@/lib/recipes/recipe-share-text";
 import { describeSourceLink, shortSourceUrl } from "@/lib/recipes/source-link";
@@ -49,16 +51,20 @@ const styles = StyleSheet.create({
     tags: { marginTop: mm(1.5), fontSize: 9, color: MUTED },
     photo: { width: mm(38), height: mm(38), marginLeft: mm(8), borderRadius: mm(3), objectFit: "cover" },
     accent: { marginTop: mm(6), width: mm(18), height: mm(0.6), borderRadius: mm(0.3), backgroundColor: "#e8b931" },
-    body: { marginTop: mm(6), flexDirection: "row" },
+    body: { marginTop: mm(6) },
+    besideEachOther: { flexDirection: "row" },
     ingredients: { width: mm(62), marginRight: mm(9) },
-    steps: { flex: 1 },
+    column: { flex: 1 },
+    ingredientColumns: { flexDirection: "row" },
+    firstIngredientColumn: { flex: 1, marginRight: mm(9) },
+    stepsBelow: { marginTop: mm(6) },
     sectionTitle: { fontFamily: "DM Serif Display", fontSize: 15, marginBottom: mm(2.5) },
     ingredient: {
         flexDirection: "row",
-        paddingVertical: mm(1.8),
+        paddingVertical: mm(1.2),
         borderBottomWidth: 0.6,
         borderBottomColor: LINE,
-        fontSize: 10,
+        fontSize: 9.5,
         lineHeight: 1.35,
     },
     lastIngredient: { borderBottomWidth: 0 },
@@ -73,10 +79,11 @@ const styles = StyleSheet.create({
     },
     ingredientText: { flex: 1 },
     bold: { fontWeight: 700 },
-    note: { fontSize: 8.5, color: MUTED },
-    step: { flexDirection: "row", marginBottom: mm(3.5), lineHeight: 1.55 },
+    note: { fontSize: 8, color: MUTED },
+    step: { flexDirection: "row", marginBottom: mm(3.5) },
     stepNumber: { width: mm(7), fontFamily: "DM Serif Display", fontSize: 15, lineHeight: 1.1, color: NORI },
-    stepText: { flex: 1 },
+    // react-pdf resolves lineHeight against the fontSize of the same style, or 18 pt without one.
+    stepText: { flex: 1, fontSize: 10.5, lineHeight: 1.45 },
     cookNotes: { marginTop: mm(4), paddingTop: mm(4), borderTopWidth: 0.6, borderTopColor: LINE },
     cookNotesTitle: { fontFamily: "DM Serif Display", fontSize: 12, marginBottom: mm(1.5) },
     cookNote: { fontSize: 8.5, lineHeight: 1.35, marginBottom: mm(1.5) },
@@ -144,6 +151,47 @@ function SourceQr({ sourceUrl }: { sourceUrl: string }) {
     );
 }
 
+function IngredientRows({ ingredients, portionsFactor }: { ingredients: Ingredient[]; portionsFactor: number }) {
+    return ingredients.map((ingredient, index) => (
+        <View
+            key={ingredient.id}
+            wrap={false}
+            style={[styles.ingredient, index === ingredients.length - 1 ? styles.lastIngredient : {}]}
+        >
+            <View style={styles.tickCircle} />
+            <View style={styles.ingredientText}>
+                <Text>
+                    <Text style={styles.bold}>{scaledQuantity(ingredient, portionsFactor)}</Text> {ingredient.name}
+                </Text>
+                {ingredient.note && <Text style={styles.note}>{scaledPlainText(ingredient.note, portionsFactor)}</Text>}
+            </View>
+        </View>
+    ));
+}
+
+function StepList({
+    steps,
+    portionsFactor,
+    style,
+}: {
+    steps: Step[];
+    portionsFactor: number;
+    style: ComponentProps<typeof View>["style"];
+}) {
+    if (steps.length === 0) return null;
+    return (
+        <View style={style}>
+            <Text style={styles.sectionTitle}>Postup</Text>
+            {steps.map((step, index) => (
+                <View key={step.id} style={styles.step} minPresenceAhead={mm(10)}>
+                    <Text style={styles.stepNumber}>{index + 1}</Text>
+                    <Text style={styles.stepText}>{scaledPlainText(step.content, portionsFactor).trim()}</Text>
+                </View>
+            ))}
+        </View>
+    );
+}
+
 function RecipePdfDocument({
     recipe,
     portions,
@@ -156,6 +204,7 @@ function RecipePdfDocument({
     const portionsFactor = portions / recipe.portions;
     const source = describeSourceLink(recipe.sourceUrl);
     const meta = [formatPortions(portions), recipe.prepTime ? formatPrepTime(recipe.prepTime) : null].filter(Boolean);
+    const wideIngredientList = usesWideIngredientList(recipe.ingredients.length);
 
     return (
         <Document title={printTitle(recipe.name)} author="Umai" language="cs">
@@ -172,52 +221,29 @@ function RecipePdfDocument({
 
                 <View style={styles.accent} />
 
-                <View style={styles.body}>
-                    {recipe.ingredients.length > 0 && (
-                        <View style={styles.ingredients}>
-                            <Text style={styles.sectionTitle}>Suroviny</Text>
-                            {recipe.ingredients.map((ingredient, index) => (
-                                <View
-                                    key={ingredient.id}
-                                    wrap={false}
-                                    style={[
-                                        styles.ingredient,
-                                        index === recipe.ingredients.length - 1 ? styles.lastIngredient : {},
-                                    ]}
-                                >
-                                    <View style={styles.tickCircle} />
-                                    <View style={styles.ingredientText}>
-                                        <Text>
-                                            <Text style={styles.bold}>
-                                                {scaledQuantity(ingredient, portionsFactor)}
-                                            </Text>{" "}
-                                            {ingredient.name}
-                                        </Text>
-                                        {ingredient.note && (
-                                            <Text style={styles.note}>
-                                                {scaledPlainText(ingredient.note, portionsFactor)}
-                                            </Text>
-                                        )}
-                                    </View>
+                {wideIngredientList ? (
+                    <View style={styles.body}>
+                        <Text style={styles.sectionTitle}>Suroviny</Text>
+                        <View style={styles.ingredientColumns}>
+                            {splitIntoTwoColumns(recipe.ingredients).map((column, index) => (
+                                <View key={index} style={index === 0 ? styles.firstIngredientColumn : styles.column}>
+                                    <IngredientRows ingredients={column} portionsFactor={portionsFactor} />
                                 </View>
                             ))}
                         </View>
-                    )}
-
-                    {recipe.steps.length > 0 && (
-                        <View style={styles.steps}>
-                            <Text style={styles.sectionTitle}>Postup</Text>
-                            {recipe.steps.map((step, index) => (
-                                <View key={step.id} style={styles.step} minPresenceAhead={mm(10)}>
-                                    <Text style={styles.stepNumber}>{index + 1}</Text>
-                                    <Text style={styles.stepText}>
-                                        {scaledPlainText(step.content, portionsFactor).trim()}
-                                    </Text>
-                                </View>
-                            ))}
-                        </View>
-                    )}
-                </View>
+                        <StepList steps={recipe.steps} portionsFactor={portionsFactor} style={styles.stepsBelow} />
+                    </View>
+                ) : (
+                    <View style={[styles.body, styles.besideEachOther]}>
+                        {recipe.ingredients.length > 0 && (
+                            <View style={styles.ingredients}>
+                                <Text style={styles.sectionTitle}>Suroviny</Text>
+                                <IngredientRows ingredients={recipe.ingredients} portionsFactor={portionsFactor} />
+                            </View>
+                        )}
+                        <StepList steps={recipe.steps} portionsFactor={portionsFactor} style={styles.column} />
+                    </View>
+                )}
 
                 {recipe.cookNotes.length > 0 && (
                     <View style={styles.cookNotes} wrap={false}>

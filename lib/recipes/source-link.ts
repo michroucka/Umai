@@ -37,10 +37,10 @@ export function describeSourceLink(sourceUrl: string | null): SourceLink | null 
 
 const SHORT_SOURCE_MAX_LENGTH = 48;
 
-/** The link without the scheme, cut to fit beside the QR code on the printout. */
+/** The link without the scheme and www, cut to fit beside the QR code on the printout. */
 export function shortSourceUrl(href: string): string {
     const url = new URL(href);
     const path = url.pathname === "/" ? "" : url.pathname;
-    const shown = `${url.hostname}${path}`;
+    const shown = `${url.hostname.replace(/^(www\.|m\.)/, "")}${path}${url.search}`;
     return shown.length > SHORT_SOURCE_MAX_LENGTH ? `${shown.slice(0, SHORT_SOURCE_MAX_LENGTH - 1)}…` : shown;
 }

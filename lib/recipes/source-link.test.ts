@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { describeSourceLink, isValidSourceUrlInput, parseSourceUrlField } from "@/lib/recipes/source-link";
+import {
+    describeSourceLink,
+    isValidSourceUrlInput,
+    parseSourceUrlField,
+    shortSourceUrl,
+} from "@/lib/recipes/source-link";
 
 describe("parseSourceUrlField", () => {
     it("stores an http(s) link in the normalized share form", () => {
@@ -54,5 +59,18 @@ describe("describeSourceLink", () => {
         expect(describeSourceLink(null)).toBeNull();
         expect(describeSourceLink("javascript:alert(1)")).toBeNull();
         expect(describeSourceLink("není odkaz")).toBeNull();
+    });
+});
+
+describe("shortSourceUrl", () => {
+    it("keeps the query that names a YouTube video and drops www", () => {
+        expect(shortSourceUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe("youtube.com/watch?v=dQw4w9WgXcQ");
+    });
+
+    it("shows a bare domain without a slash and cuts a long link", () => {
+        expect(shortSourceUrl("https://recepty.cz/")).toBe("recepty.cz");
+        const long = shortSourceUrl(`https://recepty.cz/recept/${"a".repeat(80)}`);
+        expect(long).toHaveLength(48);
+        expect(long.endsWith("…")).toBe(true);
     });
 });
