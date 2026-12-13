@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { IconChevronLeft, IconPrinter } from "@tabler/icons-react";
 import type { RecipeWithDetails } from "@/lib/types";
 import { scaledQuantity } from "@/lib/recipes/ingredient-quantity";
 import { formatPortions, scaledPlainText } from "@/lib/recipes/recipe-share-text";
-import { describeSourceLink } from "@/lib/recipes/source-link";
+import { describeSourceLink, shortSourceUrl } from "@/lib/recipes/source-link";
 import { formatPragueDate } from "@/lib/recipes/last-cooked";
 import { formatPrepTime, cn } from "@/lib/utils";
+import { fetchPdfFile, isHomeScreenApp, printPdfUrl, sharePdfFile } from "@/lib/print/share-pdf";
+import { printTitle } from "@/lib/print/print-title";
 
 const PRINT_PAGE_CSS = `
 @page { size: A4; margin: 12mm 14mm; }
@@ -29,21 +31,46 @@ async function waitForFontsAndImages() {
     );
 }
 
-// iOS home screen apps may ignore window.print() without a tap, so the toolbar keeps its own button.
-function usePrintOnOpen() {
-    const hasPrinted = useRef(false);
-    useEffect(() => {
-        if (hasPrinted.current) return;
-        hasPrinted.current = true;
-        void waitForFontsAndImages().then(() => window.print());
-    }, []);
+const neverChanges = () => () => {};
+
+function useIsHomeScreenApp(): boolean {
+    return useSyncExternalStore(neverChanges, isHomeScreenApp, () => false);
 }
 
-function sourceDisplay(sourceUrl: string): string {
-    const url = new URL(sourceUrl);
-    const path = url.pathname === "/" ? "" : url.pathname;
-    const shown = `${url.hostname}${path}`;
-    return shown.length > 48 ? `${shown.slice(0, 47)}…` : shown;
+/**
+ * iOS home screen apps ignore window.print(), so there the button shares a PDF of the sheet instead (the share
+ * sheet offers Print). The PDF is fetched ahead: iOS refuses navigator.share() once the tap is a few seconds old.
+ */
+function usePrintAction(recipe: RecipeWithDetails, portions: number, showPhoto: boolean) {
+    const homeScreenApp = useIsHomeScreenApp();
+    const [printError, setPrintError] = useState<string | null>(null);
+    const pdfFile = useRef<Promise<File> | null>(null);
+    const hasPrintedOnOpen = useRef(false);
+
+    useEffect(() => {
+        if (!homeScreenApp) return;
+        const file = fetchPdfFile(printPdfUrl(recipe.id, portions, showPhoto), `${printTitle(recipe.name)}.pdf`);
+        file.catch(() => {});
+        pdfFile.current = file;
+    }, [homeScreenApp, recipe.id, recipe.name, portions, showPhoto]);
+
+    useEffect(() => {
+        if (isHomeScreenApp() || hasPrintedOnOpen.current) return;
+        hasPrintedOnOpen.current = true;
+        void waitForFontsAndImages().then(() => window.print());
+    }, []);
+
+    async function print() {
+        setPrintError(null);
+        if (!homeScreenApp || !pdfFile.current) {
+            window.print();
+            return;
+        }
+        const outcome = await sharePdfFile(pdfFile.current);
+        if (outcome === "failed") setPrintError("PDF se nepodařilo otevřít. Zkuste to znovu.");
+    }
+
+    return { print, printError };
 }
 
 export function RecipePrintSheet({
@@ -55,8 +82,8 @@ export function RecipePrintSheet({
     portions: number;
     qrSvg: string | null;
 }) {
-    usePrintOnOpen();
     const [showPhoto, setShowPhoto] = useState(true);
+    const { print, printError } = usePrintAction(recipe, portions, showPhoto);
     const portionsFactor = portions / recipe.portions;
     const source = describeSourceLink(recipe.sourceUrl);
     const meta = [formatPortions(portions), recipe.prepTime ? formatPrepTime(recipe.prepTime) : null].filter(Boolean);
@@ -88,12 +115,17 @@ export function RecipePrintSheet({
                 )}
                 <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() => void print()}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-yuzu px-4 font-semibold text-ink"
                 >
                     <IconPrinter size={20} />
                     Vytisknout
                 </button>
+                {printError && (
+                    <p role="alert" className="w-full text-right text-sm text-danger">
+                        {printError}
+                    </p>
+                )}
             </div>
 
             <article className="mx-auto max-w-[210mm] rounded-md bg-white px-6 py-8 text-[#1e211f] shadow-2xl [print-color-adjust:exact] sm:px-[14mm] sm:py-[12mm] print:max-w-none print:rounded-none print:p-0 print:shadow-none">
@@ -197,7 +229,7 @@ export function RecipePrintSheet({
                         <div className="flex items-end gap-[3mm] text-right">
                             <div className="text-[8pt] leading-snug text-[#6b6f6a]">
                                 <p className="font-semibold text-[#1e211f]">Zdroj: {source.label}</p>
-                                <p className="break-all">{sourceDisplay(source.href)}</p>
+                                <p className="break-all">{shortSourceUrl(source.href)}</p>
                             </div>
                             <div
                                 aria-label={`QR kód odkazu na zdroj ${source.label}`}

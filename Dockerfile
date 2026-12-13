@@ -24,6 +24,8 @@ RUN apk add --no-cache ffmpeg \
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
+# Fonts of the recipe PDF (lib/print/recipe-pdf.tsx); the standalone build does not trace them.
+COPY --from=builder /app/assets/fonts ./assets/fonts
 COPY --from=builder /app/drizzle ./drizzle
 # For creating pairing codes: docker compose exec umai node scripts/create-pairing-code.mjs --admin
 COPY --from=builder /app/scripts/create-pairing-code.mjs ./scripts/

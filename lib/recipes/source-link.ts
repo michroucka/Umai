@@ -34,3 +34,13 @@ export function describeSourceLink(sourceUrl: string | null): SourceLink | null 
     const label = kind === "web" ? url.hostname.toLowerCase().replace(/^(www\.|m\.)/, "") : KIND_LABELS[kind];
     return { kind, label, href: url.href };
 }
+
+const SHORT_SOURCE_MAX_LENGTH = 48;
+
+/** The link without the scheme, cut to fit beside the QR code on the printout. */
+export function shortSourceUrl(href: string): string {
+    const url = new URL(href);
+    const path = url.pathname === "/" ? "" : url.pathname;
+    const shown = `${url.hostname}${path}`;
+    return shown.length > SHORT_SOURCE_MAX_LENGTH ? `${shown.slice(0, SHORT_SOURCE_MAX_LENGTH - 1)}…` : shown;
+}
