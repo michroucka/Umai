@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { UmaiKanji } from "@/components/recipes/umai-kanji";
+import { UmaiBowl } from "@/components/recipes/umai-bowl";
 import { saveCookNote } from "@/lib/actions/cook-notes";
 import { COOK_NOTE_MAX_LENGTH } from "@/lib/recipes/cook-note";
 
@@ -20,7 +20,7 @@ type CookNoteProps = {
 export function CookDone(props: CookNoteProps) {
     return (
         <div className="pt-6 text-center">
-            <UmaiKanji className="mx-auto mb-2.5 h-18 w-auto animate-pop text-yuzu" />
+            <UmaiBowl className="mx-auto mb-2.5 h-18 w-auto animate-pop" />
             <h2 className="font-serif text-[2.441rem] leading-tight">Dobrou chuť!</h2>
             <CookNoteForm {...props} />
         </div>
