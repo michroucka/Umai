@@ -132,7 +132,7 @@ async function loadPhoto(image: string | null): Promise<Buffer | null> {
 function UmaiLogo() {
     const height = mm(7);
     return (
-        <Svg viewBox="0 0 765 256" style={{ width: (height * 765) / 256, height }}>
+        <Svg viewBox="0 0 740 256" style={{ width: (height * 740) / 256, height }}>
             {readLogoPaths().map((logoPath, index) => (
                 <G key={index} transform={`translate(${logoPath.translateX} 0)`}>
                     <Path d={logoPath.d} fill={logoPath.fill} />

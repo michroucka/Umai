@@ -1,4 +1,4 @@
-// The 旨 glyph from the Umai logo (public/brand/umai-compact.svg), so the hotovo screen needs no Japanese font.
+// The kanji 旨 ("tasty") drawn as a path, so the hotovo screen needs no Japanese font.
 export function UmaiKanji({ className }: { className?: string }) {
     return (
         <svg viewBox="0 18 172 220" aria-hidden="true" className={className}>
