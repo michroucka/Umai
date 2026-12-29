@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DM_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { requireDevice } from "@/lib/auth/session";
 import { parsePrintPortions } from "@/lib/recipes/print-portions";
@@ -6,6 +7,9 @@ import { sourceQrSvg } from "@/lib/print/source-qr";
 import { loadPrintRecipe } from "@/lib/print/load-print-recipe";
 import { printTitle } from "@/lib/print/print-title";
 import { RecipePrintSheet } from "@/components/recipes/recipe-print-sheet";
+
+// The printout keeps the typeface of its PDF copy (lib/print/recipe-pdf.tsx).
+const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"] });
 
 type PrintPageProps = {
     params: Promise<{ id: string }>;
@@ -27,5 +31,9 @@ export default async function PrintRecipePage({ params, searchParams }: PrintPag
     const portions = parsePrintPortions((await searchParams).portions, recipe.portions);
     const qrSvg = recipe.sourceUrl ? await sourceQrSvg(recipe.sourceUrl) : null;
 
-    return <RecipePrintSheet recipe={recipe} portions={portions} qrSvg={qrSvg} />;
+    return (
+        <div className={dmSans.className}>
+            <RecipePrintSheet recipe={recipe} portions={portions} qrSvg={qrSvg} />
+        </div>
+    );
 }

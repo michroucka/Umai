@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     stepsBelow: { marginTop: mm(6) },
     sectionTitle: { fontWeight: 700, fontSize: 13, marginBottom: mm(2.5) },
     ingredient: {
-        flexDirection: "row",
         paddingVertical: mm(1.2),
         borderBottomWidth: 0.6,
         borderBottomColor: LINE,
@@ -68,16 +67,6 @@ const styles = StyleSheet.create({
         lineHeight: 1.35,
     },
     lastIngredient: { borderBottomWidth: 0 },
-    tickCircle: {
-        width: mm(3.6),
-        height: mm(3.6),
-        marginTop: 1,
-        marginRight: mm(2.5),
-        borderRadius: mm(1.8),
-        borderWidth: 1,
-        borderColor: "#9a9d97",
-    },
-    ingredientText: { flex: 1 },
     bold: { fontWeight: 700 },
     note: { fontSize: 8, color: MUTED },
     step: { flexDirection: "row", marginBottom: mm(3.5) },
@@ -166,13 +155,10 @@ function IngredientRows({ ingredients, portionsFactor }: { ingredients: Ingredie
             wrap={false}
             style={[styles.ingredient, index === ingredients.length - 1 ? styles.lastIngredient : {}]}
         >
-            <View style={styles.tickCircle} />
-            <View style={styles.ingredientText}>
-                <Text>
-                    <Text style={styles.bold}>{scaledQuantity(ingredient, portionsFactor)}</Text> {ingredient.name}
-                </Text>
-                {ingredient.note && <Text style={styles.note}>{scaledPlainText(ingredient.note, portionsFactor)}</Text>}
-            </View>
+            <Text>
+                <Text style={styles.bold}>{scaledQuantity(ingredient, portionsFactor)}</Text> {ingredient.name}
+            </Text>
+            {ingredient.note && <Text style={styles.note}>{scaledPlainText(ingredient.note, portionsFactor)}</Text>}
         </View>
     ));
 }
