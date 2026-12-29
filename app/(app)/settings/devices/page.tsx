@@ -4,8 +4,9 @@ import { requireAdmin } from "@/lib/auth/session";
 import { listDevices } from "@/lib/auth/devices";
 import { formatPragueDateTime } from "@/lib/format-date";
 import { PageTransition } from "@/components/layout/page-transition";
+import { PageSheet } from "@/components/layout/page-sheet";
 import { SettingsHeader } from "@/components/layout/settings-header";
-import { SettingsGroup } from "@/components/layout/settings-group";
+import { SettingsContent, SettingsGroup } from "@/components/layout/settings-group";
 
 export default async function DevicesPage() {
     const currentDevice = await requireAdmin();
@@ -16,15 +17,17 @@ export default async function DevicesPage() {
 
     return (
         <PageTransition>
-            <div className="mx-auto max-w-[760px]">
-                <SettingsHeader title="Zařízení" backHref="/settings" />
-                <SettingsGroup title="Spárovaná zařízení">
-                    <DeviceList devices={devices} currentDeviceId={currentDevice.id} />
-                </SettingsGroup>
-                <SettingsGroup title="Nové zařízení">
-                    <PairingCodeForm />
-                </SettingsGroup>
-            </div>
+            <SettingsHeader title="Zařízení" backHref="/settings" />
+            <PageSheet>
+                <SettingsContent>
+                    <SettingsGroup title="Spárovaná zařízení">
+                        <DeviceList devices={devices} currentDeviceId={currentDevice.id} />
+                    </SettingsGroup>
+                    <SettingsGroup title="Nové zařízení">
+                        <PairingCodeForm deviceCount={devices.length} />
+                    </SettingsGroup>
+                </SettingsContent>
+            </PageSheet>
         </PageTransition>
     );
 }

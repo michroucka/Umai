@@ -36,7 +36,7 @@ function renderRecipe(recipe = pancakes, shoppingEntry: ShoppingEntry | null = n
     render(<Recipe recipe={recipe} shoppingEntry={shoppingEntry} />);
 }
 
-// The shown count sits in an <output> (role "status"), followed by the plural word, e.g. "5porcí".
+// The shown count sits in an <output> (role "status"), followed by the plural word, e.g. "5 porcí".
 function shownPortions() {
     return screen.getByRole("status").textContent ?? "";
 }
@@ -61,7 +61,7 @@ describe("Recipe portions", () => {
     it("starts with the recipe's portions and its stored amounts", () => {
         renderRecipe();
 
-        expect(shownPortions()).toBe("4porce");
+        expect(shownPortions()).toBe("4 porce");
         expect(ingredientQuantity("Mouka")).toBe("500 g");
         expect(ingredientQuantity("Mléko")).toBe("500 ml");
         expect(ingredientQuantity("Sůl")).toBe("dle chuti");
@@ -70,7 +70,7 @@ describe("Recipe portions", () => {
     it("starts with the portions in the shopping list when the recipe is there", () => {
         renderRecipe(pancakes, { portions: 6, skippedIngredientIds: [] });
 
-        expect(shownPortions()).toBe("6porcí");
+        expect(shownPortions()).toBe("6 porcí");
         expect(ingredientQuantity("Mouka")).toBe("750 g");
         expect(screen.getByRole("button", { name: "V nákupu" })).toBeTruthy();
     });
@@ -86,7 +86,7 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().more);
 
-        expect(shownPortions()).toBe("5porcí");
+        expect(shownPortions()).toBe("5 porcí");
         expect(ingredientQuantity("Mouka")).toBe("625 g");
         expect(ingredientQuantity("Mléko")).toBe("625 ml");
         expect(ingredientNote("nebo 125 ml smetany")).toBeTruthy();
@@ -98,7 +98,7 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().fewer);
 
-        expect(shownPortions()).toBe("3porce");
+        expect(shownPortions()).toBe("3 porce");
         expect(ingredientQuantity("Mouka")).toBe("375 g");
     });
 
@@ -107,7 +107,7 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().fewer);
 
-        expect(shownPortions()).toBe("1porce");
+        expect(shownPortions()).toBe("1 porce");
         expect(ingredientQuantity("Mouka")).toBe("250 g");
     });
 
@@ -123,7 +123,7 @@ describe("Recipe portions", () => {
 
         await userEvent.setup().click(portionButtons().more);
 
-        expect(shownPortions()).toBe("99porcí");
+        expect(shownPortions()).toBe("99 porcí");
         expect(portionButtons().more.disabled).toBe(true);
     });
 });

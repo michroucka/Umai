@@ -1,5 +1,6 @@
-import { HomeHeader } from "@/components/layout/home-header";
+import { HomeTitle, HomeTopBar, homeToolsClass } from "@/components/layout/home-header";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
+import { recipeGridClass } from "@/components/recipes/recipe-card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PLACEHOLDER_CARD_COUNT = 6;
@@ -7,19 +8,20 @@ const PLACEHOLDER_CARD_COUNT = 6;
 export default function HomeLoading() {
     return (
         <PageSkeleton>
-            <div className="lg:max-w-280 lg:mx-auto">
-                <HomeHeader />
-                <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-x-4">
-                    <Skeleton className="h-13 rounded-2xl" />
-                    <Skeleton className="mt-4.5 h-17 rounded-card lg:mt-0 lg:h-13" />
+            <div className="mx-auto w-full max-w-300">
+                <HomeTopBar />
+                <div className={homeToolsClass}>
+                    <HomeTitle />
+                    <Skeleton className="h-13.5 rounded-full" />
+                    <Skeleton className="mt-1.5 h-24 rounded-card md:mt-0 md:h-18" />
                 </div>
-                <Skeleton className="mt-8 mb-4 h-7 w-44" />
-                <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] md:gap-x-5 md:gap-y-7">
+                <Skeleton className="mt-7 mb-3.5 h-7 w-44" />
+                <div className={recipeGridClass}>
                     {Array.from({ length: PLACEHOLDER_CARD_COUNT }, (_, index) => (
                         <div key={index}>
-                            <Skeleton className="aspect-4/3 rounded-card" />
-                            <Skeleton className="mt-2.5 h-5 w-4/5" />
-                            <Skeleton className="mt-1.5 h-3.5 w-1/2" />
+                            <Skeleton className="aspect-6/5 rounded-card md:aspect-4/3" />
+                            <Skeleton className="mt-2.5 h-6 w-4/5" />
+                            <Skeleton className="mt-1.5 h-4 w-1/2" />
                         </div>
                     ))}
                 </div>

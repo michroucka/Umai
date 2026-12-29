@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
-import { Icon, IconBook2, IconPlus, IconSettings, IconShoppingCart } from "@tabler/icons-react";
+import { Icon, IconBook2, IconPlus, IconAdjustmentsHorizontal, IconShoppingCart } from "@tabler/icons-react";
 import Image from "next/image";
+import { usePageHasActionBar } from "@/hooks/use-page-has-action-bar";
 
 type NavbarItem = {
     href: string;
@@ -36,7 +37,7 @@ const NAVBAR_ITEMS: NavbarItem[] = [
     {
         href: "/settings",
         label: "Nastavení",
-        Icon: IconSettings,
+        Icon: IconAdjustmentsHorizontal,
         isActive: (path) => path.startsWith("/settings"),
         hideOnMobile: true,
     },
@@ -44,41 +45,39 @@ const NAVBAR_ITEMS: NavbarItem[] = [
 
 export function Navbar() {
     const path = usePathname();
+    const isReplacedByActionBar = usePageHasActionBar();
 
     return (
         <nav
             aria-label="Hlavní navigace"
             className={cn(
-                "fixed inset-x-3 bottom-(--tab-bar-bottom) z-50 h-(--tab-bar-height) p-1.5",
-                "rounded-tab-bar bg-slate/82 shadow-tab-bar backdrop-blur-tab-bar backdrop-saturate-120",
-                // Safari does not clip the backdrop filter of a view transition snapshot to the rounded corners,
-                // so during a transition the blur moves to ::view-transition-group(navbar) in globals.css
-                "max-md:view-transitioning:backdrop-filter-none",
-                "md:sticky md:inset-x-auto md:top-(--status-bar-strip) md:bottom-auto md:flex md:h-[calc(100dvh-var(--status-bar-strip))] md:flex-col md:gap-7 md:px-3 md:py-5.5",
-                "md:rounded-none md:border-r md:border-line md:bg-ink-deep md:shadow-none md:backdrop-blur-none",
-                "lg:gap-9 lg:px-4.5 lg:py-7",
+                "fixed inset-x-0 bottom-0 z-50 h-(--tab-bar-clearance) bg-nori-deep px-2 pt-2",
+                isReplacedByActionBar && "max-md:hidden",
+                "md:sticky md:inset-x-auto md:top-(--status-bar-strip) md:bottom-auto md:flex md:h-[calc(100dvh-var(--status-bar-strip))] md:flex-col md:gap-6 md:px-2.5 md:py-7.5",
+                "lg:px-4.5",
             )}
             style={{ viewTransitionName: "navbar" }}
         >
-            <Link href="/" className="hidden md:flex lg:px-3.5" transitionTypes={["nav-fade"]}>
-                <Image src="/brand/umai-horizontal.svg" alt="Umai" width={144} height={48} className="w-full lg:w-29" />
+            <Link href="/" className="hidden md:block lg:px-3.5" transitionTypes={["nav-fade"]}>
+                <Image src="/brand/umai-horizontal.svg" alt="Umai" width={139} height={48} className="w-full lg:w-33" />
             </Link>
-            <ul className="grid grid-cols-3 md:grid-cols-1 md:auto-rows-[64px] md:gap-1.5 lg:auto-rows-[52px]">
+            <ul className="grid grid-cols-3 md:grid-cols-1 md:gap-1.5">
                 {NAVBAR_ITEMS.map((item) => (
                     <li key={item.href} className={cn(item.hideOnMobile && "hidden md:block")}>
                         <Link
                             href={item.href}
                             aria-current={item.isActive(path) ? "page" : undefined}
                             className={cn(
-                                "group flex flex-col items-center gap-0.75 rounded-[20px] pt-2.25 pb-1.75",
-                                "text-[0.74rem] font-medium text-rice-dim",
-                                "aria-[current=page]:bg-nori aria-[current=page]:text-rice",
-                                "md:h-full md:justify-center md:rounded-2xl md:hover:text-rice",
-                                "lg:flex-row lg:justify-start lg:gap-3.5 lg:px-4 lg:py-0 lg:text-[0.98rem]",
+                                "group flex flex-col items-center gap-0.75 rounded-2xl text-[0.8rem] font-bold text-rice",
+                                "md:py-1.5",
+                                "lg:h-13.5 lg:flex-row lg:gap-3.5 lg:rounded-full lg:px-4.5 lg:py-0 lg:text-[1.1rem]",
+                                "lg:hover:bg-nori lg:aria-[current=page]:bg-yuzu lg:aria-[current=page]:text-ink",
                             )}
                             transitionTypes={["nav-fade"]}
                         >
-                            <item.Icon className="shrink-0 group-aria-[current=page]:text-nori-light" size={22} />
+                            <span className="grid h-8.5 w-15.5 shrink-0 place-items-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-yuzu group-aria-[current=page]:text-ink lg:w-auto">
+                                <item.Icon size={23} />
+                            </span>
                             <span className="leading-[1.3]">{item.label}</span>
                         </Link>
                     </li>

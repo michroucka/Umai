@@ -4,10 +4,16 @@ import { RecipeWithTags } from "@/lib/types";
 import { cn, formatPrepTime, pluralize } from "@/lib/utils";
 import Link from "next/link";
 import { CSSProperties, ReactNode, useRef } from "react";
+import { longestWordWidth } from "@/lib/recipes/longest-word-width";
 import { PHOTO_MORPH_MS, PHOTO_MORPH_NAME, startPhotoMorph } from "@/lib/recipes/photo-morph";
 import { RecipePhoto } from "@/components/recipes/recipe-photo";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { FavoriteButton } from "@/components/recipes/favorite-button";
+
+export const recipeGridClass =
+    "grid grid-cols-2 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] md:gap-x-5 md:gap-y-6.5";
+
+const photoLabelClass = "absolute left-2 rounded-full bg-rice px-2.5 py-0.5 text-[0.8rem] font-bold text-ink";
 
 // Cards rise one after another, but only the first screenful waits its turn: with the full delay, the 60th card
 // would stay invisible for almost 3 s while someone scrolls down to it.
@@ -43,47 +49,38 @@ export function RecipeCard({
             <Link
                 href={`/recipes/${recipe.id}`}
                 transitionTypes={["nav-forward"]}
-                className="group block"
+                className="group @container block"
                 onClick={morphPhotoIntoDetail}
             >
                 <div
                     ref={photoRef}
-                    className="relative aspect-4/3 rounded-card overflow-hidden shadow-photo transition-transform duration-300 ease-spring group-active:scale-97 lg:group-hover/card:-translate-y-0.75 lg:will-change-transform"
+                    className="relative aspect-6/5 overflow-hidden rounded-card transition-transform duration-300 ease-spring group-active:scale-97 md:aspect-4/3 lg:group-hover/card:-translate-y-0.75 lg:will-change-transform"
                 >
                     <RecipePhoto src={recipe.image} id={recipe.id} size="thumb" />
-                    {photoLabel && (
-                        <span className="absolute top-2 left-2 rounded-full bg-rice/90 px-2 py-0.5 text-[0.72rem] font-semibold text-ink">
-                            {photoLabel}
-                        </span>
-                    )}
-                    {recipe.needsReview && (
-                        <span className="absolute bottom-2 left-2 rounded-full bg-rice/90 px-2 py-0.5 text-[0.72rem] font-semibold text-ink">
-                            Ke kontrole
-                        </span>
-                    )}
+                    {photoLabel && <span className={cn(photoLabelClass, "top-2")}>{photoLabel}</span>}
+                    {recipe.needsReview && <span className={cn(photoLabelClass, "bottom-2")}>Ke kontrole</span>}
                 </div>
-                {/* The photo above is positioned, so it paints over plain blocks; relative keeps its shadow under the title. */}
-                <div className="relative">
-                    <h3 className="font-serif text-[1.15rem] leading-[1.15] mt-2.5 text-balance">{recipe.name}</h3>
-                    <div className="text-[0.8rem] text-rice-dim mt-1 flex gap-2 items-center">
-                        {!!recipe.prepTime && (
-                            <>
-                                <span>{formatPrepTime(recipe.prepTime)}</span>
-                                <span aria-hidden>·</span>
-                            </>
-                        )}
-                        <span>
-                            {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
-                        </span>
-                    </div>
-                </div>
+                <h3
+                    style={{ "--longest-word": longestWordWidth(recipe.name) } as CSSProperties}
+                    className="mt-2 font-display text-[clamp(.85rem,calc(90cqw/var(--longest-word)),1.25rem)] leading-[1.25] wrap-break-word"
+                >
+                    {recipe.name}
+                </h3>
+                <p className="mt-0.5 text-[.95rem] leading-snug text-muted-foreground">
+                    {[
+                        recipe.prepTime ? formatPrepTime(recipe.prepTime) : null,
+                        `${recipe.portions} ${pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}`,
+                    ]
+                        .filter(Boolean)
+                        .join(", ")}
+                </p>
             </Link>
             {/* Outside the link: a button inside an <a> is invalid and its tap would also open the recipe.
                 The hover lift therefore hangs on the wrapper (group/card), so the heart rises with the photo. */}
             <FavoriteButton
                 recipeId={recipe.id}
                 favorite={recipe.favorite}
-                className="absolute top-2 right-2 size-9 duration-300 lg:group-hover/card:-translate-y-0.75"
+                className="absolute top-2 right-2 size-9.5 bg-nori duration-300 after:absolute after:-inset-1.5 hover:bg-nori-deep lg:group-hover/card:-translate-y-0.75"
             />
         </div>
     );

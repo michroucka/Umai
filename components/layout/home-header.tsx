@@ -1,24 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
 import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
 
-export function HomeHeader() {
+export function HomeTopBar() {
     return (
-        <>
-            <header className="flex items-center justify-between pt-5 md:hidden">
-                <Image src="/brand/umai-horizontal.svg" alt="Umai" width={144} height={48} className="w-auto h-7.5" />
-                <Link
-                    className="size-11 rounded-full grid place-items-center bg-slate text-rice transition-transform duration-200 ease-spring active:scale-90"
-                    aria-label="Nastavení"
-                    href="/settings"
-                    transitionTypes={["nav-forward"]}
-                >
-                    <IconAdjustmentsHorizontal size={22} />
+        <header className="flex items-center justify-between pt-5 md:hidden">
+            <Image src="/brand/umai-horizontal.svg" alt="Umai" width={139} height={48} className="h-9 w-auto" />
+            <Button variant="secondary" size="icon-lg" asChild>
+                <Link aria-label="Nastavení" href="/settings" transitionTypes={["nav-forward"]}>
+                    <IconAdjustmentsHorizontal />
                 </Link>
-            </header>
-            <h1 className="font-serif text-[2.441rem] leading-[1.05] mt-5.5 mb-4.5 md:mt-9 lg:text-5xl">
-                Co dnes uvaříme?
-            </h1>
-        </>
+            </Button>
+        </header>
+    );
+}
+
+// Title, search and the random pick: a column on phones, one row on wide screens.
+export const homeToolsClass =
+    "grid gap-y-3 md:grid-cols-[minmax(0,1fr)_280px] md:items-center md:gap-x-5 md:pt-7.5 xl:grid-cols-[auto_minmax(0,1fr)_322px] xl:gap-x-7";
+
+export function HomeTitle() {
+    return (
+        <h1 className="mt-4 font-display text-[3.4rem] leading-[1.1] md:col-span-2 md:mt-0 md:text-[4rem] xl:col-span-1">
+            Recepty
+        </h1>
     );
 }

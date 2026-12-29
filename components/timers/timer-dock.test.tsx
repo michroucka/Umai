@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CookTimers } from "@/components/recipes/cook-timers";
+import { CookTimerButton, CookTimerList } from "@/components/recipes/cook-timers";
 import { TimerDock } from "@/components/timers/timer-dock";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { useCountdown, type Countdown, type CountdownSnapshot } from "@/hooks/use-countdown";
@@ -69,7 +69,12 @@ function savedTimer(snapshot: CountdownSnapshot): Timer {
 function App({ cooking }: { cooking: boolean }) {
     return (
         <TimersProvider>
-            {cooking && <CookTimers recipe={pancakes} />}
+            {cooking && (
+                <>
+                    <CookTimerList recipeId={pancakes.id} />
+                    <CookTimerButton recipe={pancakes} />
+                </>
+            )}
             <TimerDock />
         </TimersProvider>
     );
@@ -194,7 +199,8 @@ describe("TimerDock", () => {
 
         render(
             <TimersProvider>
-                <CookTimers recipe={pancakes} />
+                <CookTimerList recipeId={pancakes.id} />
+                <CookTimerButton recipe={pancakes} />
             </TimersProvider>,
         );
 
@@ -203,7 +209,7 @@ describe("TimerDock", () => {
 
     describe("position", () => {
         const aboveTabBar = "bottom-[calc(var(--tab-bar-clearance)+0.875rem)]";
-        const aboveActionBar = "bottom-[calc(var(--tab-bar-clearance)+5.75rem)]";
+        const aboveActionBar = "bottom-[calc(var(--action-bar-clearance)+0.875rem)]";
 
         it.each([
             ["the recipe list", "/", "", aboveTabBar],

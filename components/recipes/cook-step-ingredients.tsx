@@ -1,45 +1,38 @@
 import { Ingredient } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { IngredientAmount } from "@/components/recipes/recipe-ingredient-list";
+import { cn } from "@/lib/utils";
 
 export function CookStepIngredients({
     ingredients,
     portionsFactor,
     className,
-    itemClassName,
+    headingClassName,
     emptyMessage,
-    shouldIgnoreTap,
 }: {
     ingredients: Ingredient[];
     portionsFactor: number;
     className?: string;
-    itemClassName?: string;
+    headingClassName?: string;
     emptyMessage?: string;
-    shouldIgnoreTap?: () => boolean;
 }) {
     return (
         <section className={className}>
-            <h3 className="text-[.8rem] font-medium uppercase tracking-widest text-rice-dim">V tomto kroku</h3>
+            <h3 className={cn("mb-1 text-[1.25rem] leading-tight font-extrabold text-leaf", headingClassName)}>
+                V tomto kroku
+            </h3>
             {ingredients.length === 0 ? (
-                <p className="mt-2 text-[.9rem] text-rice-dim">{emptyMessage}</p>
+                <p className="text-[1.05rem]">{emptyMessage}</p>
             ) : (
-                <ul className="mt-2 grid gap-2">
+                <ul>
                     {ingredients.map((ingredient) => (
                         <li
                             key={ingredient.id}
-                            className={cn(
-                                "flex justify-between gap-3 rounded-[14px] px-3.5 py-3 text-[1.05rem]",
-                                itemClassName,
-                            )}
+                            className="flex min-h-11.5 items-center justify-between gap-3 py-1 text-[1.25rem] leading-tight font-semibold"
                         >
-                            <span>{ingredient.name}</span>
-                            <b className="tabular-nums">
-                                <IngredientAmount
-                                    ingredient={ingredient}
-                                    portionsFactor={portionsFactor}
-                                    shouldIgnoreTap={shouldIgnoreTap}
-                                />
-                            </b>
+                            <span className="min-w-0 wrap-break-word">{ingredient.name}</span>
+                            <span className="shrink-0 font-display text-[1.2rem] leading-tight">
+                                <IngredientAmount ingredient={ingredient} portionsFactor={portionsFactor} />
+                            </span>
                         </li>
                     ))}
                 </ul>

@@ -1,7 +1,8 @@
-import { IconCheck } from "@tabler/icons-react";
+import { DoneStrike } from "@/components/brand/chopsticks";
 import { Ingredient } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { scaledQuantity } from "@/lib/recipes/ingredient-quantity";
+import { amountColumnClass } from "@/components/recipes/recipe-ingredient-list";
 import { ScalableText } from "@/components/recipes/scalable-text";
 
 export function CookIngredientChecklist({
@@ -21,47 +22,34 @@ export function CookIngredientChecklist({
         <ul>
             {ingredients.map((ingredient) => {
                 const isChecked = checkedIds.has(ingredient.id);
+                const isInCurrentStep = highlightedIds.has(ingredient.id);
                 return (
-                    <li key={ingredient.id} className="border-b border-line last:border-b-0">
+                    <li key={ingredient.id}>
                         <button
                             type="button"
                             role="checkbox"
                             aria-checked={isChecked}
                             onClick={() => onToggle(ingredient.id)}
-                            className="flex w-full items-center gap-3.5 py-3.25 text-left"
+                            className="relative isolate flex min-h-12 w-full items-baseline gap-3 py-3 text-left text-[1.2rem] leading-tight font-semibold focus-visible:outline-3 focus-visible:outline-ring"
                         >
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    "grid size-6.5 shrink-0 place-items-center rounded-full border-2 border-line transition-[background-color,border-color] duration-250",
-                                    isChecked && "border-nori-light bg-nori-light",
-                                )}
-                            >
-                                <IconCheck
-                                    className={cn(
-                                        "size-3.75 stroke-3 text-ink transition-transform duration-300 ease-spring",
-                                        isChecked ? "scale-100" : "scale-0",
-                                    )}
-                                />
-                            </span>
-                            <span
-                                className={cn(
-                                    "w-26 shrink-0 font-bold tabular-nums wrap-break-word transition-opacity duration-300",
-                                    isChecked && "line-through decoration-rice-dim opacity-45",
-                                )}
-                            >
+                            <span className={amountColumnClass(ingredient.unit)}>
                                 {scaledQuantity(ingredient, portionsFactor)}
                             </span>
-                            <span
-                                className={cn(
-                                    "min-w-0 flex-1 transition-opacity duration-300",
-                                    highlightedIds.has(ingredient.id) && "text-yuzu",
-                                    isChecked && "line-through decoration-rice-dim opacity-45",
-                                )}
-                            >
-                                {ingredient.name}
+                            <span className="min-w-0 flex-1">
+                                <span
+                                    className={cn(
+                                        "relative inline-block max-w-full wrap-break-word",
+                                        isInCurrentStep && !isChecked && "-mx-2 rounded-lg bg-yuzu px-2 py-0.5",
+                                    )}
+                                >
+                                    <DoneStrike
+                                        done={isChecked}
+                                        className="top-1/2 -left-[calc(6.5rem+var(--sheet-x))] w-[calc(100%+6.5rem+var(--sheet-x)+0.75rem)] -translate-y-1/2"
+                                    />
+                                    {ingredient.name}
+                                </span>
                                 {ingredient.note && (
-                                    <span className="block text-[.8rem] text-rice-dim">
+                                    <span className="mt-0.5 block text-[.95rem] leading-snug font-normal text-muted-foreground">
                                         <ScalableText
                                             text={ingredient.note}
                                             factor={portionsFactor}

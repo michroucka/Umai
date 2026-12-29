@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { startTransition, useOptimistic, useRef, useTransition } from "react";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
+import { DoneStrike } from "@/components/brand/chopsticks";
+import { PageSheet } from "@/components/layout/page-sheet";
+import { Button } from "@/components/ui/button";
 import {
     addOwnShoppingItem,
     clearCheckedShoppingItems,
@@ -10,6 +13,7 @@ import {
     setShoppingItemsChecked,
 } from "@/lib/actions/shopping";
 import { mergeShoppingItems, type ShoppingRow } from "@/lib/shopping/merge-items";
+import { groupShoppingRows } from "@/lib/shopping/group-rows";
 import { PORTIONS_PLURAL_FORMS } from "@/lib/recipes/portions";
 import { OwnItemForm } from "@/components/shopping/own-item-form";
 import { cn, pluralize } from "@/lib/utils";
@@ -29,6 +33,7 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
     const nextTemporaryId = useRef(-1);
 
     const rows = mergeShoppingItems(optimisticItems, recipes);
+    const { own, byRecipe, shared } = groupShoppingRows(rows, recipes, optimisticItems);
     const hasCheckedRow = rows.some((row) => row.checked);
 
     function toggleRow(row: ShoppingRow) {
@@ -87,117 +92,110 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
     }
 
     return (
-        <div className="mt-5 flex flex-col gap-7">
+        <>
             <OwnItemForm onAdd={addOwnItem} />
 
-            {recipes.length > 0 && (
-                <section>
-                    <h2 className="font-serif text-[1.5625rem] mb-2">Recepty</h2>
-                    <ul>
-                        {recipes.map((recipe) => (
-                            <li
-                                key={recipe.recipeId}
-                                className="flex items-center gap-3 py-1.5 border-b border-line last:border-b-0"
-                            >
-                                <div className="flex-1 min-w-0">
-                                    <Link href={`/recipes/${recipe.recipeId}`} className="font-bold">
-                                        {recipe.name}
-                                    </Link>
-                                    <p className="text-[.8rem] text-rice-dim">
-                                        {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
-                                    </p>
-                                </div>
+            <PageSheet className="pt-4">
+                <div className="flex w-full max-w-[680px] flex-col gap-5">
+                    {own.length > 0 && <ShoppingRows rows={own} onToggle={toggleRow} />}
+
+                    {byRecipe.map(({ recipe, rows: recipeRows }) => (
+                        <section key={recipe.recipeId}>
+                            <div className="flex items-center gap-3">
+                                <h2 className="min-w-0 flex-1 text-[1.2rem] leading-tight font-extrabold text-leaf wrap-break-word">
+                                    <Link href={`/recipes/${recipe.recipeId}`}>{recipe.name}</Link>
+                                </h2>
+                                <span className="shrink-0">
+                                    {recipe.portions} {pluralize(recipe.portions, PORTIONS_PLURAL_FORMS)}
+                                </span>
                                 <button
                                     type="button"
                                     aria-label={`Odebrat ${recipe.name} z nákupu`}
                                     disabled={isPending}
                                     onClick={() => removeRecipe(recipe.recipeId)}
-                                    className="-mr-2.25 grid size-11 shrink-0 place-items-center text-rice-dim disabled:opacity-45"
+                                    className="-mr-3 -ml-2 grid size-11 shrink-0 place-items-center disabled:opacity-45"
                                 >
                                     <IconX className="size-5" />
                                 </button>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
+                            </div>
+                            <ShoppingRows rows={recipeRows} onToggle={toggleRow} />
+                        </section>
+                    ))}
 
-            {rows.length > 0 && (
-                <section>
-                    <ul>
-                        {rows.map((row) => (
-                            <li key={row.key} className="border-b border-line last:border-b-0">
-                                <ShoppingRowButton row={row} onToggle={() => toggleRow(row)} />
-                            </li>
-                        ))}
-                    </ul>
+                    {shared.length > 0 && (
+                        <section>
+                            <h2 className="flex min-h-11 items-center text-[1.2rem] leading-tight font-extrabold text-leaf">
+                                Do víc receptů
+                            </h2>
+                            <ShoppingRows rows={shared} onToggle={toggleRow} showRecipeNames />
+                        </section>
+                    )}
+
                     {hasCheckedRow && (
-                        <div className="mt-3 flex justify-end">
-                            <button
-                                type="button"
-                                disabled={isPending}
-                                onClick={clearChecked}
-                                className="-mr-2 min-h-11 px-2 text-sm text-rice-dim disabled:opacity-45"
-                            >
-                                Smazat odškrtnuté
-                            </button>
+                        <Button variant="field" disabled={isPending} onClick={clearChecked} className="mt-1 self-start">
+                            Smazat odškrtnuté
+                        </Button>
+                    )}
+
+                    {rows.length === 0 && recipes.length === 0 && (
+                        <div className="py-10">
+                            <h2 className="mb-2 font-display text-[1.6rem] leading-[1.2]">Seznam je prázdný</h2>
+                            <p className="text-[1.05rem]">
+                                Přidej položku nahoře nebo recept tlačítkem Do nákupu v jeho detailu.
+                            </p>
                         </div>
                     )}
-                </section>
-            )}
-
-            {rows.length === 0 && recipes.length === 0 && (
-                <div className="text-center py-14 px-3 text-rice-dim">
-                    <h2 className="font-serif text-rice text-[1.5625rem] mb-1.5">Seznam je prázdný</h2>
-                    <p>Přidej položku nahoře nebo recept tlačítkem Do nákupu v jeho detailu.</p>
                 </div>
-            )}
-        </div>
+            </PageSheet>
+        </>
     );
 }
 
-function ShoppingRowButton({ row, onToggle }: { row: ShoppingRow; onToggle: () => void }) {
-    const checkedTextClass = row.checked && "line-through decoration-rice-dim opacity-45";
+function ShoppingRows({
+    rows,
+    onToggle,
+    showRecipeNames = false,
+}: {
+    rows: ShoppingRow[];
+    onToggle: (row: ShoppingRow) => void;
+    showRecipeNames?: boolean;
+}) {
     return (
-        <button
-            type="button"
-            role="checkbox"
-            aria-checked={row.checked}
-            onClick={onToggle}
-            className="flex w-full items-center gap-3.5 py-3.25 text-left"
-        >
-            <span
-                aria-hidden="true"
-                className={cn(
-                    "grid size-6.5 shrink-0 place-items-center rounded-full border-2 border-line transition-[background-color,border-color] duration-250",
-                    row.checked && "border-nori-light bg-nori-light",
-                )}
-            >
-                <IconCheck
-                    className={cn(
-                        "size-3.75 stroke-3 text-ink transition-transform duration-300 ease-spring",
-                        row.checked ? "scale-100" : "scale-0",
-                    )}
-                />
-            </span>
-            <span className="flex-1 min-w-0">
-                <span className={cn("block transition-opacity duration-300", checkedTextClass)}>
-                    {row.name}
-                    {row.quantity && (
-                        <span className="ml-2 font-bold tabular-nums whitespace-nowrap">{row.quantity}</span>
-                    )}
-                </span>
-                {row.recipeNames.length > 0 && (
-                    <span
-                        className={cn(
-                            "block text-[.8rem] text-rice-dim transition-opacity duration-300",
-                            row.checked && "opacity-45",
-                        )}
+        <ul>
+            {rows.map((row) => (
+                <li key={row.key}>
+                    <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={row.checked}
+                        onClick={() => onToggle(row)}
+                        className="relative isolate flex min-h-13 w-full items-center gap-3 py-1.5 text-left text-[1.3rem] leading-tight font-bold focus-visible:outline-3 focus-visible:outline-ring"
                     >
-                        {row.recipeNames.join(", ")}
-                    </span>
-                )}
-            </span>
-        </button>
+                        <span className="min-w-0 flex-1">
+                            <span className="relative inline-block max-w-full wrap-break-word">
+                                <DoneStrike
+                                    done={row.checked}
+                                    className="top-1/2 -left-(--sheet-x) w-[calc(100%+var(--sheet-x)+1.75rem)] -translate-y-1/2"
+                                />
+                                {row.name}
+                            </span>
+                            {row.recipeNames.length > 0 && (
+                                <span
+                                    className={cn(
+                                        "block text-[.95rem] leading-snug font-normal",
+                                        !showRecipeNames && "sr-only",
+                                    )}
+                                >
+                                    {row.recipeNames.join(", ")}
+                                </span>
+                            )}
+                        </span>
+                        {row.quantity && (
+                            <span className="shrink-0 font-display text-[1.25rem] leading-tight">{row.quantity}</span>
+                        )}
+                    </button>
+                </li>
+            ))}
+        </ul>
     );
 }

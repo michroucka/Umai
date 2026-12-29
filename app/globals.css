@@ -5,69 +5,46 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant view-transitioning (:root:active-view-transition &);
 
-/* Umai brand: dark-only. Palette: ink #1E211F, slate #2A302C, rice #F4F1EA,
-   nori light #94BFA2, yuzu #E8B931, nori #2F4A3A. Source: graphic-design/recepty/kit */
+/* Umai brand: a nori green ground with cream sheets on it (`surface-sheet` below), yellow for "now": the main button,
+   the current step, a done item. No shadows, gradients or hairlines. */
 :root,
 .dark {
   color-scheme: dark;
-  --background: #1e211f;
+  --background: #2f4a3a;
   --foreground: #f4f1ea;
-  --card: #2a302c;
+  --card: #22372b;
   --card-foreground: #f4f1ea;
-  --popover: #2a302c;
+  --popover: #22372b;
   --popover-foreground: #f4f1ea;
   --primary: #e8b931;
-  --primary-foreground: #1e211f;
-  --secondary: #2f4a3a;
+  --primary-foreground: #1b2a20;
+  --secondary: #22372b;
   --secondary-foreground: #f4f1ea;
-  --muted: #3a413c;
-  --muted-foreground: #b5b4ae;
-  --accent: #2f4a3a;
+  --muted: #22372b;
+  --muted-foreground: #d3ddcf;
+  --accent: #22372b;
   --accent-foreground: #f4f1ea;
-  --destructive: oklch(0.6368 0.2078 25.3313);
-  --destructive-foreground: #f4f1ea;
-  --border: #3a413c;
-  --input: #3a413c;
+  --destructive: #f2a596;
+  --destructive-foreground: #1b2a20;
+  --border: #4d6a59;
+  --input: #22372b;
   --ring: #e8b931;
-  --chart-1: #e8b931;
-  --chart-2: #94bfa2;
-  --chart-3: #f4f1ea;
-  --chart-4: #2f4a3a;
-  --chart-5: #a57f12;
-  --sidebar: #181b19;
-  --sidebar-foreground: #f4f1ea;
-  --sidebar-primary: #e8b931;
-  --sidebar-primary-foreground: #1e211f;
-  --sidebar-accent: #2a302c;
-  --sidebar-accent-foreground: #f4f1ea;
-  --sidebar-border: #3a413c;
-  --sidebar-ring: #e8b931;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-dm-serif-display), Georgia, ui-serif, serif;
+  --field: #22372b;
+  --field-hover: #1c2f24;
+  --leaf: #a9c9b3;
+  --font-sans: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
-  --radius: 0.8rem;
+  --radius: 1rem;
   --tab-bar-height: 4.25rem;
-  --tab-bar-offset: 0.875rem;
-  /* space the floating tab bar takes from the bottom edge; content pads by this so nothing hides under it.
-     Like native iOS floating tab bars it sits inside the home indicator area instead of above it. */
-  --tab-bar-bottom: max(var(--tab-bar-offset), calc(env(safe-area-inset-bottom) - 0.75rem));
+  /* The bar reaches the screen edge; its content sits partly inside the home indicator area, like native tab bars. */
+  --tab-bar-bottom: max(0.5rem, calc(env(safe-area-inset-bottom) - 0.75rem));
+  /* space the tab bar takes from the bottom edge; content pads by this so nothing hides under it */
   --tab-bar-clearance: calc(var(--tab-bar-height) + var(--tab-bar-bottom));
+  /* the same for the bar with the page's main button, which replaces the tab bar on the detail and the forms */
+  --action-bar-bottom: max(1.125rem, calc(env(safe-area-inset-bottom) - 0.25rem));
+  --action-bar-clearance: calc(4.75rem + var(--action-bar-bottom));
   /* height of the opaque strip under the status bar (StatusBarStrip in app/layout.tsx); 0 in desktop browsers */
   --status-bar-strip: env(safe-area-inset-top);
-  --shadow-x: 0px;
-  --shadow-y: 10px;
-  --shadow-blur: 24px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.6;
-  --shadow-color: #000000;
-  --shadow-2xs: 0px 10px 24px 0px hsl(0 0% 0% / 0.3);
-  --shadow-xs: 0px 10px 24px 0px hsl(0 0% 0% / 0.3);
-  --shadow-sm: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 1px 2px -1px hsl(0 0% 0% / 0.6);
-  --shadow: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 1px 2px -1px hsl(0 0% 0% / 0.6);
-  --shadow-md: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 2px 4px -1px hsl(0 0% 0% / 0.6);
-  --shadow-lg: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 4px 6px -1px hsl(0 0% 0% / 0.6);
-  --shadow-xl: 0px 10px 24px 0px hsl(0 0% 0% / 0.6), 0px 8px 10px -1px hsl(0 0% 0% / 0.6);
-  --shadow-2xl: 0px 10px 24px 0px hsl(0 0% 0% / 1.5);
 }
 
 /* The strip only stops the iOS blur if it has some height, and an installed app may report a top inset of 0. */
@@ -79,34 +56,19 @@
   }
 }
 
-/* Concept C tokens from the redesign mockup: https://claude.ai/artifact/JKMw61zUFMBETBAKBMjymY */
 @theme {
-  --color-ink: #1e211f;
-  --color-ink-deep: #151816;
-  --color-slate: #2a302c;
-  --color-slate-hi: #333a35;
-  --color-line: #3a413c;
+  --color-ink: #1b2a20;
   --color-rice: #f4f1ea;
-  --color-rice-dim: #b5b4ae;
   --color-nori: #2f4a3a;
-  --color-nori-light: #94bfa2;
+  --color-nori-deep: #22372b;
+  --color-sage: #7c9a88;
   --color-yuzu: #e8b931;
-  --color-yuzu-soft: rgb(232 185 49 / 0.14);
-  --color-danger: #e5776b;
-  --color-plate: #dcd6c8;
-  --color-plate-rim: #c4bcaa;
 
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
-  --radius-card: 18px;
-  --radius-sheet: 28px;
-  --radius-tab-bar: 26px;
-
-  --shadow-photo: 0 12px 32px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
-  --shadow-tab-bar: 0 16px 40px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(244 241 234 / 0.06);
-
-  --blur-tab-bar: 18px;
+  --radius-card: 22px;
+  --radius-sheet: 30px;
 
   --animate-rise: rise 0.5s var(--ease-smooth) both;
   --animate-pop: pop 0.45s var(--ease-spring);
@@ -116,8 +78,8 @@
   @keyframes amount-flash {
     0%,
     25% {
-      color: var(--color-yuzu);
-      background-color: var(--color-yuzu-soft);
+      color: var(--color-ink);
+      background-color: var(--color-yuzu);
     }
   }
 
@@ -197,37 +159,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-leaf: var(--leaf);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-
-  --shadow-2xs: var(--shadow-2xs);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
-  --shadow: var(--shadow);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
 }
 
 @layer base {
@@ -236,6 +178,10 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Tabler draws thin 2px strokes, which look weak next to Corben. */
+  .tabler-icon {
+    stroke-width: 2.5;
   }
 }
 
@@ -264,15 +210,6 @@
 ::view-transition-new(navbar),
 ::view-transition-new(timer-dock) {
   animation: none;
-}
-
-/* The phone tab bar drops its own backdrop filter during a transition (Safari leaves it square in the snapshot),
-   so its group blurs the sliding pages instead, clipped to the same rounded corners. */
-@media (width < --theme(--breakpoint-md)) {
-  ::view-transition-group(navbar) {
-    border-radius: var(--radius-tab-bar);
-    backdrop-filter: blur(var(--blur-tab-bar)) saturate(1.2);
-  }
 }
 
 /* the status bar strip stays on top, so a sliding page never shows (and gets blurred) under the status bar */
@@ -311,7 +248,6 @@
 }
 ::view-transition-new(.nav-forward) {
   animation: screen-in-right 0.48s var(--ease-smooth) both;
-  box-shadow: -20px 0 40px rgb(0 0 0 / 0.45);
 }
 
 ::view-transition-old(.nav-back) {
@@ -401,20 +337,42 @@
   }
 }
 
-@utility recipe-plate {
-  background:
-    linear-gradient(160deg, rgb(255 255 255 / 0.08), transparent 40%),
-    radial-gradient(circle at 41% 43%, var(--food-c) 0 5px, transparent 6px),
-    radial-gradient(circle at 57% 58%, var(--food-c) 0 4px, transparent 5px),
-    radial-gradient(circle at 60% 40%, var(--food-c) 0 3px, transparent 4px),
-    radial-gradient(
-      circle closest-side at 50% 52%,
-      var(--food-a) 0 40%,
-      var(--food-b) 64%,
-      var(--color-plate) 66% 76%,
-      var(--color-plate-rim) 80%,
-      rgb(0 0 0 / 0.5) 84%,
-      transparent 96%
-    ),
-    radial-gradient(130% 100% at 20% 0%, #3c3d35, #1b1d1a 70%);
+/* The logo's typeface, for page titles, recipe names, amounts, step numbers and main buttons. Its Czech capitals and
+   carons are tall, so lines need a height of at least 1.15. */
+@utility font-display {
+  font-family: var(--font-corben), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* A cream surface on the green ground: everything inside it (and portalled dialogs and menus, which carry the class
+   themselves) switches to dark ink through the same variables. */
+@utility surface-sheet {
+  color-scheme: light;
+  --background: #f4f1ea;
+  --foreground: #1b2a20;
+  --card: #e3ddce;
+  --card-foreground: #1b2a20;
+  --popover: #f4f1ea;
+  --popover-foreground: #1b2a20;
+  --secondary: #2f4a3a;
+  --secondary-foreground: #f4f1ea;
+  --muted: #e3ddce;
+  --muted-foreground: #4b5a50;
+  --accent: #e3ddce;
+  --accent-foreground: #1b2a20;
+  --destructive: #a8321f;
+  --destructive-foreground: #f4f1ea;
+  --border: #d3ccb9;
+  --input: #e3ddce;
+  --ring: #2f4a3a;
+  --field: #e3ddce;
+  --field-hover: #d8d1bf;
+  --leaf: #2f4a3a;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@utility recipe-placeholder {
+  background-color: color-mix(in oklab, var(--placeholder-tint) 62%, var(--color-nori-deep));
 }

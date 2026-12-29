@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { addIngredient, deleteOpenRecipe, pairDevice } from "./helpers";
 
-test("pick a recipe with Co dneska and open it", async ({ page }) => {
+test("pick a recipe at random and open it", async ({ page }) => {
     await pairDevice(page);
     await page.goto("/recipes/new");
     await page.getByRole("button", { name: "Ručně" }).click();
@@ -12,8 +12,8 @@ test("pick a recipe with Co dneska and open it", async ({ page }) => {
     await expect(page).toHaveURL("/");
 
     await page.getByRole("searchbox").fill("Náhodný");
-    await page.getByRole("button", { name: /Co dneska\?/ }).click();
-    const dialog = page.getByRole("dialog", { name: "Co dneska?" });
+    await page.getByRole("button", { name: /Náhodný recept/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Náhodný recept" });
     await expect(dialog.getByText("1 recept ve hře")).toBeVisible();
 
     await dialog.getByRole("link", { name: "Otevřít" }).click();

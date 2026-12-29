@@ -10,7 +10,8 @@ type ScalableTextProps = {
     amountClassName?: string;
 };
 
-export const STEP_AMOUNT_CHIP = "rounded-md bg-nori px-1.5 py-0.5 font-semibold whitespace-nowrap text-rice";
+export const STEP_AMOUNT_CHIP =
+    "rounded-xl bg-rice px-2 py-0.5 font-bold whitespace-nowrap text-nori box-decoration-clone";
 
 const INGREDIENT_WORDS_AFTER_AMOUNT = 4;
 

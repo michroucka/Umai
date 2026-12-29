@@ -1,5 +1,7 @@
 import { BackupSettings } from "@/components/settings/backup-settings";
 import { PageTransition } from "@/components/layout/page-transition";
+import { SettingsContent } from "@/components/layout/settings-group";
+import { PageSheet } from "@/components/layout/page-sheet";
 import { SettingsHeader } from "@/components/layout/settings-header";
 import { requireAdmin } from "@/lib/auth/session";
 
@@ -8,10 +10,12 @@ export default async function BackupPage() {
 
     return (
         <PageTransition>
-            <div className="mx-auto max-w-[760px] pb-8">
-                <SettingsHeader title="Záloha" backHref="/settings" />
-                <BackupSettings />
-            </div>
+            <SettingsHeader title="Záloha" backHref="/settings" />
+            <PageSheet>
+                <SettingsContent>
+                    <BackupSettings />
+                </SettingsContent>
+            </PageSheet>
         </PageTransition>
     );
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MotionConfig, motion } from "motion/react";
 import { IconArrowsShuffle } from "@tabler/icons-react";
+import { ChopstickPair } from "@/components/brand/chopsticks";
 import { RecipeWithTags } from "@/lib/types";
 import { buildPickPool, pickRecipe } from "@/lib/recipes/pick-recipe";
 import { cn, formatPrepTime, pluralize } from "@/lib/utils";
@@ -116,7 +117,7 @@ export function WhatToCook({
     const pickedMeta = pickedRecipe
         ? [pickedRecipe.prepTime ? formatPrepTime(pickedRecipe.prepTime) : null, pickedRecipe.tags.join(", ") || null]
               .filter(Boolean)
-              .join(" · ")
+              .join(", ")
         : "";
 
     return (
@@ -125,23 +126,19 @@ export function WhatToCook({
                 <button
                     type="button"
                     className={cn(
-                        "w-full bg-linear-[120deg] from-nori to-[#263d30] rounded-card px-4 py-3.5 flex items-center gap-3.5 text-left active:scale-98 transition-transform duration-250 ease-spring lg:py-1 lg:px-3.5",
+                        "relative flex h-24 w-full items-center overflow-hidden rounded-card bg-yuzu pl-5.5 text-left text-ink transition-transform duration-250 ease-spring active:scale-98 md:h-18",
                         className,
                     )}
                 >
-                    <span className="size-11 rounded-[14px] bg-rice/10 grid place-items-center text-yuzu shrink-0 lg:size-9.5 lg:rounded-xl">
-                        <IconArrowsShuffle size={22} aria-hidden />
+                    <span className="w-min font-display text-[1.55rem] leading-[1.2] md:text-[1.25rem]">
+                        Náhodný recept
                     </span>
-                    <span>
-                        <span className="block font-serif text-xl lg:text-[1.05rem]">Co dneska?</span>
-                        <span className="block text-[0.9rem] text-rice-dim">
-                            {isFiltering ? "Vyberu náhodně z výsledků" : "Vyberu náhodně"}
-                        </span>
-                    </span>
+                    <span className="sr-only">{isFiltering ? "Vylosovat z výsledků" : "Vylosovat ze seznamu"}</span>
+                    <ChopstickPair className="absolute -top-13 right-1 h-34 min-[360px]:right-6.5 w-auto text-nori md:-top-15 md:right-2 md:h-30.5" />
                 </button>
             </DialogTrigger>
             <CookSheetContent
-                title="Co dneska?"
+                title="Náhodný recept"
                 description={
                     <>
                         <span>
@@ -158,14 +155,14 @@ export function WhatToCook({
             >
                 <MotionConfig reducedMotion="user">
                     <div
-                        className="min-h-16 rounded-2xl bg-ink grid place-items-center my-4 overflow-hidden px-4 py-2"
+                        className="min-h-16 my-4 grid place-items-center overflow-hidden rounded-card bg-field px-4 py-2"
                         aria-hidden
                     >
                         {slotRecipe && (
                             <motion.p
                                 key={slotTick}
                                 className={cn(
-                                    "font-serif text-[1.5625rem] leading-tight max-w-full text-center",
+                                    "max-w-full text-center font-display text-[1.45rem] leading-[1.25]",
                                     isRolling ? "truncate" : "line-clamp-2 text-balance",
                                 )}
                                 initial={{ y: "-60%", opacity: 0 }}
@@ -184,16 +181,20 @@ export function WhatToCook({
                     // Dimmed on a wrapper of its own: animate-rise fills forwards at full opacity and would override it.
                     <div className={cn("transition-opacity duration-200", isRolling && "opacity-50")} inert={isRolling}>
                         <div className="animate-rise">
-                            <div className="aspect-4/3 rounded-card overflow-hidden shadow-photo">
+                            <div className="aspect-4/3 rounded-card overflow-hidden">
                                 <RecipePhoto src={pickedRecipe.image} id={pickedRecipe.id} size="full" />
                             </div>
                             {pickedMeta && (
-                                <p data-testid="picked-meta" className="text-[0.8rem] text-rice-dim mt-5">
+                                <p data-testid="picked-meta" className="mt-4 text-base text-muted-foreground">
                                     {pickedMeta}
                                 </p>
                             )}
                             <div className="grid grid-cols-2 gap-2.5 mt-4">
-                                <Button ref={rerollButton} variant="slate" onClick={() => rollAnother(pickedRecipe.id)}>
+                                <Button
+                                    ref={rerollButton}
+                                    variant="secondary"
+                                    onClick={() => rollAnother(pickedRecipe.id)}
+                                >
                                     <IconArrowsShuffle data-icon="inline-start" />
                                     Jiný
                                 </Button>

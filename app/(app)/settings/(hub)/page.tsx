@@ -1,8 +1,9 @@
 import { headers } from "next/headers";
 import { IconDatabaseExport, IconDevices, IconShare } from "@tabler/icons-react";
 import { PageTransition } from "@/components/layout/page-transition";
+import { PageSheet } from "@/components/layout/page-sheet";
 import { SettingsHeader } from "@/components/layout/settings-header";
-import { SettingsGroup, SettingsLinkRow } from "@/components/layout/settings-group";
+import { SettingsContent, SettingsGroup, SettingsLinkRow } from "@/components/layout/settings-group";
 import { NotificationsSetting } from "@/components/settings/notifications-setting";
 import { ShakeToUndoTip } from "@/components/settings/shake-to-undo-tip";
 import { isIPhone } from "@/lib/auth/device-name";
@@ -14,35 +15,37 @@ export default async function SettingsPage() {
 
     return (
         <PageTransition>
-            <div className="mx-auto max-w-[760px] pb-8">
-                <SettingsHeader title="Nastavení" backHref="/" />
-                <NotificationsSetting />
-                {showShakeToUndoTip && <ShakeToUndoTip />}
-                <SettingsGroup title="Recepty">
-                    <SettingsLinkRow
-                        href="/settings/share"
-                        icon={<IconShare size={22} />}
-                        title="Sdílení do Umai"
-                        description="Zkratka pro iPhone a poslední sdílení"
-                    />
-                </SettingsGroup>
-                {device.isAdmin && (
-                    <SettingsGroup title="Správa">
+            <SettingsHeader title="Nastavení" backHref="/" />
+            <PageSheet>
+                <SettingsContent>
+                    <NotificationsSetting />
+                    {showShakeToUndoTip && <ShakeToUndoTip />}
+                    <SettingsGroup title="Recepty">
                         <SettingsLinkRow
-                            href="/settings/devices"
-                            icon={<IconDevices size={22} />}
-                            title="Zařízení"
-                            description="Spárovaná zařízení a párovací kódy"
-                        />
-                        <SettingsLinkRow
-                            href="/settings/backup"
-                            icon={<IconDatabaseExport size={22} />}
-                            title="Záloha"
-                            description="Stažení a obnovení receptů"
+                            href="/settings/share"
+                            Icon={IconShare}
+                            title="Sdílení do Umai"
+                            description="Zkratka pro iPhone a poslední sdílení"
                         />
                     </SettingsGroup>
-                )}
-            </div>
+                    {device.isAdmin && (
+                        <SettingsGroup title="Správa">
+                            <SettingsLinkRow
+                                href="/settings/devices"
+                                Icon={IconDevices}
+                                title="Zařízení"
+                                description="Spárovaná zařízení a párovací kódy"
+                            />
+                            <SettingsLinkRow
+                                href="/settings/backup"
+                                Icon={IconDatabaseExport}
+                                title="Záloha"
+                                description="Stažení a obnovení receptů"
+                            />
+                        </SettingsGroup>
+                    )}
+                </SettingsContent>
+            </PageSheet>
         </PageTransition>
     );
 }

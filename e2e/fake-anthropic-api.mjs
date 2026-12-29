@@ -86,4 +86,4 @@ const server = createServer(async (request, response) => {
     });
 });
 
-server.listen(Number(process.argv[2]), "127.0.0.1");
+server.listen(Number(process.argv[2]), "127.0.0.1", () => console.log("Fake Anthropic API ready"));

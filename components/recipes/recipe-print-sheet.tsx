@@ -18,20 +18,6 @@ const PRINT_PAGE_CSS = `
 @media print { html, body { background: #fff !important; } }
 `;
 
-async function waitForFontsAndImages() {
-    await document.fonts.ready;
-    const pendingImages = Array.from(document.images).filter((image) => !image.complete);
-    await Promise.all(
-        pendingImages.map(
-            (image) =>
-                new Promise((resolve) => {
-                    image.addEventListener("load", resolve, { once: true });
-                    image.addEventListener("error", resolve, { once: true });
-                }),
-        ),
-    );
-}
-
 const neverChanges = () => () => {};
 
 function useIsHomeScreenApp(): boolean {
@@ -46,7 +32,6 @@ function usePrintAction(recipe: RecipeWithDetails, portions: number, showPhoto: 
     const homeScreenApp = useIsHomeScreenApp();
     const [printError, setPrintError] = useState<string | null>(null);
     const pdfFile = useRef<Promise<File> | null>(null);
-    const hasPrintedOnOpen = useRef(false);
 
     useEffect(() => {
         if (!homeScreenApp) return;
@@ -54,12 +39,6 @@ function usePrintAction(recipe: RecipeWithDetails, portions: number, showPhoto: 
         file.catch(() => {});
         pdfFile.current = file;
     }, [homeScreenApp, recipe.id, recipe.name, portions, showPhoto]);
-
-    useEffect(() => {
-        if (isHomeScreenApp() || hasPrintedOnOpen.current) return;
-        hasPrintedOnOpen.current = true;
-        void waitForFontsAndImages().then(() => window.print());
-    }, []);
 
     async function print() {
         setPrintError(null);
@@ -98,33 +77,34 @@ export function RecipePrintSheet({
             <div className="mx-auto flex max-w-[210mm] flex-wrap items-center gap-3 py-4 print:hidden">
                 <Link
                     href={`/recipes/${recipe.id}`}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-full bg-slate pl-2.5 pr-4 text-rice"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-full bg-field pl-2.5 pr-4 text-foreground"
                 >
                     <IconChevronLeft size={20} />
                     Zpět na recept
                 </Link>
-                <div className="flex-1" />
-                {recipe.image && (
-                    <label className="inline-flex min-h-11 items-center gap-2 px-2 text-rice">
-                        <input
-                            type="checkbox"
-                            checked={!showPhoto}
-                            onChange={(event) => setShowPhoto(!event.target.checked)}
-                            className="size-4.5 accent-nori-light"
-                        />
-                        Bez fotky
-                    </label>
-                )}
-                <button
-                    type="button"
-                    onClick={() => void print()}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-yuzu px-4 font-semibold text-ink"
-                >
-                    <IconPrinter size={20} />
-                    Vytisknout
-                </button>
+                <div className="flex items-center gap-3 sm:ml-auto">
+                    <button
+                        type="button"
+                        onClick={() => void print()}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-yuzu px-4 font-semibold text-ink"
+                    >
+                        <IconPrinter size={20} />
+                        Vytisknout
+                    </button>
+                    {recipe.image && (
+                        <label className="inline-flex min-h-11 items-center gap-2 px-2 text-foreground">
+                            <input
+                                type="checkbox"
+                                checked={!showPhoto}
+                                onChange={(event) => setShowPhoto(!event.target.checked)}
+                                className="size-4.5 accent-leaf"
+                            />
+                            Bez fotky
+                        </label>
+                    )}
+                </div>
                 {printError && (
-                    <p role="alert" className="w-full text-right text-sm text-danger">
+                    <p role="alert" className="w-full text-right text-sm text-destructive">
                         {printError}
                     </p>
                 )}
@@ -133,7 +113,7 @@ export function RecipePrintSheet({
             <article className="mx-auto max-w-[210mm] rounded-md bg-white px-6 py-8 text-[#1e211f] shadow-2xl [print-color-adjust:exact] sm:px-[14mm] sm:py-[12mm] print:max-w-none print:rounded-none print:p-0 print:shadow-none">
                 <header className="flex items-start gap-[8mm]">
                     <div className="min-w-0 flex-1">
-                        <h1 className="font-serif text-[30pt] leading-[1.05] text-balance">{recipe.name}</h1>
+                        <h1 className="font-display text-[24pt] leading-[1.15] text-balance">{recipe.name}</h1>
                         <p className="mt-[3mm] text-[10.5pt] font-semibold text-[#2f4a3a]">{meta.join(" · ")}</p>
                         {recipe.tags.length > 0 && (
                             <p className="mt-[1.5mm] text-[9pt] text-[#6b6f6a]">{recipe.tags.join(" · ")}</p>
@@ -161,7 +141,7 @@ export function RecipePrintSheet({
                 >
                     {recipe.ingredients.length > 0 && (
                         <section>
-                            <h2 className="mb-[2.5mm] font-serif text-[15pt]">Suroviny</h2>
+                            <h2 className="mb-[2.5mm] font-bold text-[13pt]">Suroviny</h2>
                             <ul
                                 className={cn(
                                     "text-[9.5pt] leading-snug",
@@ -171,23 +151,15 @@ export function RecipePrintSheet({
                                 {recipe.ingredients.map((ingredient) => (
                                     <li
                                         key={ingredient.id}
-                                        className="flex break-inside-avoid gap-[2.5mm] border-b border-[#e6e2d8] py-[1.2mm] last:border-b-0"
+                                        className="break-inside-avoid border-b border-[#e6e2d8] py-[1.2mm] last:border-b-0"
                                     >
-                                        <span
-                                            aria-hidden
-                                            className="mt-[0.4mm] size-[3.6mm] shrink-0 rounded-full border-[0.35mm] border-[#9a9d97]"
-                                        />
-                                        <span className="min-w-0">
-                                            <span className="font-bold">
-                                                {scaledQuantity(ingredient, portionsFactor)}
-                                            </span>{" "}
-                                            {ingredient.name}
-                                            {ingredient.note && (
-                                                <span className="block text-[8pt] text-[#6b6f6a]">
-                                                    {scaledPlainText(ingredient.note, portionsFactor)}
-                                                </span>
-                                            )}
-                                        </span>
+                                        <span className="font-bold">{scaledQuantity(ingredient, portionsFactor)}</span>{" "}
+                                        {ingredient.name}
+                                        {ingredient.note && (
+                                            <span className="block text-[8pt] text-[#6b6f6a]">
+                                                {scaledPlainText(ingredient.note, portionsFactor)}
+                                            </span>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -196,13 +168,13 @@ export function RecipePrintSheet({
 
                     {recipe.steps.length > 0 && (
                         <section>
-                            <h2 className="mb-[2.5mm] font-serif text-[15pt]">Postup</h2>
+                            <h2 className="mb-[2.5mm] font-bold text-[13pt]">Postup</h2>
                             <ol className="grid gap-[3.5mm] text-[10.5pt] leading-[1.55]">
                                 {recipe.steps.map((step, index) => (
                                     <li key={step.id} className="grid break-inside-avoid grid-cols-[7mm_1fr]">
                                         <span
                                             aria-hidden
-                                            className="font-serif text-[15pt] leading-[1.1] text-[#2f4a3a]"
+                                            className="font-display text-[12.5pt] leading-[1.3] text-[#2f4a3a]"
                                         >
                                             {index + 1}
                                         </span>
@@ -218,7 +190,7 @@ export function RecipePrintSheet({
 
                 {recipe.cookNotes.length > 0 && (
                     <section className="mt-[7mm] break-inside-avoid border-t border-[#e6e2d8] pt-[4mm]">
-                        <h2 className="mb-[1.5mm] font-serif text-[12pt]">Poznámky na příště</h2>
+                        <h2 className="mb-[1.5mm] font-bold text-[11pt]">Poznámky na příště</h2>
                         <ul className="grid gap-[1.5mm] text-[8.5pt] leading-snug">
                             {recipe.cookNotes.map((note) => (
                                 <li key={note.cookId}>

@@ -59,11 +59,11 @@ function shownRecipeName() {
 describe("WhatToCook", () => {
     it("shows the title and the subtitle for the whole list or the results", () => {
         const { rerender } = render(<WhatToCook recipes={[soup]} recentlyCookedIds={[]} isFiltering={false} />);
-        const button = screen.getByRole("button", { name: /Co dneska\?/ });
-        expect(within(button).getByText("Vyberu náhodně")).toBeTruthy();
+        const button = screen.getByRole("button", { name: /Náhodný recept/ });
+        expect(within(button).getByText("Vylosovat ze seznamu")).toBeTruthy();
 
         rerender(<WhatToCook recipes={[soup]} recentlyCookedIds={[]} isFiltering />);
-        expect(within(button).getByText("Vyberu náhodně z výsledků")).toBeTruthy();
+        expect(within(button).getByText("Vylosovat z výsledků")).toBeTruthy();
     });
 
     it("renders nothing when no recipe is visible", () => {
@@ -76,9 +76,9 @@ describe("WhatToCook", () => {
         const user = userEvent.setup();
         render(<WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[3]} isFiltering={false} />);
 
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
 
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
         expect(within(dialog).getByText("2 recepty ve hře")).toBeTruthy();
         expect(within(dialog).getByText("bez receptů z posledního týdne")).toBeTruthy();
         const openLink = within(dialog).getByRole("link", { name: "Otevřít" });
@@ -90,8 +90,8 @@ describe("WhatToCook", () => {
         preferReducedMotion(true);
         const user = userEvent.setup();
         render(<WhatToCook recipes={[soup, svickova]} recentlyCookedIds={[]} isFiltering={false} />);
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
         const firstPick = shownRecipeName();
 
         await user.click(within(dialog).getByRole("button", { name: "Jiný" }));
@@ -106,8 +106,8 @@ describe("WhatToCook", () => {
         preferReducedMotion(true);
         const user = userEvent.setup();
         render(<WhatToCook recipes={[soup]} recentlyCookedIds={[]} isFiltering={false} />);
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
 
         await user.click(within(dialog).getByRole("button", { name: "Jiný" }));
 
@@ -120,9 +120,9 @@ describe("WhatToCook", () => {
         const user = userEvent.setup();
         render(<WhatToCook recipes={[soup, svickova]} recentlyCookedIds={[1, 2]} isFiltering={false} />);
 
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
 
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
         expect(within(dialog).getByText("2 recepty ve hře")).toBeTruthy();
         expect(within(dialog).queryByText("bez receptů z posledního týdne")).toBeNull();
     });
@@ -133,9 +133,9 @@ describe("WhatToCook", () => {
         const plain = { ...soup, prepTime: null, tags: [] };
         render(<WhatToCook recipes={[plain]} recentlyCookedIds={[]} isFiltering={false} />);
 
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
 
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
         expect(within(dialog).queryByTestId("picked-meta")).toBeNull();
     });
 
@@ -143,7 +143,7 @@ describe("WhatToCook", () => {
         preferReducedMotion(false);
         vi.useFakeTimers();
         render(<WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[]} isFiltering={false} />);
-        fireEvent.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Náhodný recept/ }));
         act(() => vi.runAllTimers());
         const firstHref = screen.getByRole("link", { name: "Otevřít" }).getAttribute("href");
         const reroll = screen.getByRole("button", { name: "Jiný" });
@@ -171,9 +171,9 @@ describe("WhatToCook", () => {
         const { rerender } = render(<WhatToCook recipes={[soup]} recentlyCookedIds={[]} isFiltering={false} />);
         rerender(<WhatToCook recipes={[svickova]} recentlyCookedIds={[]} isFiltering />);
 
-        await user.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        await user.click(screen.getByRole("button", { name: /Náhodný recept/ }));
 
-        const dialog = await screen.findByRole("dialog", { name: "Co dneska?" });
+        const dialog = await screen.findByRole("dialog", { name: "Náhodný recept" });
         expect(within(dialog).getByText("1 recept ve hře")).toBeTruthy();
         expect(within(dialog).queryByText("bez receptů z posledního týdne")).toBeNull();
         expect(shownRecipeName()).toBe("Svíčková");
@@ -184,7 +184,7 @@ describe("WhatToCook", () => {
         vi.useFakeTimers();
         render(<WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[]} isFiltering={false} />);
 
-        fireEvent.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Náhodný recept/ }));
         expect(shownRecipeName()).toBe("");
 
         act(() => vi.runAllTimers());
@@ -198,7 +198,7 @@ describe("WhatToCook", () => {
         vi.useFakeTimers();
         const slotTimeouts = spyOnSlotTimeouts();
         render(<WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[]} isFiltering={false} />);
-        fireEvent.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Náhodný recept/ }));
         act(() => vi.advanceTimersByTime(100));
         expect(slotTimeouts.pending()).not.toHaveLength(0);
 
@@ -214,7 +214,7 @@ describe("WhatToCook", () => {
         const { unmount } = render(
             <WhatToCook recipes={[soup, svickova, pancakes]} recentlyCookedIds={[]} isFiltering={false} />,
         );
-        fireEvent.click(screen.getByRole("button", { name: /Co dneska\?/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Náhodný recept/ }));
         expect(slotTimeouts.pending()).not.toHaveLength(0);
 
         unmount();

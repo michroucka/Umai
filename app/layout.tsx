@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { Corben, Gabarito } from "next/font/google";
 import "./globals.css";
 import { ReactNode } from "react";
 
-const dmSans = DM_Sans({
-    variable: "--font-dm-sans",
+const gabarito = Gabarito({
+    variable: "--font-gabarito",
     subsets: ["latin", "latin-ext"],
 });
 
-const dmSerifDisplay = DM_Serif_Display({
-    variable: "--font-dm-serif-display",
-    weight: "400",
+const corben = Corben({
+    variable: "--font-corben",
+    weight: "700",
     subsets: ["latin", "latin-ext"],
 });
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#1E211F",
+    themeColor: "#2F4A3A",
     colorScheme: "dark",
     viewportFit: "cover",
 };
@@ -31,7 +31,7 @@ export default function RootLayout({
     children: ReactNode;
 }>) {
     return (
-        <html lang="en" className={`dark ${dmSans.variable} ${dmSerifDisplay.variable} antialiased`}>
+        <html lang="en" className={`dark ${gabarito.variable} ${corben.variable} antialiased`}>
             <body className="">
                 {/* iOS 26+ blurs the top ~40pt of an installed web app ("scroll edge effect"), smearing whatever
                     scrolls under the status bar. WebKit skips the blur and just extends the colour when an opaque,

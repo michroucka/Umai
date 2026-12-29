@@ -19,9 +19,8 @@ test("an admin pairs a new device from the settings and revokes it again", async
     await pairDevice(page, { isAdmin: true, deviceName: "Správcův telefon" });
     await page.goto("/settings/devices");
     await page.getByRole("button", { name: "Vytvořit" }).click();
-    const codeDialog = page.getByRole("dialog", { name: "Párovací kód" });
-    const code = await codeDialog.getByText(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/).textContent();
-    await codeDialog.getByRole("button", { name: "Hotovo" }).click();
+    const codeBlock = page.getByRole("region", { name: "Párovací kód" });
+    const code = await codeBlock.getByText(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/).textContent();
 
     const kitchenContext = await browser.newContext({
         ...devices["Pixel 7"],
@@ -32,7 +31,9 @@ test("an admin pairs a new device from the settings and revokes it again", async
     await enterPairingCode(kitchenPage, code!, "Kuchyň");
     await expect(kitchenPage).toHaveURL("/");
 
-    await page.reload();
+    // The list refreshes by itself while a code is shown, and the used code goes away.
+    await expect(page.getByText("Kuchyň")).toBeVisible({ timeout: 15_000 });
+    await expect(codeBlock).toBeHidden();
     await page.getByRole("button", { name: "Zrušit spárování Kuchyň" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Zrušit spárování" }).click();
     await expect(page.getByRole("button", { name: "Zrušit spárování Kuchyň" })).toBeHidden();

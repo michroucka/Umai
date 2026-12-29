@@ -6,7 +6,7 @@ import { PageTransition } from "@/components/layout/page-transition";
 export function PageSkeleton({ children }: { children: ReactNode }) {
     return (
         <PageTransition>
-            <div aria-busy="true">
+            <div aria-busy="true" className="flex flex-1 flex-col">
                 <p role="status" className="sr-only">
                     Načítám…
                 </p>

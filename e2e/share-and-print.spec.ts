@@ -59,7 +59,10 @@ test("share a recipe as text and open its print sheet with the chosen portions",
     await expect(page.getByText("Smíchej 375 g mouky s mlékem.")).toBeVisible();
     await expect(page.getByRole("img", { name: "QR kód odkazu na zdroj example.com" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Umai" })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => (window as unknown as { printCalls: number }).printCalls)).toBe(1);
+    const printCalls = () => page.evaluate(() => (window as unknown as { printCalls: number }).printCalls);
+    expect(await printCalls()).toBe(0);
+    await page.getByRole("button", { name: "Vytisknout" }).click();
+    await expect.poll(printCalls).toBe(1);
 
     await page.getByRole("link", { name: "Zpět na recept" }).click();
     await expect(page).toHaveURL(/\/recipes\/\d+$/);

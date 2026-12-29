@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useTransition } from "react";
-import { IconCheck, IconShoppingCart, IconShoppingCartCheck } from "@tabler/icons-react";
+import { IconShoppingCart, IconShoppingCartCheck, IconShoppingCartUp } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { addRecipeToShopping } from "@/lib/actions/shopping";
 import { shoppingButtonState, skippedIdsToSend } from "@/lib/shopping/shopping-button-state";
@@ -14,8 +14,13 @@ const LABELS = {
     allPrepared: "Vše mám",
 } as const;
 
-// The icon sits above the label and the width is fixed, so "Vařit" beside it stays the wider button
-// on a 375 px phone and does not jump when the label changes.
+const ICONS = {
+    add: IconShoppingCart,
+    inList: IconShoppingCartCheck,
+    update: IconShoppingCartUp,
+    allPrepared: IconShoppingCartCheck,
+} as const;
+
 export function ShoppingButton({
     recipeId,
     portions,
@@ -31,6 +36,7 @@ export function ShoppingButton({
 }): ReactNode {
     const [isPending, startTransition] = useTransition();
     const state = shoppingButtonState({ portions, ingredientIds, preparedIds, shoppingEntry });
+    const StateIcon = ICONS[state];
     const isInList = state === "inList";
 
     function handleClick() {
@@ -47,13 +53,15 @@ export function ShoppingButton({
     return (
         <Button
             variant="secondary"
+            aria-label={LABELS[state]}
+            title={LABELS[state]}
             aria-disabled={isInList || undefined}
             disabled={isPending || state === "allPrepared"}
             onClick={handleClick}
-            className="h-16 w-32 shrink-0 flex-col gap-0.5 px-2 text-sm aria-disabled:active:scale-100"
+            size="icon-main"
+            className="aria-disabled:active:scale-100"
         >
-            {isInList ? <IconCheck /> : state === "allPrepared" ? <IconShoppingCartCheck /> : <IconShoppingCart />}
-            {LABELS[state]}
+            <StateIcon className={isInList ? "text-yuzu" : undefined} />
         </Button>
     );
 }

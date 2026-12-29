@@ -6,7 +6,7 @@ import { recipes } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getRecipeDetails } from "@/lib/actions/get-recipe-details";
 import { PageTransition } from "@/components/layout/page-transition";
-import { PageHeader } from "@/components/layout/page-header";
+import { RecipeSubpageHeader } from "@/components/recipes/recipe-subpage-header";
 import { notFound } from "next/navigation";
 import { requireDevice } from "@/lib/auth/session";
 import { listTagNames } from "@/lib/recipes/tags";
@@ -25,7 +25,7 @@ export default async function EditRecipePage({ params }: { params: Promise<{ id:
 
     return (
         <PageTransition>
-            <RecipeEditorLayout header={<PageHeader eyebrow="Upravit recept" title={data.name} />} tips={<FormTips />}>
+            <RecipeEditorLayout header={<RecipeSubpageHeader title="Upravit recept" />} tips={<FormTips />}>
                 <RecipeForm defaultRecipe={data} existingTags={existingTags} />
             </RecipeEditorLayout>
         </PageTransition>

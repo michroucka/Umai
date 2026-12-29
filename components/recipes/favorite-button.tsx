@@ -2,7 +2,8 @@
 
 import { type ReactNode, startTransition, useOptimistic, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
+import { IconHeartFilled } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 import { toggleFavorite } from "@/lib/actions/toggle-favorite";
 
 export function FavoriteButton({
@@ -32,8 +33,8 @@ export function FavoriteButton({
 
     return (
         <Button
-            variant="glass"
-            size="icon"
+            variant="secondary"
+            size="icon-lg"
             aria-pressed={optimisticFavorite}
             aria-label={optimisticFavorite ? "Odebrat z oblíbených" : "Přidat do oblíbených"}
             onClick={handleClick}
@@ -44,7 +45,7 @@ export function FavoriteButton({
                 key={clickCount}
                 className={clickCount > 0 ? "grid place-items-center animate-pop" : "grid place-items-center"}
             >
-                {optimisticFavorite ? <IconHeartFilled className="text-yuzu" /> : <IconHeart />}
+                <IconHeartFilled className={cn("size-6", optimisticFavorite ? "text-yuzu" : "text-sage")} />
             </span>
         </Button>
     );

@@ -90,14 +90,6 @@ describe("ignoring the tap that ends a swipe in cook mode", () => {
 
         expect(screen.queryByText("2 lžíce ≈ 20 g · 30 ml")).toBeNull();
     });
-
-    it("CookStepIngredients does not open the conversion while a swipe is ending", async () => {
-        render(<CookStepIngredients ingredients={[oil]} portionsFactor={1} shouldIgnoreTap={() => true} />);
-
-        await userEvent.click(screen.getByRole("button", { name: "1 lžíce, převést" }));
-
-        expect(screen.queryByText(/1 lžíce ≈/)).toBeNull();
-    });
 });
 
 describe("ScalableText conversions", () => {

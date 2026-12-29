@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/layout/page-header";
 import { PageTransition } from "@/components/layout/page-transition";
+import { ShoppingHeader } from "@/components/shopping/shopping-header";
 import { ShoppingList } from "@/components/shopping/shopping-list";
 import { requireDevice } from "@/lib/auth/session";
 import { getShoppingList } from "@/lib/shopping/shopping-store";
@@ -10,7 +10,7 @@ export default async function ShoppingPage() {
 
     return (
         <PageTransition>
-            <PageHeader eyebrow="Nákupní seznam" title="Nákup" />
+            <ShoppingHeader />
             <ShoppingList recipes={recipes} items={items} />
         </PageTransition>
     );

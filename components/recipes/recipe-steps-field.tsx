@@ -3,12 +3,9 @@ import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { Control, Controller, FieldErrors, useFieldArray, UseFormTrigger } from "react-hook-form";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconPlus, IconTrash } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "motion/react";
-
-const stepTextareaClass =
-    "min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
 
 export function RecipeStepsField({
     control,
@@ -19,7 +16,7 @@ export function RecipeStepsField({
     errors: FieldErrors<RecipeFormValues>;
     trigger: UseFormTrigger<RecipeFormValues>;
 }) {
-    const { fields, append, remove } = useFieldArray({ control, name: "steps" });
+    const { fields, append, remove, move } = useFieldArray({ control, name: "steps" });
     const baseId = useId();
 
     return (
@@ -35,10 +32,10 @@ export function RecipeStepsField({
                     >
                         <Field
                             orientation="horizontal"
-                            className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3"
+                            className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-2"
                         >
                             <FieldLabel
-                                className="pt-2 font-serif text-[1.5625rem] font-normal leading-[1.1] text-yuzu"
+                                className="pt-1 font-display text-[2.1rem] leading-[1.25] text-leaf"
                                 htmlFor={`${baseId}-step-${index}`}
                             >
                                 {index + 1}
@@ -47,12 +44,12 @@ export function RecipeStepsField({
                                 name={`steps.${index}.content`}
                                 control={control}
                                 render={({ field, fieldState }) => (
-                                    <div className="min-w-0">
+                                    <div className="flex min-w-0 flex-col self-stretch">
                                         <Textarea
                                             id={`${baseId}-step-${index}`}
                                             {...field}
+                                            className="flex-1"
                                             aria-invalid={fieldState.invalid}
-                                            className={stepTextareaClass}
                                             onChange={(e) => {
                                                 field.onChange(e);
                                                 void trigger("steps");
@@ -64,26 +61,51 @@ export function RecipeStepsField({
                                     </div>
                                 )}
                             />
-                            <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                type="button"
-                                aria-label={`Smazat krok ${index + 1}`}
-                                className="mt-2 rounded-full text-rice-dim hover:text-danger"
-                                onClick={() => remove(index)}
-                                disabled={fields.length === 1}
-                            >
-                                <IconTrash className="size-4.5" />
-                            </Button>
+                            <div className="-mr-2.5 flex flex-col pt-1.5">
+                                <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    type="button"
+                                    aria-label={`Smazat krok ${index + 1}`}
+                                    onClick={() => remove(index)}
+                                    disabled={fields.length === 1}
+                                >
+                                    <IconTrash />
+                                </Button>
+                                {fields.length > 1 && (
+                                    <>
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            type="button"
+                                            aria-label={`Posunout krok ${index + 1} nahoru`}
+                                            onClick={() => move(index, index - 1)}
+                                            disabled={index === 0}
+                                        >
+                                            <IconChevronUp />
+                                        </Button>
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            type="button"
+                                            aria-label={`Posunout krok ${index + 1} dolů`}
+                                            onClick={() => move(index, index + 1)}
+                                            disabled={index === fields.length - 1}
+                                        >
+                                            <IconChevronDown />
+                                        </Button>
+                                    </>
+                                )}
+                            </div>
                         </Field>
                     </motion.div>
                 ))}
             </AnimatePresence>
-            <Button type="button" variant="slate" className="w-full" onClick={() => append({ content: "" })}>
-                <IconPlus className="text-yuzu" /> Přidat krok
+            <Button type="button" variant="secondary" className="self-start" onClick={() => append({ content: "" })}>
+                <IconPlus /> Přidat krok
             </Button>
             {errors.steps?.root && <FieldError errors={[errors.steps.root]} />}
-            <p className="text-[.85rem] text-rice-dim">Množství jako {"{500 g}"} se přepočítá podle porcí.</p>
+            <p className="text-base">Množství jako {"{500 g}"} se přepočítá podle porcí.</p>
         </FieldGroup>
     );
 }

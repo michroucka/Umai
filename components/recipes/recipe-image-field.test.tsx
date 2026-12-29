@@ -53,7 +53,7 @@ describe("RecipeImageField", () => {
     it("offers to pick a photo when the recipe has none", () => {
         renderForm();
 
-        expect(screen.getByText("Vyfoť nebo vyber fotku")).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Přidat fotku" })).toBeTruthy();
         expect(photoPreview()).toBeNull();
         expect(screen.queryByRole("button", { name: "Odebrat fotku" })).toBeNull();
     });
@@ -76,7 +76,7 @@ describe("RecipeImageField", () => {
         await user.click(screen.getByRole("button", { name: "Odebrat fotku" }));
 
         expect(photoPreview()).toBeNull();
-        expect(screen.getByText("Vyfoť nebo vyber fotku")).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Přidat fotku" })).toBeTruthy();
     });
 
     it("shows the photo of an edited recipe", () => {

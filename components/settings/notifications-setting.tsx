@@ -2,7 +2,7 @@
 
 import { IconBell, IconBellOff } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { SettingsGroup, settingsRowClass } from "@/components/layout/settings-group";
+import { SettingsGroup, SettingsIcon, SettingsRowText, settingsRowClass } from "@/components/layout/settings-group";
 import { usePushNotifications, type PushStatus } from "@/components/timers/use-push-notifications";
 
 const STATUS_TEXT: Record<Exclude<PushStatus, "checking">, { title: string; description: string }> = {
@@ -35,31 +35,23 @@ export function NotificationsSetting() {
     return (
         <SettingsGroup title="Upozornění">
             <div className={settingsRowClass} aria-busy={status === "checking"}>
-                {status === "enabled" ? <IconBell size={22} /> : <IconBellOff size={22} />}
-                <div className="min-w-0 flex-1">
-                    {status === "checking" ? (
-                        <p className="font-medium">Upozornění</p>
-                    ) : (
-                        <>
-                            <p className="font-medium">{STATUS_TEXT[status].title}</p>
-                            <p className="mt-0.5 text-[0.8rem] leading-[1.4] text-rice-dim">
-                                {STATUS_TEXT[status].description}
-                            </p>
-                        </>
-                    )}
-                    {canEnable && (
-                        <Button variant="slate" className="mt-3 h-11.5 gap-2 px-4 text-[.95rem]" onClick={enable}>
-                            <IconBell />
-                            Zapnout upozornění
-                        </Button>
-                    )}
-                    {failed && (
-                        <p role="alert" className="mt-2 text-sm text-danger">
-                            Upozornění se nepovedlo zapnout.
-                        </p>
-                    )}
-                </div>
+                <SettingsIcon Icon={status === "enabled" ? IconBell : IconBellOff} />
+                {status === "checking" ? (
+                    <SettingsRowText title="Upozornění" />
+                ) : (
+                    <SettingsRowText title={STATUS_TEXT[status].title} description={STATUS_TEXT[status].description} />
+                )}
             </div>
+            {canEnable && (
+                <Button className="mt-2 ml-15" onClick={enable}>
+                    Zapnout upozornění
+                </Button>
+            )}
+            {failed && (
+                <p role="alert" className="mt-2 ml-15 font-semibold text-destructive">
+                    Upozornění se nepovedlo zapnout.
+                </p>
+            )}
         </SettingsGroup>
     );
 }

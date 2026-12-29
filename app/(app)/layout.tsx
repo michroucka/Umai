@@ -8,8 +8,10 @@ import { AppResumeHandler } from "@/components/layout/app-resume-handler";
 export default async function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
         <TimersProvider pushPublicKey={getVapidConfig()?.publicKey ?? null}>
-            <div className="md:grid md:grid-cols-[104px_1fr] lg:grid-cols-[248px_1fr]">
-                <Navbar />
+            <div className="md:grid md:grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
+                <Suspense>
+                    <Navbar />
+                </Suspense>
                 {children}
             </div>
             <Suspense>

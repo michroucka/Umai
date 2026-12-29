@@ -3,7 +3,8 @@
 import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { RecipeCard } from "@/components/recipes/recipe-card";
+import { HomeTitle, homeToolsClass } from "@/components/layout/home-header";
+import { RecipeCard, recipeGridClass } from "@/components/recipes/recipe-card";
 import { RecentlyCooked, type RecentCookDay } from "@/components/recipes/recently-cooked";
 import { TagFilter } from "@/components/recipes/tag-filter";
 import { WhatToCook } from "@/components/recipes/what-to-cook";
@@ -62,14 +63,14 @@ export function RecipeList({
 
     return (
         <>
-            {/* From lg the button sits beside the search and the chips go below both; on phones it follows the chips. */}
-            <div className="lg:grid lg:grid-cols-[1fr_300px] lg:gap-x-4 lg:items-stretch">
-                <label className="flex items-center gap-2.5 bg-slate rounded-2xl px-3.5 min-h-13 border border-transparent transition-colors duration-200 focus-within:border-nori-light">
-                    <IconSearch size={22} aria-hidden />
+            <div className={homeToolsClass}>
+                <HomeTitle />
+                <label className="flex h-13.5 items-center gap-3 rounded-full border-2 border-transparent bg-field px-4.5 transition-colors duration-200 focus-within:border-leaf">
+                    <IconSearch size={22} aria-hidden className="shrink-0" />
                     <input
-                        className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-rice-dim"
+                        className="min-w-0 flex-1 bg-transparent text-[1.05rem] outline-none placeholder:text-muted-foreground"
                         type="search"
-                        placeholder="Recept nebo surovina…"
+                        placeholder="Recept nebo surovina"
                         aria-label="Hledat"
                         value={nameFilter}
                         onChange={(e) => {
@@ -79,7 +80,7 @@ export function RecipeList({
                     />
                 </label>
                 {(tags.length > 0 || hasFavorites || favoritesOnly) && (
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0 md:order-last md:col-span-full md:mt-2">
                         <TagFilter
                             tags={tags}
                             selected={selectedTags}
@@ -93,13 +94,15 @@ export function RecipeList({
                     recipes={filteredRecipes}
                     recentlyCookedIds={cookedThisWeekIds}
                     isFiltering={isFiltering}
-                    className="mt-4.5 lg:mt-0 lg:col-start-2 lg:row-start-1"
+                    className="mt-1.5 md:mt-0"
                 />
             </div>
             {recentlyCookedRecipes.length > 0 && <RecentlyCooked cooks={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 mt-7 mb-3">
-                    <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
+                <div className="flex items-baseline justify-between gap-x-2 mt-7 mb-2.5">
+                    <h2 className="text-[1.55rem] leading-tight font-extrabold">
+                        {isFiltering ? "Výsledky" : "Všechny recepty"}
+                    </h2>
                     <div className="flex items-baseline gap-1">
                         <RecipeSortMenu
                             sort={sort}
@@ -109,19 +112,19 @@ export function RecipeList({
                                 saveHomeSort(nextSort).catch(() => {});
                             }}
                         />
-                        <p className="text-rice-dim">{filteredRecipes.length}</p>
+                        <p className="text-muted-foreground">{filteredRecipes.length}</p>
                     </div>
                 </div>
             )}
             {filteredRecipes.length ? (
-                <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] md:gap-x-5 md:gap-y-7">
+                <div className={recipeGridClass}>
                     {filteredRecipes.map((recipe, index) => (
                         <RecipeCard key={recipe.id} recipe={recipe} index={index} />
                     ))}
                 </div>
             ) : (
-                <div className="text-center py-14 px-3 text-rice-dim">
-                    <h3 className="font-serif text-[1.5625rem] text-rice mb-1.5">
+                <div className="text-center py-14 px-3 text-muted-foreground">
+                    <h3 className="mb-2 font-display text-[1.6rem] leading-[1.2] text-foreground">
                         {isFiltering ? "Nic takového" : "Zatím žádné recepty"}
                     </h3>
                     <p>{isFiltering ? "Zkus jiný název, surovinu nebo štítek." : "Zkus nějaký vytvořit."}</p>

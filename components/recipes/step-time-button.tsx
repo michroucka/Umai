@@ -1,9 +1,9 @@
 "use client";
 
-import { IconAlarm } from "@tabler/icons-react";
 import { useTimers } from "@/components/timers/timers-provider";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { formatDurationLabel } from "@/lib/timers/durations";
+import { cn } from "@/lib/utils";
 
 export function stepTimerSource(stepId: number, durationMs: number) {
     return `step:${stepId}:${durationMs}`;
@@ -41,9 +41,13 @@ export function StepTimeButton({
             aria-disabled={active || undefined}
             aria-label={active ? `Časovač ${durationLabel} běží` : `Spustit časovač ${durationLabel}`}
             onClick={startTimer}
-            className={`rounded-full px-2 py-0.5 font-semibold text-yuzu whitespace-nowrap ring-1 ring-yuzu/60 ring-inset ${active ? "bg-yuzu-soft" : ""}`}
+            className={cn(
+                "font-bold whitespace-nowrap",
+                active
+                    ? "rounded-xl bg-yuzu px-2 py-0.5 text-ink"
+                    : "text-yuzu underline decoration-3 underline-offset-5",
+            )}
         >
-            <IconAlarm aria-hidden="true" className="mr-[.2em] inline size-[.8em] align-[-0.06em]" />
             {text}
         </button>
     );

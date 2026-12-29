@@ -25,7 +25,7 @@ Font.register({
         { src: path.join(FONTS_DIR, "DMSans-Bold.ttf"), fontWeight: 700 },
     ],
 });
-Font.register({ family: "DM Serif Display", src: path.join(FONTS_DIR, "DMSerifDisplay-Regular.ttf") });
+Font.register({ family: "Corben", src: path.join(FONTS_DIR, "Corben-Bold.ttf"), fontWeight: 700 });
 // The built-in hyphenation is English and splits Czech words in odd places.
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     },
     header: { flexDirection: "row", alignItems: "flex-start" },
     titleColumn: { flex: 1 },
-    title: { fontFamily: "DM Serif Display", fontSize: 30, lineHeight: 1.1 },
-    meta: { marginTop: mm(3), fontWeight: 600, color: NORI },
+    title: { fontFamily: "Corben", fontWeight: 700, fontSize: 24, lineHeight: 1.3, letterSpacing: -0.48 },
+    meta: { marginTop: mm(3.5), fontWeight: 600, color: NORI },
     tags: { marginTop: mm(1.5), fontSize: 9, color: MUTED },
     photo: { width: mm(38), height: mm(38), marginLeft: mm(8), borderRadius: mm(3), objectFit: "cover" },
     accent: { marginTop: mm(6), width: mm(18), height: mm(0.6), borderRadius: mm(0.3), backgroundColor: "#e8b931" },
@@ -58,9 +58,8 @@ const styles = StyleSheet.create({
     ingredientColumns: { flexDirection: "row" },
     firstIngredientColumn: { flex: 1, marginRight: mm(9) },
     stepsBelow: { marginTop: mm(6) },
-    sectionTitle: { fontFamily: "DM Serif Display", fontSize: 15, marginBottom: mm(2.5) },
+    sectionTitle: { fontWeight: 700, fontSize: 13, marginBottom: mm(2.5) },
     ingredient: {
-        flexDirection: "row",
         paddingVertical: mm(1.2),
         borderBottomWidth: 0.6,
         borderBottomColor: LINE,
@@ -68,24 +67,22 @@ const styles = StyleSheet.create({
         lineHeight: 1.35,
     },
     lastIngredient: { borderBottomWidth: 0 },
-    tickCircle: {
-        width: mm(3.6),
-        height: mm(3.6),
-        marginTop: 1,
-        marginRight: mm(2.5),
-        borderRadius: mm(1.8),
-        borderWidth: 1,
-        borderColor: "#9a9d97",
-    },
-    ingredientText: { flex: 1 },
     bold: { fontWeight: 700 },
     note: { fontSize: 8, color: MUTED },
     step: { flexDirection: "row", marginBottom: mm(3.5) },
-    stepNumber: { width: mm(7), fontFamily: "DM Serif Display", fontSize: 15, lineHeight: 1.1, color: NORI },
+    stepNumber: {
+        width: mm(7),
+        marginTop: -4,
+        fontFamily: "Corben",
+        fontWeight: 700,
+        fontSize: 12.5,
+        lineHeight: 1.3,
+        color: NORI,
+    },
     // react-pdf resolves lineHeight against the fontSize of the same style, or 18 pt without one.
     stepText: { flex: 1, fontSize: 10.5, lineHeight: 1.45 },
     cookNotes: { marginTop: mm(4), paddingTop: mm(4), borderTopWidth: 0.6, borderTopColor: LINE },
-    cookNotesTitle: { fontFamily: "DM Serif Display", fontSize: 12, marginBottom: mm(1.5) },
+    cookNotesTitle: { fontWeight: 700, fontSize: 11, marginBottom: mm(1.5) },
     cookNote: { fontSize: 8.5, lineHeight: 1.35, marginBottom: mm(1.5) },
     footer: {
         marginTop: mm(9),
@@ -158,13 +155,10 @@ function IngredientRows({ ingredients, portionsFactor }: { ingredients: Ingredie
             wrap={false}
             style={[styles.ingredient, index === ingredients.length - 1 ? styles.lastIngredient : {}]}
         >
-            <View style={styles.tickCircle} />
-            <View style={styles.ingredientText}>
-                <Text>
-                    <Text style={styles.bold}>{scaledQuantity(ingredient, portionsFactor)}</Text> {ingredient.name}
-                </Text>
-                {ingredient.note && <Text style={styles.note}>{scaledPlainText(ingredient.note, portionsFactor)}</Text>}
-            </View>
+            <Text>
+                <Text style={styles.bold}>{scaledQuantity(ingredient, portionsFactor)}</Text> {ingredient.name}
+            </Text>
+            {ingredient.note && <Text style={styles.note}>{scaledPlainText(ingredient.note, portionsFactor)}</Text>}
         </View>
     ));
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { IconAlarmPlus, IconMinus, IconPlus } from "@tabler/icons-react";
+import { IconAlarm, IconMinus, IconPlus } from "@tabler/icons-react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CookSheetContent } from "@/components/recipes/cook-sheet";
@@ -40,9 +40,9 @@ function StepperButton({
     );
     return (
         <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
-            className="touch-manipulation select-none [-webkit-touch-callout:none]"
+            className="size-14 touch-manipulation select-none [-webkit-touch-callout:none]"
             {...holdProps}
             disabled={disabled}
             aria-label={label}
@@ -55,15 +55,36 @@ function StepperButton({
 const PRESET_MINUTES = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 
 // Cook mode shows every running timer here (also those from other recipes), so the dock hides meanwhile.
-export function CookTimers({ recipe, className }: { recipe: { id: number; name: string }; className?: string }) {
-    const { timers, addTimer, removeTimer, saveSnapshot, setCookModeOpen } = useTimers();
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const [customSeconds, setCustomSeconds] = useState(300);
+export function CookTimerList({ recipeId, className }: { recipeId: number; className?: string }) {
+    const { timers, removeTimer, saveSnapshot, setCookModeOpen } = useTimers();
 
     useEffect(() => {
         setCookModeOpen(true);
         return () => setCookModeOpen(false);
     }, [setCookModeOpen]);
+
+    return (
+        <div className={cn("flex items-center gap-2 empty:hidden", className)}>
+            {timers.map((timer) => (
+                <CountdownChip
+                    key={timer.id}
+                    durationMs={timer.durationMs}
+                    label={timerLabel(timer, recipeId)}
+                    savedSnapshot={timer.snapshot}
+                    onSnapshotChange={(snapshot) => saveSnapshot(timer.id, snapshot)}
+                    onDismiss={() => removeTimer(timer.id)}
+                    className="grow"
+                />
+            ))}
+            <EnablePushButton withLabel className="shrink-0" />
+        </div>
+    );
+}
+
+export function CookTimerButton({ recipe }: { recipe: { id: number; name: string } }) {
+    const { addTimer } = useTimers();
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [customSeconds, setCustomSeconds] = useState(300);
 
     function startTimer(durationMs: number, label: string) {
         unlockAlarmChime();
@@ -80,73 +101,58 @@ export function CookTimers({ recipe, className }: { recipe: { id: number; name: 
     }
 
     return (
-        <div className={cn("flex items-center gap-2", className)}>
-            {timers.map((timer) => (
-                <CountdownChip
-                    key={timer.id}
-                    durationMs={timer.durationMs}
-                    label={timerLabel(timer, recipe.id)}
-                    savedSnapshot={timer.snapshot}
-                    onSnapshotChange={(snapshot) => saveSnapshot(timer.id, snapshot)}
-                    onDismiss={() => removeTimer(timer.id)}
-                />
-            ))}
-            <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
-                <DialogTrigger asChild>
-                    <Button variant="slate" className="h-11.5 shrink-0 gap-2 px-4 text-[.95rem]">
-                        <IconAlarmPlus />
-                        Časovač
-                    </Button>
-                </DialogTrigger>
-                <CookSheetContent title="Časovač" description="Kolik minut?">
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                        {PRESET_MINUTES.map((minutes) => (
-                            <Button
-                                key={minutes}
-                                variant="slate"
-                                className="h-14 bg-ink text-lg tabular-nums hover:bg-slate-hi"
-                                onClick={() => startTimer(minutes * 60_000, formatDurationLabel(minutes * 60_000))}
-                            >
-                                {minutes} min
-                            </Button>
-                        ))}
-                    </div>
-                    <p className="mt-5 mb-2 text-[.85rem] text-rice-dim">Vlastní</p>
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1 rounded-full bg-ink p-1">
-                            <StepperButton
-                                direction={-1}
-                                disabled={customSeconds <= MIN_CUSTOM_SECONDS}
-                                label="Ubrat čas"
-                                onStep={stepCustom}
-                            >
-                                <IconMinus className="size-5.5" />
-                            </StepperButton>
-                            <output className="min-w-16 text-center text-xl font-bold tabular-nums">
-                                {formatClock(customSeconds * 1000)}
-                            </output>
-                            <StepperButton
-                                direction={1}
-                                disabled={customSeconds >= MAX_CUSTOM_SECONDS}
-                                label="Přidat čas"
-                                onStep={stepCustom}
-                            >
-                                <IconPlus className="size-5.5" />
-                            </StepperButton>
-                        </div>
+        <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+            <DialogTrigger asChild>
+                <Button variant="secondary" size="icon-main" aria-label="Časovač">
+                    <IconAlarm />
+                </Button>
+            </DialogTrigger>
+            <CookSheetContent title="Časovač" description="Kolik minut?">
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                    {PRESET_MINUTES.map((minutes) => (
                         <Button
-                            className="h-14 flex-1"
-                            onClick={() => {
-                                const durationMs = customSeconds * 1000;
-                                startTimer(durationMs, formatDurationLabel(durationMs));
-                            }}
+                            key={minutes}
+                            variant="field"
+                            className="h-14 font-display text-[1.2rem]"
+                            onClick={() => startTimer(minutes * 60_000, formatDurationLabel(minutes * 60_000))}
                         >
-                            Spustit
+                            {minutes} min
                         </Button>
-                    </div>
-                </CookSheetContent>
-            </Dialog>
-            <EnablePushButton withLabel className="shrink-0" />
-        </div>
+                    ))}
+                </div>
+                <p className="mt-5 mb-2 font-bold">Vlastní</p>
+                <div className="flex items-center justify-between gap-3">
+                    <StepperButton
+                        direction={-1}
+                        disabled={customSeconds <= MIN_CUSTOM_SECONDS}
+                        label="Ubrat čas"
+                        onStep={stepCustom}
+                    >
+                        <IconMinus className="size-6" />
+                    </StepperButton>
+                    <output className="min-w-24 text-center font-display text-[2rem] leading-tight">
+                        {formatClock(customSeconds * 1000)}
+                    </output>
+                    <StepperButton
+                        direction={1}
+                        disabled={customSeconds >= MAX_CUSTOM_SECONDS}
+                        label="Přidat čas"
+                        onStep={stepCustom}
+                    >
+                        <IconPlus className="size-6" />
+                    </StepperButton>
+                </div>
+                <Button
+                    size="main"
+                    className="mt-4"
+                    onClick={() => {
+                        const durationMs = customSeconds * 1000;
+                        startTimer(durationMs, formatDurationLabel(durationMs));
+                    }}
+                >
+                    Spustit
+                </Button>
+            </CookSheetContent>
+        </Dialog>
     );
 }

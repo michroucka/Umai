@@ -54,8 +54,8 @@ export function FormTips() {
                 Vyber jednotku ze seznamu, nebo napiš vlastní. Množství může být i desetinné, s čárkou: 0,5.
             </TipCard>
             <TipCard title="Pořadí">
-                Šipkami posuneš ingredienci nahoru nebo dolů. Novou přidáš tak, že začneš psát do posledního prázdného
-                řádku.
+                Šipkami posuneš ingredienci nebo krok nahoru či dolů. Novou ingredienci přidáš tak, že začneš psát do
+                posledního prázdného řádku.
             </TipCard>
         </>
     );
@@ -77,17 +77,15 @@ export function UpgradeTips() {
 
 function TipCard({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="rounded-card bg-[linear-gradient(140deg,#2b3530,var(--color-slate))] p-4.5">
-            <h3 className="mb-1.5 font-serif text-xl">{title}</h3>
-            <p className="text-[.92rem] leading-normal text-rice-dim">{children}</p>
+        <section className="rounded-card bg-field p-4.5">
+            <h3 className="mb-1.5 text-[1.15rem] font-extrabold">{title}</h3>
+            <p className="leading-normal">{children}</p>
         </section>
     );
 }
 
 function Code({ children }: { children: ReactNode }) {
     return (
-        <code className="whitespace-nowrap rounded-md bg-ink-deep px-1.5 py-0.5 font-mono text-[.85rem] text-rice">
-            {children}
-        </code>
+        <code className="rounded-md bg-background px-1.5 py-0.5 font-sans font-bold whitespace-nowrap">{children}</code>
     );
 }

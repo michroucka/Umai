@@ -51,7 +51,7 @@ export function UnitAutocomplete({
                         }
                     }}
                 >
-                    <InputGroup className="h-auto rounded-none border-0 bg-transparent shadow-none dark:bg-transparent">
+                    <InputGroup className="h-full rounded-none border-0 bg-transparent has-[[data-slot][aria-invalid=true]]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
                         <UnitInput
                             aria-label="Jednotka"
                             placeholder="Jednotka"

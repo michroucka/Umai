@@ -1,103 +1,85 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { IconPlus, IconShieldCheck } from "@tabler/icons-react";
+import { SettingsIcon, SettingsRowText, settingsRowClass } from "@/components/layout/settings-group";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { createDevicePairingCode, type CreateDevicePairingCodeState } from "@/lib/actions/create-device-pairing-code";
-import { useRouter } from "next/navigation";
-import { IconLink, IconShieldCheck } from "@tabler/icons-react";
-import { settingsRowClass } from "@/components/layout/settings-group";
 import { cn } from "@/lib/utils";
+
+const NEW_DEVICE_CHECK_MS = 5_000;
 
 function formatTime(date: Date) {
     return date.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
 }
 
-export function PairingCodeForm() {
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+type PairingCodeState = CreateDevicePairingCodeState & { deviceCountAtCreation?: number };
 
-    const router = useRouter();
-
-    // Opens the dialog as a result of the submit instead of syncing it to the state in an effect.
+export function PairingCodeForm({ deviceCount }: { deviceCount: number }) {
     const [state, formAction, isPending] = useActionState(
-        async (previousState: CreateDevicePairingCodeState, formData: FormData) => {
-            const result = await createDevicePairingCode(previousState, formData);
-            if (result.code) {
-                setIsDialogOpen(true);
-            }
-            return result;
-        },
+        async (previousState: PairingCodeState, formData: FormData): Promise<PairingCodeState> => ({
+            ...(await createDevicePairingCode(previousState, formData)),
+            deviceCountAtCreation: deviceCount,
+        }),
         {},
     );
-
-    function handleDialogOpenChange(open: boolean) {
-        setIsDialogOpen(open);
-        if (!open) {
-            router.refresh();
-        }
-    }
+    // A new device in the list means the code has been used.
+    const isCodeUsed = deviceCount > (state.deviceCountAtCreation ?? deviceCount);
 
     return (
-        <>
-            <form action={formAction}>
-                <label htmlFor="pairing-code-is-admin" className={cn(settingsRowClass, "cursor-pointer")}>
-                    <IconShieldCheck size={22} />
-                    <span className="min-w-0 flex-1">
-                        Kód pro správce
-                        <small className="mt-0.5 block text-[0.8rem] leading-[1.4] text-rice-dim">
-                            Nové zařízení bude moct párovat a odebírat další
-                        </small>
-                    </span>
-                    <Checkbox id="pairing-code-is-admin" name="isAdmin" disabled={isPending} className="size-5" />
-                </label>
-                <div className={settingsRowClass}>
-                    <IconLink size={22} />
-                    <span className="min-w-0 flex-1">
-                        Spárovat nové zařízení
-                        <small className="mt-0.5 block text-[0.8rem] leading-[1.4] text-rice-dim">
-                            Jednorázový kód na 15 minut
-                        </small>
-                    </span>
-                    <Button type="submit" size="sm" disabled={isPending} className="h-10 rounded-full px-4">
-                        {isPending && <Spinner />}
-                        Vytvořit
-                    </Button>
-                </div>
-            </form>
+        <form action={formAction}>
+            <label htmlFor="pairing-code-is-admin" className={cn(settingsRowClass, "cursor-pointer")}>
+                <SettingsIcon Icon={IconShieldCheck} />
+                <SettingsRowText
+                    title="Kód pro správce"
+                    description="Nové zařízení bude moct párovat a odebírat další"
+                />
+                <Checkbox id="pairing-code-is-admin" name="isAdmin" disabled={isPending} className="size-7" />
+            </label>
+            {state.code && state.expiresAt && !isCodeUsed && (
+                <PairingCode key={state.code} code={state.code} expiresAt={state.expiresAt} isAdmin={state.isAdmin} />
+            )}
+            <Button type="submit" variant="secondary" disabled={isPending} className="mt-3.5">
+                {isPending ? <Spinner /> : <IconPlus />}
+                Vytvořit nový kód
+            </Button>
+        </form>
+    );
+}
 
-            <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
-                {/* Outside clicks are ignored so the code cannot be dismissed by accident before it is typed in. */}
-                <DialogContent onInteractOutside={(event) => event.preventDefault()}>
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            Párovací kód
-                            {state.isAdmin && <Badge variant="secondary">Správce</Badge>}
-                        </DialogTitle>
-                        {state.expiresAt && (
-                            <DialogDescription>
-                                Zadej ho na novém zařízení. Platí jednou, do {formatTime(state.expiresAt)}.
-                            </DialogDescription>
-                        )}
-                    </DialogHeader>
-                    <p className="py-4 text-center font-mono text-3xl font-semibold tracking-widest">{state.code}</p>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button>Hotovo</Button>
-                        </DialogClose>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </>
+function PairingCode({ code, expiresAt, isAdmin }: { code: string; expiresAt: Date; isAdmin?: boolean }) {
+    const router = useRouter();
+    const [isExpired, setIsExpired] = useState(false);
+
+    useEffect(() => {
+        if (isExpired) return;
+        const interval = setInterval(() => {
+            if (Date.now() >= expiresAt.getTime()) setIsExpired(true);
+            else router.refresh();
+        }, NEW_DEVICE_CHECK_MS);
+        return () => clearInterval(interval);
+    }, [router, expiresAt, isExpired]);
+
+    if (isExpired) return null;
+
+    return (
+        <section
+            aria-labelledby="pairing-code-title"
+            className="mt-3 animate-rise rounded-[1.625rem] bg-yuzu px-5 pt-4.5 pb-5 text-ink"
+        >
+            <h3 id="pairing-code-title" className="text-[1.25rem] leading-tight font-extrabold">
+                {isAdmin ? "Párovací kód pro správce" : "Párovací kód"}
+            </h3>
+            <p className="mt-1 mb-3">Zadej ho na novém zařízení. Platí jednou, do {formatTime(expiresAt)}.</p>
+            <p
+                role="status"
+                className="text-center font-display text-[clamp(1.6rem,8.6vw,2.45rem)] leading-tight tracking-[.02em] whitespace-nowrap"
+            >
+                {code}
+            </p>
+        </section>
     );
 }

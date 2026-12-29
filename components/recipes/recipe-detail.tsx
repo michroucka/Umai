@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RecipeWithDetails, ShoppingEntry } from "@/lib/types";
 import {
     Dialog,
@@ -9,14 +9,15 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { deleteRecipe } from "@/lib/actions/delete-recipe";
 import Link from "next/link";
 import { IconTrash } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import { PageSheet } from "@/components/layout/page-sheet";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
-import { RecipeHeading } from "@/components/recipes/recipe-heading";
+import { CookNotes } from "@/components/recipes/cook-notes";
+import { RecipeLinks } from "@/components/recipes/recipe-heading";
 import { RecipePortions } from "@/components/recipes/recipe-portions";
 import { PrepChecks, RecipeIngredientList } from "@/components/recipes/recipe-ingredient-list";
 import { RecipeStepList } from "@/components/recipes/recipe-step-list";
@@ -24,6 +25,13 @@ import { RecipeCookBar } from "@/components/recipes/recipe-cook-bar";
 import { ShoppingButton } from "@/components/recipes/shopping-button";
 import { buildRecipeShareText } from "@/lib/recipes/recipe-share-text";
 import { shareOrCopyText, type ShareOutcome } from "@/lib/recipes/share-or-copy";
+
+export const detailSheetClass =
+    "pt-4.5 lg:grid lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)] lg:items-start lg:gap-x-14";
+// The column scrolls on its own when the ingredients are taller than the window. It reaches the sheet's edge, because
+// a scroll area would otherwise clip the chopsticks that cross out prepared ingredients.
+export const ingredientColumnClass =
+    "contents lg:sticky lg:top-(--status-bar-strip) lg:-mt-7 lg:-ml-(--sheet-x) lg:block lg:max-h-[calc(100dvh-var(--status-bar-strip))] lg:overflow-x-hidden lg:overflow-y-auto lg:pt-7 lg:pl-(--sheet-x) lg:[scrollbar-width:thin]";
 
 const SHARE_STATUS_MS = 2500;
 
@@ -50,6 +58,7 @@ export function RecipeDetail({
     shoppingEntry: ShoppingEntry | null;
 }) {
     const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
+    const sheetTopRef = useRef<HTMLSpanElement>(null);
     const [shareStatus, setShareStatus] = useState<string | null>(null);
 
     useEffect(() => {
@@ -64,12 +73,7 @@ export function RecipeDetail({
     }
 
     return (
-        <motion.div
-            className={cn(
-                "flex flex-col md:max-w-[760px] md:mx-auto md:pt-6",
-                "lg:grid lg:max-w-[1160px] lg:grid-cols-[300px_1fr] lg:gap-10 xl:grid-cols-[minmax(340px,400px)_1fr] xl:gap-14 lg:pt-7 lg:-mb-14",
-            )}
-        >
+        <div className="flex flex-1 flex-col">
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
                 <DialogContent showCloseButton={false}>
                     <DialogHeader>
@@ -102,54 +106,52 @@ export function RecipeDetail({
             <p
                 aria-live="polite"
                 className={cn(
-                    "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 mx-auto w-fit rounded-full bg-slate px-4 py-2 text-sm text-rice shadow-lg transition-opacity duration-200",
+                    "pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 mx-auto w-fit rounded-full bg-nori px-5 py-2.5 font-bold text-rice transition-opacity duration-200",
                     shareStatus ? "opacity-100" : "opacity-0",
                 )}
             >
                 {shareStatus}
             </p>
 
-            {/* Below lg both columns dissolve with `contents`, and `order` interleaves their parts into one column:
-                photo, title, portions with ingredients, steps, Vařit (the bar orders itself last). */}
-            {/* The scroll area clips the photo glow, so it reaches 1.5rem past the column on top and sides and the padding gives it room. */}
-            <div className="contents lg:-mx-6 lg:-mt-6 lg:block lg:sticky lg:top-[calc(var(--status-bar-strip)+0.25rem)] lg:self-start lg:max-h-[calc(100dvh-var(--status-bar-strip)-2rem)] lg:overflow-y-auto lg:px-6 lg:pt-6 lg:pb-6 lg:[scrollbar-width:thin]">
-                <RecipeHero
-                    image={recipe.image}
-                    id={recipe.id}
-                    favorite={recipe.favorite}
-                    printHref={`/recipes/${recipe.id}/print?portions=${portions}`}
-                    onShare={() => void shareRecipe()}
-                    onDelete={() => setDeleteOpen(true)}
-                />
-                <div className="order-2">
-                    <RecipePortions portions={portions} onChange={onPortionsChange} />
-                    <RecipeIngredientList
-                        ingredients={recipe.ingredients}
-                        portionsFactor={portionsFactor}
-                        prepChecks={prepChecks}
+            <RecipeHero
+                recipe={recipe}
+                sheetTopRef={sheetTopRef}
+                printHref={`/recipes/${recipe.id}/print?portions=${portions}`}
+                onShare={() => void shareRecipe()}
+                onDelete={() => setDeleteOpen(true)}
+            />
+
+            <PageSheet className={detailSheetClass}>
+                <span ref={sheetTopRef} className="absolute top-0" />
+                {/* Below lg the columns dissolve with `contents` and `order` puts the bar with "Vařit" last. */}
+                <div className={ingredientColumnClass}>
+                    <div>
+                        <RecipePortions portions={portions} onChange={onPortionsChange} />
+                        <RecipeIngredientList
+                            ingredients={recipe.ingredients}
+                            portionsFactor={portionsFactor}
+                            prepChecks={prepChecks}
+                        />
+                    </div>
+                    <RecipeCookBar
+                        onCook={onCook}
+                        shopping={
+                            <ShoppingButton
+                                recipeId={recipe.id}
+                                portions={portions}
+                                ingredientIds={recipe.ingredients.map((ingredient) => ingredient.id)}
+                                preparedIds={prepChecks.checkedIds}
+                                shoppingEntry={shoppingEntry}
+                            />
+                        }
                     />
                 </div>
-            </div>
-            <div className="contents lg:flex lg:flex-col lg:min-w-0">
-                <div className="order-1 wrap-break-word">
-                    <RecipeHeading recipe={recipe} />
-                </div>
-                <div className="order-3">
+                <div className="min-w-0">
                     <RecipeStepList steps={recipe.steps} portionsFactor={portionsFactor} />
+                    <CookNotes notes={recipe.cookNotes} />
+                    <RecipeLinks recipe={recipe} />
                 </div>
-                <RecipeCookBar
-                    onCook={onCook}
-                    shopping={
-                        <ShoppingButton
-                            recipeId={recipe.id}
-                            portions={portions}
-                            ingredientIds={recipe.ingredients.map((ingredient) => ingredient.id)}
-                            preparedIds={prepChecks.checkedIds}
-                            shoppingEntry={shoppingEntry}
-                        />
-                    }
-                />
-            </div>
-        </motion.div>
+            </PageSheet>
+        </div>
     );
 }

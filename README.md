@@ -19,7 +19,7 @@ Built as a learning project to pick up React and Next.js.
 - **AI import** with Claude from a link, pasted text, or up to 8 photos; an existing recipe can be improved by AI with a reviewable diff
 - **Share to Umai** - an iOS Shortcut sends a web page or a YouTube, TikTok, Instagram, or Facebook video to the app, which imports it in the background and reports back by push
 - **Cook mode** - one step at a time with swipe, the ingredients for each step, and tap-to-start timers that keep running outside cook mode and notify by push
-- Search by name or ingredient, tag and favorite filters, a sort per device, recently cooked recipes, and "Co dneska?" for a random pick
+- Search by name or ingredient, tag and favorite filters, a sort per device, recently cooked recipes, and "Náhodný recept" for a random pick
 - Shopping list built from recipes at the chosen portions, merging the same ingredients
 - Notes for next time after cooking, and the source link of imported recipes
 - Device pairing with one-time codes instead of accounts, and a JSON backup of all recipes

@@ -1,4 +1,7 @@
-// The bowl from public/brand/umai-compact.svg, inlined so it is there when the pop animation starts.
+import { LEFT_CHOPSTICK, RIGHT_CHOPSTICK } from "@/components/brand/chopsticks";
+
+// The bowl from public/brand/umai-compact.svg, inlined so it paints with the page: the done screen pops it in and
+// recipes without a photo show it.
 export function UmaiBowl({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 208 256" aria-hidden="true" className={className}>
@@ -6,14 +9,8 @@ export function UmaiBowl({ className }: { className?: string }) {
                 className="fill-rice"
                 d="M17.56,182.37v-4.35c0,-9.2 -0.99,-15.48 -2.96,-18.86c-1.97,-3.38 -6.8,-5.44 -14.5,-6.19c0,-3.57 0.23,-7.23 0.7,-10.98c0.47,-3.75 1.45,-7.13 2.96,-10.14c13.89,0 25.85,-0.99 35.9,-2.96c9.44,-1.85 16.43,-3.83 20.97,-5.93c0.29,-0.13 0.57,-0.27 0.84,-0.41c3.19,1.31 5.58,3.43 7.18,6.33c1.6,2.91 2.39,6.8 2.39,11.68v53.76c0,13.72 10.6,24.85 23.67,24.85c12.59,0 22.89,-10.33 23.62,-23.36l39.57,-65.61c8.19,1.09 17.45,1.63 27.76,1.63c1.5,3 2.49,6.38 2.96,10.14c0.47,3.75 0.7,7.41 0.7,10.98c-7.7,0.75 -12.53,2.82 -14.5,6.19c-1.97,3.38 -2.96,9.67 -2.96,18.86v4.35c0,40.66 -34.55,73.63 -77.16,73.63c-42.61,0 -77.16,-32.96 -77.16,-73.63z"
             />
-            <path
-                className="fill-yuzu"
-                d="M83.15,198.91c2.72,0.97 5.83,-0.42 6.93,-3.09l75.37,-184.2c0.55,-1.34 -0.12,-2.83 -1.48,-3.32l-22.78,-8.16c-1.36,-0.49 -2.82,0.24 -3.25,1.63l-58.7,190.17c-0.85,2.76 0.68,5.81 3.39,6.78z"
-            />
-            <path
-                className="fill-yuzu"
-                d="M101.54,198.95c2.53,1.38 5.83,0.49 7.33,-1.97l98.66,-162.42c0.75,-1.24 0.33,-2.81 -0.94,-3.51l-21.24,-11.58c-1.27,-0.69 -2.83,-0.2 -3.46,1.11l-83.14,170.88c-1.26,2.59 -0.22,5.85 2.31,7.23z"
-            />
+            <path className="fill-yuzu" d={LEFT_CHOPSTICK} />
+            <path className="fill-yuzu" d={RIGHT_CHOPSTICK} />
         </svg>
     );
 }

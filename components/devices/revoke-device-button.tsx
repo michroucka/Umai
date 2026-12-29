@@ -26,8 +26,9 @@ export function RevokeDeviceButton({ deviceName, isPending, onConfirm }: RevokeD
         <AlertDialog>
             <AlertDialogTrigger asChild>
                 <Button
-                    variant="destructive"
+                    variant="ghost"
                     size="icon"
+                    className="text-destructive"
                     aria-label={`Zrušit spárování ${deviceName}`}
                     disabled={isPending}
                 >

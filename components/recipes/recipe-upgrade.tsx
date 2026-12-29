@@ -50,7 +50,7 @@ export function RecipeUpgrade({ recipeId, recipe }: { recipeId: number; recipe: 
         return (
             <div className="mt-6 flex flex-col items-start gap-3">
                 <FieldError>{loadError}</FieldError>
-                <Button variant="slate" type="button" onClick={requestFirstProposal}>
+                <Button variant="field" type="button" onClick={requestFirstProposal}>
                     Zkusit znovu
                 </Button>
             </div>
@@ -130,30 +130,30 @@ function UpgradeReview({
     }
 
     return (
-        <div className="mt-4.5">
+        <div>
             {hasChanges ? (
-                <p className="text-rice-dim">
+                <p>
                     Změněné kroky: {changedStepCount}/{recipe.steps.length}
                 </p>
             ) : (
-                <p className="rounded-card bg-slate p-4 text-rice-dim">AI nenašla nic k doplnění.</p>
+                <p className="rounded-card bg-field p-4.5 font-semibold">AI nenašla nic k doplnění.</p>
             )}
 
             {hasChanges && (
-                <ol className="mt-3 flex flex-col gap-3">
+                <ol className="mt-5 flex flex-col gap-5">
                     {stepChanges.map((step, index) => (
                         <li key={step.id}>
-                            <section aria-labelledby={`upgrade-step-${step.id}`} className="rounded-card bg-slate p-4">
+                            <section aria-labelledby={`upgrade-step-${step.id}`}>
                                 <h2
                                     id={`upgrade-step-${step.id}`}
-                                    className="mb-1.5 text-[.8rem] font-medium uppercase tracking-widest text-rice-dim"
+                                    className="mb-1 text-[1.15rem] font-extrabold text-leaf"
                                 >
                                     Krok {index + 1}
                                 </h2>
                                 {step.changed ? (
                                     <TextDiff before={step.before} after={step.after} />
                                 ) : (
-                                    <p className="text-rice-dim">Beze změny</p>
+                                    <p className="text-muted-foreground">Beze změny</p>
                                 )}
                             </section>
                         </li>
@@ -163,13 +163,13 @@ function UpgradeReview({
 
             {noteChanges.length > 0 && (
                 <section aria-labelledby="upgrade-ingredient-notes" className="mt-6">
-                    <h2 id="upgrade-ingredient-notes" className="mb-3 font-serif text-xl">
+                    <h2 id="upgrade-ingredient-notes" className="mb-3 text-[1.55rem] leading-tight font-extrabold">
                         Poznámky u surovin
                     </h2>
                     <ul className="flex flex-col gap-3">
                         {noteChanges.map((change) => (
-                            <li key={change.id} className="rounded-card bg-slate p-4">
-                                <p className="mb-1.5 text-[.85rem] font-medium text-rice-dim">{change.name}</p>
+                            <li key={change.id}>
+                                <p className="mb-1 text-[1.15rem] font-extrabold text-leaf">{change.name}</p>
                                 <TextDiff before={change.before ?? ""} after={change.after ?? ""} />
                             </li>
                         ))}
@@ -178,29 +178,35 @@ function UpgradeReview({
             )}
 
             <label className="block">
-                <span className="mt-5.5 mb-2 block text-[.85rem] text-rice-dim">Poznámky pro AI</span>
+                <span className="mt-7 mb-2 block font-bold">Poznámky pro AI</span>
                 <Textarea
                     placeholder="např. máslo v kroku 4 je jen na vymazání formy"
                     value={note}
                     maxLength={AI_NOTE_MAX_LENGTH}
                     onChange={(event) => setNote(event.target.value)}
                     disabled={isBusy}
-                    className="min-h-20 rounded-[14px] border-transparent bg-slate px-3.5 py-3 focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate dark:disabled:bg-slate"
                 />
             </label>
 
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex gap-2.5">
                 <Button
-                    variant="slate"
+                    variant="secondary"
+                    size="main"
                     type="button"
-                    className="flex-1"
+                    className="flex-1 px-3"
                     disabled={isBusy || !note.trim()}
                     onClick={refine}
                 >
                     {pendingRequest === "refine" && <Spinner aria-hidden className="size-5" />}
                     Doladit
                 </Button>
-                <Button type="button" className="flex-1" disabled={isBusy || !hasChanges} onClick={save}>
+                <Button
+                    type="button"
+                    size="main"
+                    className="flex-1 px-3"
+                    disabled={isBusy || !hasChanges}
+                    onClick={save}
+                >
                     {pendingRequest === "save" && <Spinner aria-hidden className="size-5" />}
                     Uložit
                 </Button>
@@ -210,20 +216,20 @@ function UpgradeReview({
     );
 }
 
-// Removed words are struck through in the danger colour, added words sit on a nori highlight, so the change reads
+// Removed words are struck through in the danger colour, added words sit on a yellow highlight, so the change reads
 // at a glance on a phone without relying on colour alone.
 function TextDiff({ before, after }: { before: string; after: string }) {
     return (
-        <p className="whitespace-pre-wrap text-[1.02rem] leading-relaxed">
+        <p className="whitespace-pre-wrap text-[1.125rem] leading-[1.5]">
             {diffText(before, after).map((segment, index) =>
                 segment.kind === "removed" ? (
-                    <del key={index} className="text-danger line-through decoration-2">
+                    <del key={index} className="text-destructive line-through decoration-2">
                         {segment.text}
                     </del>
                 ) : segment.kind === "added" ? (
                     <ins
                         key={index}
-                        className="rounded-[5px] bg-nori px-0.5 text-nori-light no-underline box-decoration-clone"
+                        className="rounded-[5px] bg-yuzu px-0.5 text-ink no-underline box-decoration-clone"
                     >
                         {segment.text}
                     </ins>
