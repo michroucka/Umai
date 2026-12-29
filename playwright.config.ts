@@ -29,11 +29,12 @@ export default defineConfig({
     },
     // Umai is used on a phone.
     projects: [{ name: "mobile", use: { ...devices["Pixel 7"] } }],
+    // The servers are ready when they say so. With `url` Playwright first probes the port, and under WSL with mirrored
+    // networking a connection to a closed port hangs for over 2 minutes instead of being refused.
     webServer: [
         {
             command: `node e2e/fake-anthropic-api.mjs ${new URL(FAKE_ANTHROPIC_URL).port}`,
-            url: `${FAKE_ANTHROPIC_URL}/last-request`,
-            reuseExistingServer: false,
+            wait: { stdout: /Fake Anthropic API ready/ },
         },
         {
             // CI builds in an earlier step; locally the build has to match the current code.
@@ -43,8 +44,7 @@ export default defineConfig({
                 // A dummy key and the fake API keep the import away from the real Anthropic API and any local .env key.
                 `DATABASE_PATH=${E2E_DATABASE_PATH} ANTHROPIC_API_KEY=e2e ANTHROPIC_BASE_URL=${FAKE_ANTHROPIC_URL} ${SHARE_FAKES_ENV} npm run start -- -p ${PORT}`,
             ].join(" && "),
-            url: `http://localhost:${PORT}/pair`,
-            reuseExistingServer: false,
+            wait: { stdout: /Ready in/ },
             timeout: 180_000,
         },
     ],
