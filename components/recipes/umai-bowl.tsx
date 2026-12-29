@@ -1,4 +1,5 @@
-// The bowl from public/brand/umai-compact.svg, inlined so it is there when the pop animation starts.
+// The bowl from public/brand/umai-compact.svg, inlined so it paints with the page: the done screen pops it in and
+// recipes without a photo show it.
 export function UmaiBowl({ className }: { className?: string }) {
     return (
         <svg viewBox="0 0 208 256" aria-hidden="true" className={className}>

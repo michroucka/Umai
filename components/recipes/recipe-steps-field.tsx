@@ -38,7 +38,7 @@ export function RecipeStepsField({
                             className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3"
                         >
                             <FieldLabel
-                                className="pt-2 font-serif text-[1.5625rem] font-normal leading-[1.1] text-yuzu"
+                                className="pt-2 font-display text-[1.3rem] leading-[1.25] text-yuzu"
                                 htmlFor={`${baseId}-step-${index}`}
                             >
                                 {index + 1}

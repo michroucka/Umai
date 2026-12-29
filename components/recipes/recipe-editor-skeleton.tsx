@@ -13,7 +13,7 @@ export function RecipeEditorSkeleton({ eyebrow, title }: { eyebrow: string; titl
                     <header className="pt-6 md:pt-9">
                         <p className="text-[0.8rem] uppercase tracking-widest font-medium text-rice-dim">{eyebrow}</p>
                         {title ? (
-                            <h1 className="font-serif text-[2.441rem] leading-none">{title}</h1>
+                            <h1 className="font-display text-[2rem] leading-tight">{title}</h1>
                         ) : (
                             <Skeleton className="mt-1 h-9.5 w-3/4" />
                         )}

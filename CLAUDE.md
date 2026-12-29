@@ -25,6 +25,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Umai is a personal recipe-keeping web app that runs on the owner's home server (NAS) in Docker and is used mostly from a phone; family devices get in by pairing (no accounts). Stack: Next.js + React, SQLite through Drizzle ORM. It stores recipes with ingredients, steps and photos, scales amounts to the chosen portions, imports recipes with Claude and has a cook mode with timers, a shopping list and backups; the sections below describe each part.
 
+## Typography
+
+- `font-display` (`app/globals.css`) is Corben Bold, the typeface closest to the logo: page titles, the recipe name in the detail and on the printout, step numbers and "Dobrou chuť!". It is wide and heavy, so smaller headings (sections, cards, dialogs) are bold DM Sans.
+- A recipe without a photo shows the logo's bowl (`UmaiBowl`) on a background tinted by the recipe id (`RecipePhoto`).
+
 ## Loading skeletons
 
 - Every page in `app/(app)` reads data at request time, and Next.js prefetches such a route only up to its `loading.tsx`. Without one a tap waits for the whole server response before anything moves, so every page has its own `loading.tsx` with a skeleton (`PageSkeleton` in `components/layout/page-skeleton.tsx` wraps it in `PageTransition`, so it slides in like the page; `Skeleton` in `components/ui/skeleton.tsx`).
@@ -55,7 +60,7 @@ Umai is a personal recipe-keeping web app that runs on the owner's home server (
 - `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=` and `?q=`.
 - `cooks` gets one row per cook-mode session when it reaches "Dobrou chuť!" (`recordCook`, guarded by a ref so stepping back and forward does not count twice). The home page shows the 6 most recently cooked recipes when no search or filter is active; the detail shows "Naposledy vařeno …" counted in calendar days in `Europe/Prague`.
 - Cook notes: `cooks.note` ("Poznámka na příště", at most `COOK_NOTE_MAX_LENGTH` characters) is written from the done screen of cook mode through the cook id that `recordCook` returns (server action `saveCookNote` in `lib/actions/cook-notes.ts`, which uses the helpers in `lib/recipes/cooks.ts`). The detail lists the notes in its "Poznámky na příště" section, newest first. Deleting a note (server action `deleteCookNote`, same file) sets it to NULL and keeps the cook, so "Naposledy vařeno" is unchanged.
-- "Co dneska?" picks from the visible list minus recipes cooked in the last 7 Prague calendar days (`listRecipeIdsCookedSince`, `buildPickPool`), falling back to the whole list.
+- "Náhodný recept" picks from the visible list minus recipes cooked in the last 7 Prague calendar days (`listRecipeIdsCookedSince`, `buildPickPool`), falling back to the whole list.
 - Ingredient ticks in the detail mean "nachystáno" (prepared). They are stored per recipe in `localStorage` by `lib/recipes/prep-checks.ts`, expire after 12 h and are cleared when cook mode reaches "Dobrou chuť!". The cook mode checklist means "přidáno" (added) and stays separate.
 
 ## Timer push notifications

@@ -78,7 +78,7 @@ export function UpgradeTips() {
 function TipCard({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="rounded-card bg-[linear-gradient(140deg,#2b3530,var(--color-slate))] p-4.5">
-            <h3 className="mb-1.5 font-serif text-xl">{title}</h3>
+            <h3 className="mb-1.5 font-bold tracking-tight text-lg">{title}</h3>
             <p className="text-[.92rem] leading-normal text-rice-dim">{children}</p>
         </section>
     );

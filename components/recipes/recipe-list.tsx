@@ -99,7 +99,9 @@ export function RecipeList({
             {recentlyCookedRecipes.length > 0 && <RecentlyCooked cooks={recentlyCookedRecipes} />}
             {recipes.length > 0 && (
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 mt-7 mb-3">
-                    <h2 className="font-serif text-[1.5625rem]">{isFiltering ? "Výsledky" : "Všechny recepty"}</h2>
+                    <h2 className="font-bold tracking-tight text-[1.35rem]">
+                        {isFiltering ? "Výsledky" : "Všechny recepty"}
+                    </h2>
                     <div className="flex items-baseline gap-1">
                         <RecipeSortMenu
                             sort={sort}
@@ -121,7 +123,7 @@ export function RecipeList({
                 </div>
             ) : (
                 <div className="text-center py-14 px-3 text-rice-dim">
-                    <h3 className="font-serif text-[1.5625rem] text-rice mb-1.5">
+                    <h3 className="font-bold tracking-tight text-[1.35rem] text-rice mb-1.5">
                         {isFiltering ? "Nic takového" : "Zatím žádné recepty"}
                     </h3>
                     <p>{isFiltering ? "Zkus jiný název, surovinu nebo štítek." : "Zkus nějaký vytvořit."}</p>

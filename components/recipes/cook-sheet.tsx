@@ -33,7 +33,7 @@ export function CookSheetContent({
                     <IconX />
                 </Button>
             </DialogClose>
-            <DialogTitle className="pr-12 font-serif text-[1.5625rem] font-normal leading-tight">{title}</DialogTitle>
+            <DialogTitle className="pr-12 font-bold tracking-tight text-[1.35rem] leading-tight">{title}</DialogTitle>
             {description && <p className="text-rice-dim">{description}</p>}
             {children}
         </DialogContent>

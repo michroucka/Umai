@@ -4,7 +4,7 @@ export function RecipePortions({ portions, onChange }: { portions: number; onCha
     return (
         <div className="bg-slate rounded-card p-4 flex items-center justify-between mt-6">
             <div>
-                <p className="font-serif text-xl">Porce</p>
+                <p className="font-bold tracking-tight text-lg">Porce</p>
                 <p className="text-rice-dim text-[.85rem]">Množství se přepočítají</p>
             </div>
             <PortionStepper value={portions} onChange={onChange} />

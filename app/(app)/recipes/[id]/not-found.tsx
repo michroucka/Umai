@@ -8,7 +8,7 @@ export default function RecipeNotFound(): ReactNode {
     return (
         <PageTransition>
             <div className="text-center pt-32 pb-14 px-3 text-rice-dim md:pt-40">
-                <h1 className="font-serif text-[1.953rem] text-rice mb-1.5">Recept nebyl nalezen</h1>
+                <h1 className="font-display text-[1.5rem] text-rice mb-1.5">Recept nebyl nalezen</h1>
                 <p>Možná byl smazaný, nebo odkaz nesedí.</p>
                 <Button asChild className="mt-5">
                     <Link href="/">

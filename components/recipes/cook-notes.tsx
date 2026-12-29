@@ -29,7 +29,7 @@ export function CookNotes({ notes }: { notes: CookNote[] }) {
 
     return (
         <section className="mt-4">
-            <h2 className="font-serif text-[1.2rem] mb-2">Poznámky na příště</h2>
+            <h2 className="font-bold tracking-tight text-[1.1rem] mb-2">Poznámky na příště</h2>
             <ul className="flex flex-col gap-3">
                 {visibleNotes.map((note) => (
                     <li key={note.cookId} className="flex items-start gap-2 text-[.92rem]">

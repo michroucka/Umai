@@ -133,15 +133,15 @@ export function WhatToCook({
                         <IconArrowsShuffle size={22} aria-hidden />
                     </span>
                     <span>
-                        <span className="block font-serif text-xl lg:text-[1.05rem]">Co dneska?</span>
+                        <span className="block font-bold tracking-tight text-lg lg:text-base">Náhodný recept</span>
                         <span className="block text-[0.9rem] text-rice-dim">
-                            {isFiltering ? "Vyberu náhodně z výsledků" : "Vyberu náhodně"}
+                            {isFiltering ? "Vylosovat z výsledků" : "Vylosovat ze seznamu"}
                         </span>
                     </span>
                 </button>
             </DialogTrigger>
             <CookSheetContent
-                title="Co dneska?"
+                title="Náhodný recept"
                 description={
                     <>
                         <span>
@@ -165,7 +165,7 @@ export function WhatToCook({
                             <motion.p
                                 key={slotTick}
                                 className={cn(
-                                    "font-serif text-[1.5625rem] leading-tight max-w-full text-center",
+                                    "font-bold tracking-tight text-[1.35rem] leading-tight max-w-full text-center",
                                     isRolling ? "truncate" : "line-clamp-2 text-balance",
                                 )}
                                 initial={{ y: "-60%", opacity: 0 }}

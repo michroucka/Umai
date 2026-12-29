@@ -49,7 +49,7 @@ export function RecipeIngredientList({
     return (
         <section>
             <div className="mt-7 mb-3 flex items-baseline justify-between">
-                <h2 className="font-serif text-[1.5625rem]">Suroviny</h2>
+                <h2 className="font-bold tracking-tight text-[1.35rem]">Suroviny</h2>
                 {prepChecks && hasCheckedIngredient && (
                     <button
                         type="button"

@@ -163,7 +163,7 @@ function UpgradeReview({
 
             {noteChanges.length > 0 && (
                 <section aria-labelledby="upgrade-ingredient-notes" className="mt-6">
-                    <h2 id="upgrade-ingredient-notes" className="mb-3 font-serif text-xl">
+                    <h2 id="upgrade-ingredient-notes" className="mb-3 font-bold tracking-tight text-lg">
                         Poznámky u surovin
                     </h2>
                     <ul className="flex flex-col gap-3">

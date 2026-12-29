@@ -20,7 +20,7 @@ export function SettingsHeader({ title, backHref }: { title: string; backHref: s
             >
                 <IconChevronLeft size={22} />
             </Link>
-            <h1 className="font-serif text-[1.953rem] leading-tight md:text-[2.441rem]">{title}</h1>
+            <h1 className="font-display text-[1.5rem] leading-tight md:text-[1.85rem]">{title}</h1>
         </header>
     );
 }

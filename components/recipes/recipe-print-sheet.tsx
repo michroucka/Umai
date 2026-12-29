@@ -133,7 +133,7 @@ export function RecipePrintSheet({
             <article className="mx-auto max-w-[210mm] rounded-md bg-white px-6 py-8 text-[#1e211f] shadow-2xl [print-color-adjust:exact] sm:px-[14mm] sm:py-[12mm] print:max-w-none print:rounded-none print:p-0 print:shadow-none">
                 <header className="flex items-start gap-[8mm]">
                     <div className="min-w-0 flex-1">
-                        <h1 className="font-serif text-[30pt] leading-[1.05] text-balance">{recipe.name}</h1>
+                        <h1 className="font-display text-[24pt] leading-[1.15] text-balance">{recipe.name}</h1>
                         <p className="mt-[3mm] text-[10.5pt] font-semibold text-[#2f4a3a]">{meta.join(" · ")}</p>
                         {recipe.tags.length > 0 && (
                             <p className="mt-[1.5mm] text-[9pt] text-[#6b6f6a]">{recipe.tags.join(" · ")}</p>
@@ -161,7 +161,7 @@ export function RecipePrintSheet({
                 >
                     {recipe.ingredients.length > 0 && (
                         <section>
-                            <h2 className="mb-[2.5mm] font-serif text-[15pt]">Suroviny</h2>
+                            <h2 className="mb-[2.5mm] font-bold text-[13pt]">Suroviny</h2>
                             <ul
                                 className={cn(
                                     "text-[9.5pt] leading-snug",
@@ -196,13 +196,13 @@ export function RecipePrintSheet({
 
                     {recipe.steps.length > 0 && (
                         <section>
-                            <h2 className="mb-[2.5mm] font-serif text-[15pt]">Postup</h2>
+                            <h2 className="mb-[2.5mm] font-bold text-[13pt]">Postup</h2>
                             <ol className="grid gap-[3.5mm] text-[10.5pt] leading-[1.55]">
                                 {recipe.steps.map((step, index) => (
                                     <li key={step.id} className="grid break-inside-avoid grid-cols-[7mm_1fr]">
                                         <span
                                             aria-hidden
-                                            className="font-serif text-[15pt] leading-[1.1] text-[#2f4a3a]"
+                                            className="font-display text-[12.5pt] leading-[1.3] text-[#2f4a3a]"
                                         >
                                             {index + 1}
                                         </span>
@@ -218,7 +218,7 @@ export function RecipePrintSheet({
 
                 {recipe.cookNotes.length > 0 && (
                     <section className="mt-[7mm] break-inside-avoid border-t border-[#e6e2d8] pt-[4mm]">
-                        <h2 className="mb-[1.5mm] font-serif text-[12pt]">Poznámky na příště</h2>
+                        <h2 className="mb-[1.5mm] font-bold text-[11pt]">Poznámky na příště</h2>
                         <ul className="grid gap-[1.5mm] text-[8.5pt] leading-snug">
                             {recipe.cookNotes.map((note) => (
                                 <li key={note.cookId}>

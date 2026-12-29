@@ -21,7 +21,7 @@ export function CookDone(props: CookNoteProps) {
     return (
         <div className="pt-6 text-center">
             <UmaiBowl className="mx-auto mb-2.5 h-18 w-auto animate-pop" />
-            <h2 className="font-serif text-[2.441rem] leading-tight">Dobrou chuť!</h2>
+            <h2 className="font-display text-[1.95rem] leading-tight">Dobrou chuť!</h2>
             <CookNoteForm {...props} />
         </div>
     );

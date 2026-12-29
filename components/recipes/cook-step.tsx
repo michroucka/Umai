@@ -21,7 +21,7 @@ export function CookStep({
             <p className="text-[.8rem] font-medium uppercase tracking-widest text-rice-dim">
                 <span
                     aria-hidden="true"
-                    className="mb-1 block font-serif text-5xl leading-none tracking-normal text-yuzu lg:text-[4rem]"
+                    className="mb-1 block font-display text-[2.6rem] leading-none text-yuzu lg:text-[3.4rem]"
                 >
                     {stepNumber}
                 </span>

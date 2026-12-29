@@ -382,7 +382,7 @@ export function RecipeForm({
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid} aria-labelledby="portions-label" className="gap-2">
                                 <div className="bg-slate rounded-card p-4 flex items-center justify-between">
-                                    <span id="portions-label" className="font-serif text-xl">
+                                    <span id="portions-label" className="font-bold tracking-tight text-lg">
                                         Počet porcí
                                     </span>
                                     <PortionStepper
@@ -467,7 +467,7 @@ export function RecipeForm({
 function FormSection({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>
-            <h2 className="font-serif text-[1.5625rem] mt-7 mb-3">{title}</h2>
+            <h2 className="font-bold tracking-tight text-[1.35rem] mt-7 mb-3">{title}</h2>
             {children}
         </section>
     );

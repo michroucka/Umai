@@ -170,7 +170,7 @@ export function CookMode({
                                     </Button>
                                 </DialogPrimitive.Close>
                                 <div className="min-w-0 flex-1 text-center">
-                                    <DialogPrimitive.Title className="truncate font-serif text-[1.1rem]">
+                                    <DialogPrimitive.Title className="truncate font-bold text-base">
                                         {recipe.name}
                                     </DialogPrimitive.Title>
                                     <p className="text-[.72rem] text-nori-light">{portionsLabel}</p>

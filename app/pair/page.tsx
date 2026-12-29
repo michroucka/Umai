@@ -27,12 +27,12 @@ export default async function PairPage({ searchParams }: PairPageProps) {
             <Image
                 src="/brand/umai-horizontal.svg"
                 alt="Umai"
-                width={144}
+                width={139}
                 height={48}
                 className="h-9 w-auto self-start"
                 priority
             />
-            <h1 className="mt-8 font-serif text-[2.441rem] leading-[1.05]">Spárovat zařízení</h1>
+            <h1 className="mt-8 font-display text-[1.85rem] leading-tight">Spárovat zařízení</h1>
             <p className="mt-3 mb-7 leading-normal text-rice-dim">
                 Recepty vidí jen spárovaná zařízení. Kód ti dá správce v Nastavení, platí 15 minut a jen jednou.
             </p>

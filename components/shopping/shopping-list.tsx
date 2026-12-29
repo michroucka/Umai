@@ -92,7 +92,7 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
 
             {recipes.length > 0 && (
                 <section>
-                    <h2 className="font-serif text-[1.5625rem] mb-2">Recepty</h2>
+                    <h2 className="font-bold tracking-tight text-[1.35rem] mb-2">Recepty</h2>
                     <ul>
                         {recipes.map((recipe) => (
                             <li
@@ -148,7 +148,7 @@ export function ShoppingList({ recipes, items }: { recipes: ShoppingListRecipe[]
 
             {rows.length === 0 && recipes.length === 0 && (
                 <div className="text-center py-14 px-3 text-rice-dim">
-                    <h2 className="font-serif text-rice text-[1.5625rem] mb-1.5">Seznam je prázdný</h2>
+                    <h2 className="font-bold tracking-tight text-rice text-[1.35rem] mb-1.5">Seznam je prázdný</h2>
                     <p>Přidej položku nahoře nebo recept tlačítkem Do nákupu v jeho detailu.</p>
                 </div>
             )}

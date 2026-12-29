@@ -61,7 +61,7 @@ export function Navbar() {
             style={{ viewTransitionName: "navbar" }}
         >
             <Link href="/" className="hidden md:flex lg:px-3.5" transitionTypes={["nav-fade"]}>
-                <Image src="/brand/umai-horizontal.svg" alt="Umai" width={144} height={48} className="w-full lg:w-29" />
+                <Image src="/brand/umai-horizontal.svg" alt="Umai" width={139} height={48} className="w-full lg:w-29" />
             </Link>
             <ul className="grid grid-cols-3 md:grid-cols-1 md:auto-rows-[64px] md:gap-1.5 lg:auto-rows-[52px]">
                 {NAVBAR_ITEMS.map((item) => (
