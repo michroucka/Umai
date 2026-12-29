@@ -21,10 +21,11 @@ Built as a learning project to pick up React and Next.js.
 - **Cook mode** - one step at a time with swipe, the ingredients for each step, and tap-to-start timers that keep running outside cook mode and notify by push
 - Search by name or ingredient, tag and favorite filters, a sort per device, recently cooked recipes, and "Náhodný recept" for a random pick
 - Shopping list built from recipes at the chosen portions, merging the same ingredients
+- Share a recipe as text, or print it on A4 (as a PDF from the iPhone home screen app)
 - Notes for next time after cooking, and the source link of imported recipes
 - Device pairing with one-time codes instead of accounts, and a JSON backup of all recipes
 - Photo upload or search (via the [Pexels](https://www.pexels.com/api/) API), shrunk and stored locally
-- Installable as a PWA, dark theme, mobile-first UI usable one-handed while cooking
+- Installable as a PWA, mobile-first UI usable one-handed while cooking
 
 ## Tech stack
 
@@ -88,11 +89,12 @@ docker compose exec transcribe curl -X POST http://localhost:8000/v1/models/deep
 
 ```
 app/            Next.js App Router pages and API routes
-components/     React components by feature: recipes/, devices/, settings/, shopping/, timers/, layout/ (navigation), ui/ (shadcn primitives)
+components/     React components by feature: recipes/, devices/, settings/, shopping/, timers/, layout/ (navigation), brand/ (logo chopsticks), ui/ (shadcn primitives)
 hooks/          Shared React hooks
 lib/            Server actions (lib/actions/), auth, import, share, push, backup and other logic, with tests next to the code
 db/             Drizzle schema and database client
 drizzle/        Generated SQL migrations
+assets/         Fonts for the recipe PDF
 scripts/        Pairing codes, dev seed data, photo shrinking
 e2e/            Playwright tests and fake external tools
 ```
