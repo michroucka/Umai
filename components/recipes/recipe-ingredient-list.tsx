@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import { DoneStrike } from "@/components/brand/chopsticks";
 import { Ingredient } from "@/lib/types";
 import { scaledAmountMax } from "@/lib/recipes/ingredient-quantity";
+import { longestWordWidth } from "@/lib/recipes/longest-word-width";
 import { cn } from "@/lib/utils";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { ConvertibleAmount } from "@/components/recipes/convertible-amount";
@@ -28,13 +30,21 @@ export function IngredientAmount({
 
 const LONG_UNIT_LENGTH = 5;
 
-/** The amount column of an ingredient row. "kuliček" at full size would break inside it, so long units are smaller. */
-export function amountColumnClass(unit: string) {
-    return cn(
-        "w-23 shrink-0 font-display wrap-break-word",
-        unit.length > LONG_UNIT_LENGTH ? "text-[.95rem]" : "text-[1.15rem]",
-        "leading-tight",
-    );
+/**
+ * The amount column of an ingredient row. A unit must not break inside a word, so long units are smaller and the longest
+ * ones ("stroužků") shrink until they fit the column (5.75rem, less a margin because longestWordWidth is an estimate).
+ */
+export function amountColumnProps(unit: string) {
+    return {
+        className: cn(
+            "w-23 shrink-0 font-display wrap-break-word",
+            unit.length > LONG_UNIT_LENGTH
+                ? "text-[clamp(.75rem,calc(5rem/var(--longest-word)),.95rem)]"
+                : "text-[1.15rem]",
+            "leading-tight",
+        ),
+        style: { "--longest-word": longestWordWidth(unit) } as CSSProperties,
+    };
 }
 
 export interface PrepChecks {
@@ -65,7 +75,7 @@ export function RecipeIngredientList({
                             data-prepared={isChecked}
                             className="relative isolate flex min-h-12 items-baseline gap-3 py-3 text-[1.2rem] leading-tight font-semibold"
                         >
-                            <span className={amountColumnClass(ingredient.unit)}>
+                            <span {...amountColumnProps(ingredient.unit)}>
                                 <IngredientAmount
                                     ingredient={ingredient}
                                     portionsFactor={portionsFactor}

@@ -2,7 +2,7 @@ import { DoneStrike } from "@/components/brand/chopsticks";
 import { Ingredient } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { scaledQuantity } from "@/lib/recipes/ingredient-quantity";
-import { amountColumnClass } from "@/components/recipes/recipe-ingredient-list";
+import { amountColumnProps } from "@/components/recipes/recipe-ingredient-list";
 import { ScalableText } from "@/components/recipes/scalable-text";
 
 export function CookIngredientChecklist({
@@ -32,7 +32,7 @@ export function CookIngredientChecklist({
                             onClick={() => onToggle(ingredient.id)}
                             className="relative isolate flex min-h-12 w-full items-baseline gap-3 py-3 text-left text-[1.2rem] leading-tight font-semibold focus-visible:outline-3 focus-visible:outline-ring"
                         >
-                            <span className={amountColumnClass(ingredient.unit)}>
+                            <span {...amountColumnProps(ingredient.unit)}>
                                 {scaledQuantity(ingredient, portionsFactor)}
                             </span>
                             <span className="min-w-0 flex-1">
