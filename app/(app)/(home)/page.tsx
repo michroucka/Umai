@@ -3,7 +3,7 @@ import { recipes } from "@/db/schema";
 import { RecipeList } from "@/components/recipes/recipe-list";
 import { requireDevice } from "@/lib/auth/session";
 import { PageTransition } from "@/components/layout/page-transition";
-import { HomeHeader } from "@/components/layout/home-header";
+import { HomeTopBar } from "@/components/layout/home-header";
 import {
     RECENT_COOK_DAYS,
     getLastCookedAtByRecipe,
@@ -51,8 +51,8 @@ export default async function Home() {
 
     return (
         <PageTransition>
-            <div className="lg:max-w-280 lg:mx-auto">
-                <HomeHeader />
+            <div className="mx-auto w-full max-w-300">
+                <HomeTopBar />
                 <RecipeList
                     recipes={recipesWithTags}
                     tags={tagNames}

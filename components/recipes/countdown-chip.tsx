@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
-import { IconX } from "@tabler/icons-react";
+import { IconCheck, IconPlayerPauseFilled, IconPlayerPlayFilled, IconX } from "@tabler/icons-react";
 import { type CountdownSnapshot, useCountdown } from "@/hooks/use-countdown";
 import { unlockAlarmChime } from "@/lib/timers/alarm-chime";
 import { formatClock } from "@/lib/timers/durations";
@@ -21,17 +21,19 @@ export function CountdownChip({
     savedSnapshot,
     onSnapshotChange,
     onDismiss,
+    className,
 }: {
     durationMs: number;
     label: string;
     savedSnapshot: CountdownSnapshot;
     onSnapshotChange: (snapshot: CountdownSnapshot) => void;
     onDismiss: () => void;
+    className?: string;
 }) {
     const { remainingMs, status, start, pause, snapshot } = useCountdown(durationMs, savedSnapshot);
     const isFinished = status === "finished";
     const clock = formatClock(remainingMs);
-    // DM Sans ignores tabular-nums (its "1" is narrower), so the clock reserves the width of its longest value,
+    // Corben has no tabular digits (its "1" is narrower), so the clock reserves the width of its longest value,
     // one ch per character, or the pill would twitch every second.
     const clockMinWidth = `${formatClock(durationMs).length}ch`;
 
@@ -60,66 +62,47 @@ export function CountdownChip({
           ? `Pozastavit časovač ${label}, zbývá ${clock}`
           : `Spustit časovač ${label}, zbývá ${clock}`;
 
+    const isPaused = status === "paused" || status === "idle";
+    const ActionIcon = isFinished ? IconCheck : isPaused ? IconPlayerPlayFilled : IconPlayerPauseFilled;
+
     return (
         <div
             className={cn(
-                "flex shrink-0 animate-rise items-center gap-0.5 rounded-full bg-slate p-1 shadow-photo",
-                isFinished && "animate-ring bg-yuzu text-ink",
+                "flex h-16 max-w-full shrink-0 animate-rise items-center rounded-full pr-1",
+                isPaused ? "bg-nori-deep text-rice" : "bg-yuzu text-ink",
+                isFinished && "animate-ring",
+                className,
             )}
         >
             <button
                 type="button"
                 onClick={handleMainClick}
                 aria-label={mainActionLabel}
-                className="flex items-center gap-2 rounded-full pr-1 text-left"
+                className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-full pl-4 min-[360px]:gap-2.5 min-[360px]:pl-5 text-left"
             >
-                <svg viewBox="0 0 40 40" aria-hidden="true" className="size-9.5 -rotate-90">
-                    <circle
-                        cx="20"
-                        cy="20"
-                        r="16"
-                        fill="none"
-                        strokeWidth="3.5"
-                        className={isFinished ? "stroke-ink/25" : "stroke-line"}
-                    />
-                    <circle
-                        cx="20"
-                        cy="20"
-                        r="16"
-                        fill="none"
-                        strokeWidth="3.5"
-                        strokeLinecap="round"
-                        pathLength={100}
-                        strokeDasharray={100}
-                        strokeDashoffset={(remainingMs / durationMs) * 100}
-                        className={cn(
-                            "transition-[stroke-dashoffset] duration-250 ease-linear",
-                            isFinished ? "stroke-ink" : "stroke-yuzu",
-                        )}
-                    />
-                </svg>
-                <span>
-                    <span className={cn("block max-w-24 truncate text-[.7rem]", !isFinished && "text-rice-dim")}>
-                        {label}
-                    </span>
-                    <span
-                        className={cn(
-                            "block text-[1.05rem] leading-tight font-bold tabular-nums",
-                            status === "paused" && "text-rice-dim",
-                        )}
-                        style={{ minWidth: clockMinWidth }}
-                    >
-                        {isFinished ? "Hotovo" : clock}
-                    </span>
+                <span className="max-w-32 min-w-0 flex-1 truncate text-[1.05rem] leading-tight font-bold">{label}</span>
+                <span
+                    className="text-right font-display text-[1.4rem] leading-tight min-[360px]:text-[1.75rem]"
+                    style={{ minWidth: isFinished ? undefined : clockMinWidth }}
+                >
+                    {isFinished ? "Hotovo" : clock}
+                </span>
+                <span
+                    className={cn(
+                        "grid size-11.5 shrink-0 place-items-center rounded-full",
+                        isPaused ? "bg-yuzu text-ink" : "bg-ink text-yuzu",
+                    )}
+                >
+                    <ActionIcon className="size-6" />
                 </span>
             </button>
             <button
                 type="button"
                 onClick={onDismiss}
                 aria-label={`Zrušit časovač ${label}`}
-                className={cn("grid size-7.5 place-items-center rounded-full", !isFinished && "text-rice-dim")}
+                className="grid size-11 shrink-0 place-items-center rounded-full"
             >
-                <IconX className="size-4" />
+                <IconX className="size-5" />
             </button>
             <span aria-live="assertive" className="sr-only">
                 {isFinished ? `Časovač ${label} doběhl` : ""}

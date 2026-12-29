@@ -1,13 +1,23 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import Link from "next/link";
-import { IconCheck, IconCopy, IconKey } from "@tabler/icons-react";
+import {
+    IconAlertTriangle,
+    IconCheck,
+    IconChevronDown,
+    IconChevronRight,
+    IconClock,
+    IconCopy,
+    IconKey,
+    type Icon,
+} from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { SettingsGroup, settingsRowClass } from "@/components/layout/settings-group";
+import { SettingsGroup, SettingsIcon, settingsRowClass } from "@/components/layout/settings-group";
 import { createDeviceShareToken, revokeDeviceShareToken } from "@/lib/actions/share-token";
 import type { ShareImportStatus } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 export type ShareImportListItem = {
     id: number;
@@ -62,25 +72,18 @@ export function ShareSettings({ origin, hasToken, imports }: ShareSettingsProps)
         <>
             <ShortcutGuide origin={origin} />
             <SettingsGroup title="Token pro zkratku">
-                <div className="flex flex-col gap-3 px-4 py-3.75">
-                    <p className="text-[0.9rem] leading-normal text-rice-dim">
-                        Token patří jen tomuto zařízení. Zobrazí se jen jednou, hned po vytvoření.
-                    </p>
+                <div className="flex flex-col items-start gap-3.5">
+                    <p>Token patří jen tomuto zařízení. Zobrazí se jen jednou, hned po vytvoření.</p>
                     {token && <TokenDisplay token={token} />}
                     <div className="flex flex-wrap gap-2">
-                        <Button
-                            variant="slate"
-                            className="h-11.5 gap-2 px-4"
-                            onClick={handleCreate}
-                            disabled={isPending}
-                        >
+                        <Button variant="secondary" onClick={handleCreate} disabled={isPending}>
                             {isPending ? <Spinner /> : <IconKey />}
                             {tokenExists ? "Vytvořit nový token" : "Vytvořit token"}
                         </Button>
                         {tokenExists && (
                             <Button
-                                variant="destructive"
-                                className="h-11.5 px-4"
+                                variant="field"
+                                className="text-destructive"
                                 onClick={handleRevoke}
                                 disabled={isPending}
                             >
@@ -89,7 +92,7 @@ export function ShareSettings({ origin, hasToken, imports }: ShareSettingsProps)
                         )}
                     </div>
                     {failed && (
-                        <p role="alert" className="text-sm text-danger">
+                        <p role="alert" className="font-semibold text-destructive">
                             Token se nepovedlo změnit.
                         </p>
                     )}
@@ -97,19 +100,23 @@ export function ShareSettings({ origin, hasToken, imports }: ShareSettingsProps)
             </SettingsGroup>
             <SettingsGroup title="Poslední sdílení">
                 {imports.length === 0 ? (
-                    <p className="px-4 py-3.75 text-[0.9rem] text-rice-dim">Zatím nic nebylo sdíleno.</p>
+                    <p>Zatím nic nebylo sdíleno.</p>
                 ) : (
                     <ul>
                         {imports.map((item) => (
-                            <li key={item.id} className={settingsRowClass}>
+                            <li key={item.id} className={cn(settingsRowClass, "relative")}>
+                                <SettingsIcon Icon={STATUS_ICONS[item.status]} />
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-[0.95rem] font-medium">
+                                    <p className="text-[1.1rem] leading-tight font-bold wrap-break-word">
                                         <ShareImportStatusLabel item={item} />
                                     </p>
-                                    <p className="mt-0.5 truncate text-[0.8rem] leading-[1.4] text-rice-dim">
-                                        {item.url}
+                                    <p className="mt-0.5 truncate text-[.95rem] leading-[1.35]">
+                                        {item.url.replace(/^https?:\/\/(www\.)?/, "")}
                                     </p>
                                 </div>
+                                {item.status === "done" && item.recipeId !== null && (
+                                    <IconChevronRight size={22} className="shrink-0" />
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -118,6 +125,13 @@ export function ShareSettings({ origin, hasToken, imports }: ShareSettingsProps)
         </>
     );
 }
+
+const STATUS_ICONS: Record<ShareImportStatus, Icon> = {
+    queued: IconClock,
+    processing: IconClock,
+    done: IconCheck,
+    failed: IconAlertTriangle,
+};
 
 function ShareImportStatusLabel({ item }: { item: ShareImportListItem }) {
     switch (item.status) {
@@ -129,12 +143,12 @@ function ShareImportStatusLabel({ item }: { item: ShareImportListItem }) {
             return item.recipeId === null ? (
                 "Recept smazán"
             ) : (
-                <Link href={`/recipes/${item.recipeId}`} className="text-nori-light underline">
+                <Link href={`/recipes/${item.recipeId}`} className="after:absolute after:inset-0">
                     {item.recipeName}
                 </Link>
             );
         case "failed":
-            return <span className="text-danger">{item.error}</span>;
+            return <span className="text-destructive">{item.error}</span>;
     }
 }
 
@@ -151,11 +165,11 @@ function TokenDisplay({ token }: { token: string }) {
     }
 
     return (
-        <div className="flex items-center gap-2 rounded-xl bg-ink-deep p-3">
-            <code aria-label="Token" className="min-w-0 flex-1 font-mono text-[0.85rem] break-all">
+        <div className="flex w-full items-center gap-2.5 rounded-2xl bg-field py-2 pr-2 pl-4">
+            <code aria-label="Token" className="min-w-0 flex-1 font-sans font-semibold break-all">
                 {token}
             </code>
-            <Button variant="slate" size="icon" aria-label="Zkopírovat token" onClick={handleCopy}>
+            <Button variant="secondary" size="icon" aria-label="Zkopírovat token" onClick={handleCopy}>
                 {copied ? <IconCheck /> : <IconCopy />}
             </Button>
         </div>
@@ -165,28 +179,50 @@ function TokenDisplay({ token }: { token: string }) {
 function ShortcutGuide({ origin }: { origin: string }) {
     return (
         <SettingsGroup title="Zkratka pro iPhone">
-            <ol className="list-decimal space-y-2.5 py-3.75 pr-4 pl-9 text-[0.92rem] leading-normal">
-                <li>V aplikaci Zkratky vytvoř novou zkratku.</li>
-                <li>
+            <ol className="mt-3 grid gap-2.5">
+                <GuideStep number={1}>V aplikaci Zkratky vytvoř novou zkratku.</GuideStep>
+                <GuideStep number={2}>
                     V nastavení zkratky zapni <strong>Zobrazit ve sdílecím listu</strong> a nech přijímat URL a text.
-                </li>
-                <li>
+                </GuideStep>
+                <GuideStep number={3}>
                     Přidej akci <strong>Získat URL ze vstupu</strong>.
-                </li>
-                <li>
-                    Přidej akci <strong>Získat obsah URL</strong> s adresou{" "}
-                    <code className="break-all">{`${origin}/api/share`}</code>, metodou <strong>POST</strong> a
-                    hlavičkou <code className="break-all">Authorization: Bearer &lt;token&gt;</code> (token vytvoř
-                    níže).
-                </li>
-                <li>
-                    Tělo požadavku nastav na JSON s klíčem <code>url</code> a hodnotou <strong>URL</strong> z předchozí
-                    akce.
-                </li>
-                <li>
-                    Přidej akci <strong>Zobrazit výsledek</strong> s hodnotou <code>message</code> z odpovědi.
-                </li>
+                </GuideStep>
             </ol>
+            <details className="group">
+                <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 font-bold text-leaf [&::-webkit-details-marker]:hidden">
+                    Další kroky
+                    <IconChevronDown size={20} className="transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <ol start={4} className="mt-1 grid gap-2.5">
+                    <GuideStep number={4}>
+                        Přidej akci <strong>Získat obsah URL</strong> s adresou{" "}
+                        <code className={guideCodeClass}>{`${origin}/api/share`}</code>, metodou <strong>POST</strong> a
+                        hlavičkou <code className={guideCodeClass}>Authorization: Bearer &lt;token&gt;</code> (token
+                        vytvoř níže).
+                    </GuideStep>
+                    <GuideStep number={5}>
+                        Tělo požadavku nastav na JSON s klíčem <code className={guideCodeClass}>url</code> a hodnotou{" "}
+                        <strong>URL</strong> z předchozí akce.
+                    </GuideStep>
+                    <GuideStep number={6}>
+                        Přidej akci <strong>Zobrazit výsledek</strong> s hodnotou{" "}
+                        <code className={guideCodeClass}>message</code> z odpovědi.
+                    </GuideStep>
+                </ol>
+            </details>
         </SettingsGroup>
+    );
+}
+
+const guideCodeClass = "rounded-md bg-field px-1.5 py-0.5 font-sans font-semibold break-all";
+
+function GuideStep({ number, children }: { number: number; children: ReactNode }) {
+    return (
+        <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 text-[1.05rem] leading-[1.4]">
+            <span aria-hidden className="font-display text-[1.375rem] leading-[1.2] text-leaf">
+                {number}
+            </span>
+            <span>{children}</span>
+        </li>
     );
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { RecipeHeading } from "@/components/recipes/recipe-heading";
+import { RecipeHeading, RecipeLinks } from "@/components/recipes/recipe-heading";
 import type { RecipeWithDetails } from "@/lib/types";
 
 afterEach(cleanup);
@@ -17,9 +17,9 @@ const recipe = {
     sourceUrl: null,
 } as unknown as RecipeWithDetails;
 
-describe("RecipeHeading", () => {
+describe("RecipeLinks", () => {
     it("links each tag to the home page filtered by it", () => {
-        render(<RecipeHeading recipe={recipe} />);
+        render(<RecipeLinks recipe={recipe} />);
 
         const tagLinks = within(screen.getByRole("list", { name: "Štítky" })).getAllByRole("link");
         expect(tagLinks.map((link) => link.getAttribute("href"))).toEqual([
@@ -29,7 +29,7 @@ describe("RecipeHeading", () => {
     });
 
     it("links the source in a new tab, named by the site", () => {
-        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "https://tiktok.com/@kuchar/video/1" }} />);
+        render(<RecipeLinks recipe={{ ...recipe, sourceUrl: "https://tiktok.com/@kuchar/video/1" }} />);
 
         const sourceLink = screen.getByRole("link", { name: "TikTok" });
         expect(sourceLink.getAttribute("href")).toBe("https://tiktok.com/@kuchar/video/1");
@@ -38,18 +38,20 @@ describe("RecipeHeading", () => {
     });
 
     it("names a web source by its domain", () => {
-        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "https://www.recepty.cz/recept/bramboracka" }} />);
+        render(<RecipeLinks recipe={{ ...recipe, sourceUrl: "https://www.recepty.cz/recept/bramboracka" }} />);
 
         expect(screen.getByRole("link", { name: "recepty.cz" })).toBeTruthy();
     });
 
     it("shows no source link without a usable source", () => {
-        render(<RecipeHeading recipe={{ ...recipe, sourceUrl: "javascript:alert(1)" }} />);
+        render(<RecipeLinks recipe={{ ...recipe, sourceUrl: "javascript:alert(1)" }} />);
 
         expect(screen.queryByRole("link", { name: /javascript/ })).toBeNull();
         expect(screen.getAllByRole("link")).toHaveLength(2);
     });
+});
 
+describe("RecipeHeading", () => {
     it("shows when the recipe was last cooked", () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         vi.setSystemTime(new Date("2026-12-06T12:00:00Z"));

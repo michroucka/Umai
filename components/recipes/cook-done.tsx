@@ -17,17 +17,19 @@ type CookNoteProps = {
     onSaved: () => void;
 };
 
-export function CookDone(props: CookNoteProps) {
+export function CookDone() {
     return (
-        <div className="pt-6 text-center">
-            <UmaiBowl className="mx-auto mb-2.5 h-18 w-auto animate-pop" />
-            <h2 className="font-display text-[1.95rem] leading-tight">Dobrou chuť!</h2>
-            <CookNoteForm {...props} />
+        <div className="flex min-h-full flex-col items-center justify-center text-center">
+            <UmaiBowl className="h-[clamp(5rem,calc(100dvh-30.5rem),14.5rem)] w-auto animate-pop" />
+            {/* The caron of "ť" would run into the exclamation mark. */}
+            <h2 className="mt-5 font-display text-[clamp(1.9rem,10.2vw,2.5rem)] leading-[1.2] whitespace-nowrap lg:text-[3.5rem]">
+                Dobrou chuť<span className="ml-[0.17em]">!</span>
+            </h2>
         </div>
     );
 }
 
-function CookNoteForm({ cookId, recordFailed, note, onNoteChange, saved, onSaved }: CookNoteProps) {
+export function CookNoteForm({ cookId, recordFailed, note, onNoteChange, saved, onSaved }: CookNoteProps) {
     const [failed, setFailed] = useState(false);
     const [isSaving, startSaving] = useTransition();
 
@@ -46,15 +48,11 @@ function CookNoteForm({ cookId, recordFailed, note, onNoteChange, saved, onSaved
 
     return (
         <>
-            <p role="status" className="mt-6 text-sm text-muted-foreground empty:mt-0">
+            <p role="status" className="text-[1.05rem] font-bold not-empty:mb-3.5">
                 {saved ? "Poznámka uložena" : ""}
             </p>
             {!saved && (
-                <div
-                    // The step slide is draggable; motion listens for pointerdown natively on it, so stop the event in the capture phase.
-                    onPointerDownCapture={(event) => event.stopPropagation()}
-                    className="mx-auto mt-6 flex max-w-sm flex-col gap-2 text-left"
-                >
+                <div className="mb-2.5 flex flex-col gap-2">
                     <Label htmlFor="cook-note">Poznámka na příště</Label>
                     <Textarea
                         id="cook-note"
@@ -62,15 +60,20 @@ function CookNoteForm({ cookId, recordFailed, note, onNoteChange, saved, onSaved
                         maxLength={COOK_NOTE_MAX_LENGTH}
                         placeholder="Co příště udělat jinak?"
                         onChange={(event) => onNoteChange(event.target.value)}
-                        className="min-h-24 rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate"
+                        className="max-h-40"
                     />
                     {failed && (
-                        <p role="alert" className="text-[0.8rem] text-danger">
+                        <p role="alert" className="font-semibold text-destructive">
                             Poznámku se nepodařilo uložit
                         </p>
                     )}
-                    {recordFailed && <p className="text-[0.8rem] text-muted-foreground">Poznámku teď nejde uložit</p>}
-                    <Button onClick={save} disabled={cookId === null || note.trim() === "" || isSaving}>
+                    {recordFailed && <p>Poznámku teď nejde uložit</p>}
+                    <Button
+                        size="main"
+                        className="mt-1.5"
+                        onClick={save}
+                        disabled={cookId === null || note.trim() === "" || isSaving}
+                    >
                         {isSaving ? "Ukládám…" : "Uložit poznámku"}
                     </Button>
                 </div>

@@ -3,15 +3,15 @@ import { Control, Controller, FieldErrors, useFieldArray, UseFormGetValues, UseF
 import { RecipeFormValues } from "@/components/recipes/recipe-form";
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { UnitAutocomplete } from "@/components/recipes/unit-autocomplete";
 import { Button } from "@/components/ui/button";
 import { IconChevronDown, IconChevronUp, IconTrash } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 
-const ingredientLabelClass = "text-[.85rem] font-normal text-rice-dim";
-const ingredientInputClass =
-    "h-auto rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
+const compactInputClass = "h-12";
+const amountInputClass = "h-12 px-1.5 text-center font-extrabold";
+// The placeholders name the fields on screen, the hidden labels do it for screen readers.
+const hiddenLabelClass = "sr-only";
 
 export function RecipeIngredientsField({
     control,
@@ -30,7 +30,7 @@ export function RecipeIngredientsField({
     const baseId = useId();
 
     return (
-        <FieldGroup className="gap-3">
+        <FieldGroup className="gap-6">
             <AnimatePresence mode="popLayout" initial={false}>
                 {fields.map((item, index) => {
                     const isFirst = index === 0;
@@ -41,162 +41,146 @@ export function RecipeIngredientsField({
                         <motion.div
                             key={item.id}
                             data-trailing={isLast || undefined}
-                            className="flex flex-col gap-3 rounded-card border border-line p-3.5 transition-opacity md:grid md:grid-cols-2 data-trailing:border-dashed data-trailing:opacity-70 data-trailing:focus-within:opacity-100"
+                            className="flex flex-col gap-2 transition-opacity data-trailing:opacity-70 data-trailing:focus-within:opacity-100"
                             layout
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, x: -100 }}
                         >
-                            <Field className="gap-0">
-                                <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
+                            <div className="flex items-start gap-1">
+                                <Field className="min-w-0 flex-1 gap-0">
                                     <FieldLabel
                                         htmlFor={`${baseId}-ingredient-name-${index}`}
-                                        className={ingredientLabelClass}
+                                        className={hiddenLabelClass}
                                     >
                                         {isLast ? "Nová ingredience" : "Název"}
                                     </FieldLabel>
-                                    {!isLast && (
-                                        <div className="flex items-center gap-1">
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                type="button"
-                                                className="text-rice-dim"
-                                                aria-label={`Posunout ingredienci ${index + 1} nahoru`}
-                                                onClick={() => move(index, index - 1)}
-                                                disabled={fields.length === 1 || isLast || isFirst}
-                                            >
-                                                <IconChevronUp />
-                                            </Button>
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                type="button"
-                                                className="text-rice-dim"
-                                                aria-label={`Posunout ingredienci ${index + 1} dolů`}
-                                                onClick={() => move(index, index + 1)}
-                                                disabled={fields.length === 1 || isLast || isSecondToLast}
-                                            >
-                                                <IconChevronDown />
-                                            </Button>
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                type="button"
-                                                className="text-danger hover:text-danger"
-                                                aria-label={`Smazat ingredienci ${index + 1}`}
-                                                onClick={() => remove(index)}
-                                                disabled={fields.length === 1 || isLast}
-                                            >
-                                                <IconTrash />
-                                            </Button>
-                                        </div>
-                                    )}
-                                </div>
-                                <Controller
-                                    name={`ingredients.${index}.name`}
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <>
-                                            <Input
-                                                id={`${baseId}-ingredient-name-${index}`}
-                                                {...field}
-                                                className={ingredientInputClass}
-                                                aria-invalid={isSubmitted && !isLast && fieldState.invalid}
-                                                onChange={(e) => {
-                                                    const wasEmpty = field.value === "";
-                                                    const newValue = e.target.value;
-                                                    field.onChange(e);
-
-                                                    if (wasEmpty && newValue !== "" && isLast) {
-                                                        append(
-                                                            {
-                                                                name: "",
-                                                                unit: "",
-                                                                amount: undefined,
-                                                                amountMax: undefined,
-                                                            },
-                                                            { shouldFocus: false },
-                                                        );
-                                                    }
-
-                                                    if (!wasEmpty && newValue === "" && isSecondToLast) {
-                                                        const lastName = getValues(
-                                                            `ingredients.${fields.length - 1}.name`,
-                                                        );
-                                                        if (lastName === "") {
-                                                            remove(fields.length - 1);
-                                                        }
-                                                    }
-
-                                                    void trigger("ingredients");
-                                                }}
-                                            />
-                                            {isSubmitted && !isLast && fieldState.invalid && (
-                                                <FieldError className="mt-2" errors={[fieldState.error]} />
-                                            )}
-                                        </>
-                                    )}
-                                />
-                            </Field>
-                            <Field className="gap-0">
-                                <FieldLabel
-                                    htmlFor={`${baseId}-ingredient-amount-${index}`}
-                                    className={`${ingredientLabelClass} mb-2 md:min-h-8`}
-                                >
-                                    Množství
-                                </FieldLabel>
-                                <InputGroup className="h-auto rounded-[14px] border-transparent bg-slate has-[[data-slot=input-group-control]:focus-visible]:border-nori-light has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-slate">
                                     <Controller
-                                        name={`ingredients.${index}.amount`}
+                                        name={`ingredients.${index}.name`}
                                         control={control}
                                         render={({ field, fieldState }) => (
-                                            <InputGroupInput
-                                                id={`${baseId}-ingredient-amount-${index}`}
-                                                type="text"
-                                                inputMode="decimal"
-                                                name={field.name}
-                                                ref={field.ref}
-                                                onBlur={field.onBlur}
-                                                value={(field.value as string | number | undefined) ?? ""}
-                                                onChange={(e) => {
-                                                    field.onChange(e.target.value);
-                                                    void trigger("ingredients");
-                                                }}
-                                                aria-invalid={isSubmitted && !isLast && fieldState.invalid}
-                                                className="h-auto min-w-0 py-3 pl-3.5 font-bold tabular-nums md:text-base"
-                                            />
+                                            <>
+                                                <Input
+                                                    id={`${baseId}-ingredient-name-${index}`}
+                                                    {...field}
+                                                    placeholder={isLast ? "Nová ingredience" : "Název"}
+                                                    aria-invalid={isSubmitted && !isLast && fieldState.invalid}
+                                                    onChange={(e) => {
+                                                        const wasEmpty = field.value === "";
+                                                        const newValue = e.target.value;
+                                                        field.onChange(e);
+
+                                                        if (wasEmpty && newValue !== "" && isLast) {
+                                                            append(
+                                                                {
+                                                                    name: "",
+                                                                    unit: "",
+                                                                    amount: undefined,
+                                                                    amountMax: undefined,
+                                                                },
+                                                                { shouldFocus: false },
+                                                            );
+                                                        }
+
+                                                        if (!wasEmpty && newValue === "" && isSecondToLast) {
+                                                            const lastName = getValues(
+                                                                `ingredients.${fields.length - 1}.name`,
+                                                            );
+                                                            if (lastName === "") {
+                                                                remove(fields.length - 1);
+                                                            }
+                                                        }
+
+                                                        void trigger("ingredients");
+                                                    }}
+                                                />
+                                                {isSubmitted && !isLast && fieldState.invalid && (
+                                                    <FieldError className="mt-2" errors={[fieldState.error]} />
+                                                )}
+                                            </>
                                         )}
                                     />
-                                    <label
-                                        htmlFor={`${baseId}-ingredient-amount-max-${index}`}
-                                        className="shrink-0 px-1 text-[.85rem] text-rice-dim"
+                                </Field>
+                                {!isLast && (
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        type="button"
+                                        className="-mr-2.5 mt-1.5"
+                                        aria-label={`Smazat ingredienci ${index + 1}`}
+                                        onClick={() => remove(index)}
+                                        disabled={fields.length === 1}
                                     >
-                                        do
-                                    </label>
-                                    <Controller
-                                        name={`ingredients.${index}.amountMax`}
-                                        control={control}
-                                        render={({ field }) => (
-                                            <InputGroupInput
-                                                id={`${baseId}-ingredient-amount-max-${index}`}
-                                                type="text"
-                                                inputMode="decimal"
-                                                name={field.name}
-                                                ref={field.ref}
-                                                onBlur={field.onBlur}
-                                                value={(field.value as string | number | undefined) ?? ""}
-                                                onChange={(e) => {
-                                                    field.onChange(e.target.value);
-                                                    void trigger("ingredients");
-                                                }}
-                                                aria-invalid={
-                                                    isSubmitted && !isLast && !!errors.ingredients?.[index]?.amountMax
-                                                }
-                                                className="h-auto min-w-0 py-3 pl-1 font-bold tabular-nums md:text-base"
-                                            />
-                                        )}
-                                    />
+                                        <IconTrash />
+                                    </Button>
+                                )}
+                            </div>
+                            <Field className="gap-0">
+                                <div className="grid grid-cols-[4.25rem_4.25rem_minmax(0,1fr)] gap-2">
+                                    <div>
+                                        <FieldLabel
+                                            htmlFor={`${baseId}-ingredient-amount-${index}`}
+                                            className={hiddenLabelClass}
+                                        >
+                                            Množství
+                                        </FieldLabel>
+                                        <Controller
+                                            name={`ingredients.${index}.amount`}
+                                            control={control}
+                                            render={({ field, fieldState }) => (
+                                                <Input
+                                                    id={`${baseId}-ingredient-amount-${index}`}
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    placeholder="kolik"
+                                                    name={field.name}
+                                                    ref={field.ref}
+                                                    onBlur={field.onBlur}
+                                                    value={(field.value as string | number | undefined) ?? ""}
+                                                    onChange={(e) => {
+                                                        field.onChange(e.target.value);
+                                                        void trigger("ingredients");
+                                                    }}
+                                                    aria-invalid={isSubmitted && !isLast && fieldState.invalid}
+                                                    className={amountInputClass}
+                                                />
+                                            )}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label
+                                            htmlFor={`${baseId}-ingredient-amount-max-${index}`}
+                                            className={hiddenLabelClass}
+                                        >
+                                            do
+                                        </label>
+                                        <Controller
+                                            name={`ingredients.${index}.amountMax`}
+                                            control={control}
+                                            render={({ field }) => (
+                                                <Input
+                                                    id={`${baseId}-ingredient-amount-max-${index}`}
+                                                    type="text"
+                                                    inputMode="decimal"
+                                                    placeholder="do"
+                                                    name={field.name}
+                                                    ref={field.ref}
+                                                    onBlur={field.onBlur}
+                                                    value={(field.value as string | number | undefined) ?? ""}
+                                                    onChange={(e) => {
+                                                        field.onChange(e.target.value);
+                                                        void trigger("ingredients");
+                                                    }}
+                                                    aria-invalid={
+                                                        isSubmitted &&
+                                                        !isLast &&
+                                                        !!errors.ingredients?.[index]?.amountMax
+                                                    }
+                                                    className={amountInputClass}
+                                                />
+                                            )}
+                                        />
+                                    </div>
                                     <Controller
                                         name={`ingredients.${index}.unit`}
                                         control={control}
@@ -209,41 +193,65 @@ export function RecipeIngredientsField({
                                                 }}
                                                 onBlur={field.onBlur}
                                                 invalid={isSubmitted && !isLast && fieldState.invalid}
-                                                className="w-1/2 border-l border-line"
-                                                inputClassName="h-auto py-3 md:text-base"
+                                                className="flex h-12 items-center rounded-2xl border-2 border-transparent bg-field transition-colors focus-within:border-leaf has-aria-invalid:border-destructive"
+                                                inputClassName="h-full"
                                             />
                                         )}
                                     />
-                                </InputGroup>
+                                </div>
                                 {isSubmitted && !isLast && errors.ingredients?.[index]?.amountMax && (
                                     <FieldError className="mt-2" errors={[errors.ingredients[index].amountMax]} />
                                 )}
                                 {isSubmitted && !isLast && errors.ingredients?.[index]?.unit && (
-                                    <FieldError
-                                        className="mt-2 w-1/2 ms-auto"
-                                        errors={[errors.ingredients[index].unit]}
-                                    />
+                                    <FieldError className="mt-2 pl-38" errors={[errors.ingredients[index].unit]} />
                                 )}
                             </Field>
-                            <Field className="gap-0 md:col-span-2">
-                                <FieldLabel
-                                    htmlFor={`${baseId}-ingredient-note-${index}`}
-                                    className={`${ingredientLabelClass} mb-2`}
-                                >
-                                    Poznámka
-                                </FieldLabel>
-                                <Controller
-                                    name={`ingredients.${index}.note`}
-                                    control={control}
-                                    render={({ field }) => (
-                                        <Input
-                                            id={`${baseId}-ingredient-note-${index}`}
-                                            {...field}
-                                            className={ingredientInputClass}
-                                        />
-                                    )}
-                                />
-                            </Field>
+                            <div className="flex items-center gap-1">
+                                <Field className="min-w-0 flex-1 gap-0">
+                                    <FieldLabel
+                                        htmlFor={`${baseId}-ingredient-note-${index}`}
+                                        className={hiddenLabelClass}
+                                    >
+                                        Poznámka
+                                    </FieldLabel>
+                                    <Controller
+                                        name={`ingredients.${index}.note`}
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Input
+                                                id={`${baseId}-ingredient-note-${index}`}
+                                                {...field}
+                                                placeholder="Poznámka"
+                                                className={compactInputClass}
+                                            />
+                                        )}
+                                    />
+                                </Field>
+                                {!isLast && (
+                                    <div className="-mr-2.5 flex">
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            type="button"
+                                            aria-label={`Posunout ingredienci ${index + 1} nahoru`}
+                                            onClick={() => move(index, index - 1)}
+                                            disabled={fields.length === 1 || isFirst}
+                                        >
+                                            <IconChevronUp />
+                                        </Button>
+                                        <Button
+                                            size="icon"
+                                            variant="ghost"
+                                            type="button"
+                                            aria-label={`Posunout ingredienci ${index + 1} dolů`}
+                                            onClick={() => move(index, index + 1)}
+                                            disabled={fields.length === 1 || isSecondToLast}
+                                        >
+                                            <IconChevronDown />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
                         </motion.div>
                     );
                 })}

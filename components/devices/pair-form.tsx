@@ -57,7 +57,6 @@ export function PairForm({ next, suggestedName }: PairFormProps) {
                     <FieldLabel htmlFor="device-name">Název zařízení</FieldLabel>
                     <Input
                         id="device-name"
-                        className="h-12 rounded-2xl border-transparent bg-slate px-3.5 focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate"
                         name="name"
                         required
                         maxLength={MAX_DEVICE_NAME_LENGTH}
@@ -99,7 +98,7 @@ export function PairForm({ next, suggestedName }: PairFormProps) {
                     {state.error && <FieldError>{state.error}</FieldError>}
                 </Field>
                 <input type="hidden" name="next" value={next} />
-                <Button type="submit" disabled={isPending} className="mt-2 w-full">
+                <Button type="submit" size="main" disabled={isPending} className="mt-2 w-full">
                     {isPending && <Spinner />}
                     Spárovat
                 </Button>

@@ -28,28 +28,28 @@ export function CookNotes({ notes }: { notes: CookNote[] }) {
     }
 
     return (
-        <section className="mt-4">
-            <h2 className="font-bold tracking-tight text-[1.1rem] mb-2">Poznámky na příště</h2>
+        <section className="mt-7 max-w-[42rem] rounded-card bg-yuzu px-4.5 py-4 text-ink">
+            <h2 className="mb-1 text-[1.2rem] font-extrabold">Poznámky na příště</h2>
             <ul className="flex flex-col gap-3">
                 {visibleNotes.map((note) => (
-                    <li key={note.cookId} className="flex items-start gap-2 text-[.92rem]">
+                    <li key={note.cookId} className="flex items-start gap-2 text-[1.125rem] leading-[1.4] font-medium">
                         <div className="flex-1">
-                            <p className="text-rice-dim text-[.8rem]">{formatPragueDate(note.cookedAt)}</p>
+                            <p className="text-[.9rem]">{formatPragueDate(note.cookedAt)}</p>
                             <p className="whitespace-pre-line">{note.note}</p>
                         </div>
                         <button
                             type="button"
                             aria-label="Smazat poznámku"
                             onClick={() => handleDelete(note.cookId)}
-                            className="-m-2 flex size-11 shrink-0 items-center justify-center text-rice-dim"
+                            className="-m-2 flex size-11 shrink-0 items-center justify-center"
                         >
-                            <IconTrash className="size-4.5" />
+                            <IconTrash className="size-5" />
                         </button>
                     </li>
                 ))}
             </ul>
             {deleteFailed && (
-                <p role="alert" className="mt-2 text-[0.8rem] text-danger">
+                <p role="alert" className="mt-2 font-bold">
                     Poznámku se nepodařilo smazat
                 </p>
             )}

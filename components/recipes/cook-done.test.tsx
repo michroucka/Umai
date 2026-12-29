@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveCookNote } from "@/lib/actions/cook-notes";
-import { CookDone } from "@/components/recipes/cook-done";
+import { CookNoteForm } from "@/components/recipes/cook-done";
 
 vi.mock("@/lib/actions/cook-notes", () => ({ saveCookNote: vi.fn() }));
 
@@ -17,11 +17,11 @@ afterEach(cleanup);
 const noteField = () => screen.getByLabelText<HTMLTextAreaElement>("Poznámka na příště");
 const saveButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Uložit poznámku" });
 
-function ControlledCookDone({ cookId = 5, recordFailed = false }: { cookId?: number | null; recordFailed?: boolean }) {
+function ControlledNoteForm({ cookId = 5, recordFailed = false }: { cookId?: number | null; recordFailed?: boolean }) {
     const [note, setNote] = useState("");
     const [saved, setSaved] = useState(false);
     return (
-        <CookDone
+        <CookNoteForm
             cookId={cookId}
             recordFailed={recordFailed}
             note={note}
@@ -32,14 +32,14 @@ function ControlledCookDone({ cookId = 5, recordFailed = false }: { cookId?: num
     );
 }
 
-describe("CookDone note form", () => {
+describe("CookNoteForm", () => {
     it("labels the textarea and limits its length", () => {
-        render(<ControlledCookDone />);
+        render(<ControlledNoteForm />);
         expect(noteField().maxLength).toBe(1000);
     });
 
     it("disables saving while the text is blank", async () => {
-        render(<ControlledCookDone />);
+        render(<ControlledNoteForm />);
         expect(saveButton().disabled).toBe(true);
         await userEvent.type(noteField(), "   ");
         expect(saveButton().disabled).toBe(true);
@@ -48,13 +48,13 @@ describe("CookDone note form", () => {
     });
 
     it("disables saving while the cook id is unknown", async () => {
-        render(<ControlledCookDone cookId={null} />);
+        render(<ControlledNoteForm cookId={null} />);
         await userEvent.type(noteField(), "více soli");
         expect(saveButton().disabled).toBe(true);
     });
 
     it("saves the note and replaces the form with a confirmation", async () => {
-        render(<ControlledCookDone />);
+        render(<ControlledNoteForm />);
         await userEvent.type(noteField(), "více soli");
         await userEvent.click(saveButton());
         expect(saveCookNote).toHaveBeenCalledExactlyOnceWith(5, "více soli");
@@ -64,26 +64,17 @@ describe("CookDone note form", () => {
 
     it("shows an error and keeps the text when saving fails", async () => {
         vi.mocked(saveCookNote).mockRejectedValue(new Error("offline"));
-        render(<ControlledCookDone />);
+        render(<ControlledNoteForm />);
         await userEvent.type(noteField(), "více soli");
         await userEvent.click(saveButton());
         expect(await screen.findByText("Poznámku se nepodařilo uložit")).toBeTruthy();
         expect(noteField().value).toBe("více soli");
     });
 
-    it("keeps pointer presses in the form from reaching a draggable parent", () => {
-        const parentPointerDown = vi.fn();
-        const { container } = render(<ControlledCookDone />);
-        container.addEventListener("pointerdown", parentPointerDown);
-        fireEvent.pointerDown(noteField());
-        fireEvent.pointerDown(saveButton());
-        expect(parentPointerDown).not.toHaveBeenCalled();
-    });
-
     it("shows the note it is given and reports typing", async () => {
         const onNoteChange = vi.fn();
         render(
-            <CookDone
+            <CookNoteForm
                 cookId={5}
                 recordFailed={false}
                 note="více soli"
@@ -99,7 +90,7 @@ describe("CookDone note form", () => {
 
     it("shows the confirmation instead of the form when already saved", () => {
         render(
-            <CookDone
+            <CookNoteForm
                 cookId={5}
                 recordFailed={false}
                 note="více soli"
@@ -113,7 +104,7 @@ describe("CookDone note form", () => {
     });
 
     it("keeps an empty status region until the note is saved", async () => {
-        render(<ControlledCookDone />);
+        render(<ControlledNoteForm />);
         expect(screen.getByRole("status").textContent).toBe("");
         await userEvent.type(noteField(), "více soli");
         await userEvent.click(saveButton());
@@ -122,7 +113,7 @@ describe("CookDone note form", () => {
     });
 
     it("explains why saving is unavailable when the cook could not be recorded", async () => {
-        render(<ControlledCookDone cookId={null} recordFailed />);
+        render(<ControlledNoteForm cookId={null} recordFailed />);
         expect(screen.getByText("Poznámku teď nejde uložit")).toBeTruthy();
         await userEvent.type(noteField(), "více soli");
         expect(saveButton().disabled).toBe(true);

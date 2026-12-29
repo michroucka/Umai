@@ -24,7 +24,7 @@ test("pair, create a recipe, open it, change portions and delete it", async ({ p
 
     await page.getByRole("button", { name: "Přidat porci" }).click();
     await page.getByRole("button", { name: "Přidat porci" }).click();
-    await expect(page.getByRole("status")).toHaveText("6porcí");
+    await expect(page.getByRole("status")).toHaveText("6 porcí");
     await expect(page.getByRole("listitem").filter({ hasText: "Mouka" })).toContainText("750 g");
     await expect(page.getByRole("listitem").filter({ hasText: "Mléko" })).toContainText("375 ml");
     await expect(page.getByText("Smíchej 750 g mouky s mlékem.")).toBeVisible();

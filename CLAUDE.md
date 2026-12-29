@@ -25,20 +25,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Umai is a personal recipe-keeping web app that runs on the owner's home server (NAS) in Docker and is used mostly from a phone; family devices get in by pairing (no accounts). Stack: Next.js + React, SQLite through Drizzle ORM. It stores recipes with ingredients, steps and photos, scales amounts to the chosen portions, imports recipes with Claude and has a cook mode with timers, a shopping list and backups; the sections below describe each part.
 
-## Typography
+## Look
 
-- `font-display` (`app/globals.css`) is Corben Bold, the typeface closest to the logo: page titles, the recipe name in the detail and on the printout, step numbers and "Dobrou chuť!". It is wide and heavy, so smaller headings (sections, cards, dialogs) are bold DM Sans.
-- A recipe without a photo shows the logo's bowl (`UmaiBowl`) on a background tinted by the recipe id (`RecipePhoto`).
+- The page is nori green and most pages put their content on a cream sheet (`PageSheet`, `components/layout/page-sheet.tsx`), which has to be a direct flex child of `PageTransition` or `PageSkeleton`. Its utility `surface-sheet` (`app/globals.css`) redefines the colour variables inside it, so components use only the semantic classes (`bg-background`, `bg-field`, `text-foreground`, `text-leaf`, `bg-secondary`, `text-destructive`) and fit both surfaces. Never put a `bg-*` class next to `surface-sheet` on one element. Dialogs, popovers and menus are sheets too.
+- Yellow (`yuzu`) means "now" or the main action: the main button, the current step, a running timer, a done item. No shadows, gradients, blur, hairlines or uppercase labels.
+- `font-display` is Corben Bold, the typeface closest to the logo: page titles, recipe names, amounts, step numbers, clocks and main buttons (`Button size="main"`). Everything else is Gabarito. Corben is wide, so recipe names shrink to their longest word (`longestWordWidth`). The printout keeps DM Sans.
+- In `cn()` put `leading-*` after the font size: tailwind-merge drops a line height that a font size follows.
+- The logo's chopsticks (`components/brand/chopsticks.tsx`) carry meaning: `DoneStrike` crosses out prepared ingredients and bought items (its parent needs `isolate`), and `CookProgress` shows one chopstick per step, yellow up to the current one.
+- A recipe without a photo shows the logo's bowl: `UmaiBowl` on the green in the detail, on a background tinted by the recipe id on cards (`RecipePhoto`).
+- The detail, the recipe forms and the add form have an action bar at the bottom of the sheet (`actionBarClass` in `recipe-cook-bar.tsx`). On phones it replaces the tab bar (`usePageHasActionBar`) and the timer dock sits above it.
 
 ## Loading skeletons
 
 - Every page in `app/(app)` reads data at request time, and Next.js prefetches such a route only up to its `loading.tsx`. Without one a tap waits for the whole server response before anything moves, so every page has its own `loading.tsx` with a skeleton (`PageSkeleton` in `components/layout/page-skeleton.tsx` wraps it in `PageTransition`, so it slides in like the page; `Skeleton` in `components/ui/skeleton.tsx`).
 - A `loading.tsx` also covers every route below its folder, so the home page lives in the route group `(home)`, the settings hub in `settings/(hub)` and the recipe detail in `recipes/[id]/(detail)`; otherwise the home skeleton would show for every page and the detail skeleton for edit and upgrade.
-- Static parts (home header, page titles, settings headers) are shared components, so the skeleton and the page match. The detail skeleton (`RecipeDetailSkeleton`) shows the tapped card's photo (`startPhotoMorph(id, image)`), so the photo morph has its target before the recipe arrives.
+- Static parts (home header, page titles, settings and recipe subpage headers) are shared components, so the skeleton and the page match. The detail skeleton (`RecipeDetailSkeleton`) shows the tapped card's photo (`startPhotoMorph(id, image)`), so the photo morph has its target before the recipe arrives.
 
 ## Settings
 
 - The settings button (home header, sidebar) opens the hub `/settings` (`app/(app)/settings/(hub)`): the notifications row (`NotificationsSetting`, state from `usePushNotifications`, which `EnablePushButton` shares) and links to the subpages `/settings/share`, and for admins `/settings/devices` and `/settings/backup`. Subpages link back to `/settings` at every width; the hub's back link to `/` is phone only.
+- `/settings/devices` shows a new pairing code in a yellow block on the page (`PairingCodeForm`). While the code is valid the page refreshes every 5 s, so the new device appears by itself and the used code goes away.
 - On an iPhone (user agent, `isIPhone`) the hub shows `ShakeToUndoTip`: how to turn off iOS "Shake to Undo". Safari keeps typing history for the whole document and client-side navigation never reloads it, so shaking the phone while cooking offered to undo text typed earlier (issue #17); a page cannot clear that history.
 
 ## Recipe photos
@@ -57,7 +63,7 @@ Umai is a personal recipe-keeping web app that runs on the owner's home server (
 
 ## Favorites and cooks
 
-- `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail photo bar. The home filter is `?fav=1`, written together with `?tag=` and `?q=`.
+- `recipes.favorite` is shared by all devices (no device id). The heart (`FavoriteButton`, `useOptimistic`) sits on the card, outside its link, and in the detail button bar. The home filter is `?fav=1`, written together with `?tag=` and `?q=`.
 - `cooks` gets one row per cook-mode session when it reaches "Dobrou chuť!" (`recordCook`, guarded by a ref so stepping back and forward does not count twice). The home page shows the 6 most recently cooked recipes when no search or filter is active; the detail shows "Naposledy vařeno …" counted in calendar days in `Europe/Prague`.
 - Cook notes: `cooks.note` ("Poznámka na příště", at most `COOK_NOTE_MAX_LENGTH` characters) is written from the done screen of cook mode through the cook id that `recordCook` returns (server action `saveCookNote` in `lib/actions/cook-notes.ts`, which uses the helpers in `lib/recipes/cooks.ts`). The detail lists the notes in its "Poznámky na příště" section, newest first. Deleting a note (server action `deleteCookNote`, same file) sets it to NULL and keeps the cook, so "Naposledy vařeno" is unchanged.
 - "Náhodný recept" picks from the visible list minus recipes cooked in the last 7 Prague calendar days (`listRecipeIdsCookedSince`, `buildPickPool`), falling back to the whole list.
@@ -103,12 +109,13 @@ Umai is a personal recipe-keeping web app that runs on the owner's home server (
 - Rows are merged for display by `lib/shopping/merge-items.ts`: recipe items with the same name (no case, no diacritics), the same unit group (g/kg, ml/l, or the same unit text) and the same tick state become one summed row; own items are never merged. Ticking a row ticks all its items.
 - Ingredients ticked as "nachystáno" in the detail are left out when adding. `shopping_recipes.skipped_ingredient_ids` (JSON array) stores the ids left out at add time, so the button (`lib/shopping/shopping-button-state.ts`) offers "Upravit nákup" when the prepared set changes, even after "Smazat odškrtnuté" removed bought items. With every ingredient prepared it reads "Vše mám" and is disabled.
 - Saving a recipe re-inserts its ingredients with new ids, so "Upravit nákup" after any edit of the recipe does not carry over that recipe's ticks.
+- `groupShoppingRows` (`lib/shopping/group-rows.ts`) orders the page: own items first, then one group per recipe, then "Do víc receptů" with rows summed from more recipes. Only that last group shows the recipe names; elsewhere they are for screen readers.
 - "Smazat odškrtnuté" deletes ticked items and drops recipes left without items.
 
 ## Unit conversion
 
 - `formatQuantity` (`lib/recipes/quantity.ts`) is the only amount formatter: g/ml switch to kg/l from 1000 and back below it, other units round to quarters (¼ ½ ¾). `formatQuantityRange` formats a range with it.
-- Amounts in lžíce, lžička or hrnek open a popover with grams and millilitres (`ConvertibleAmount`). The grams per lžíce table lives in `lib/recipes/spoon-conversion.ts`, matched by word stems without diacritics; the earliest match wins, so in step text only the words after the amount up to the first punctuation count.
+- Amounts in lžíce, lžička or hrnek open a popover with grams and millilitres (`ConvertibleAmount`). A yellow underline marks them, like the step times in cook mode; there is no icon. The grams per lžíce table lives in `lib/recipes/spoon-conversion.ts`, matched by word stems without diacritics; the earliest match wins, so in step text only the words after the amount up to the first punctuation count.
 - The cook checklist has no popover (also not in its notes, `convertAmounts={false}`): its row is a button.
 
 ## Amount ranges
@@ -122,15 +129,15 @@ Umai is a personal recipe-keeping web app that runs on the owner's home server (
 
 - `recipes.sourceUrl` holds the link a recipe came from, stored in the share form (`normalizeSourceUrl`: no `www.`/`m.`, no trailing slash or tracking params, one YouTube form), so the share dedupe ("Už uloženo") and the backup restore match it. `parseSourceUrlField` (`lib/recipes/source-link.ts`) turns the form field into that value: empty, non-http(s) or over 2048 characters becomes null.
 - The link import returns `sourceUrl` with the recipe (`ImportResult`); the add flow passes it to the form, which sends it unseen on create. Text, photo and "Ručně" leave it empty. The edit form shows "Odkaz na zdroj", where an empty field clears the link.
-- The detail shows a chip (`describeSourceLink`): Instagram, YouTube, TikTok, Facebook or the domain, opening the link in a new tab. A stored value `parseUrl` rejects shows no chip.
+- The end of the detail shows a chip (`RecipeLinks`, `describeSourceLink`): Instagram, YouTube, TikTok, Facebook or the domain, opening the link in a new tab. A stored value `parseUrl` rejects shows no chip.
 - `parseUrl` lives in `lib/import/parse-url.ts` with no node imports, so client code can use `lib/share/shared-url.ts`; `lib/import/recipe-source.ts` imports `node:dns`.
 
 ## Share and print a recipe
 
 - The detail's `⋯` menu has "Sdílet text" and "Vytisknout"; both use the portions chosen in the detail. The app is private, so the text and the printout carry the whole recipe instead of a link.
 - "Sdílet text" builds the text with `buildRecipeShareText` (`lib/recipes/recipe-share-text.ts`: `*name*` for WhatsApp bold, `•` ingredients, numbered steps with amounts as plain scaled text, the source link) and hands it to `shareOrCopyText` (`lib/recipes/share-or-copy.ts`): the share sheet, or the clipboard with "Zkopírováno" where `navigator.share` is missing or refused. The message uses `aria-live`, not `role="status"`, which the portion stepper owns.
-- `/recipes/[id]/print?portions=N` lives in the route group `(print)`, outside the app layout, and renders `RecipePrintSheet` on A4 (`@page` in the component): photo with a "Bez fotky" toggle, ingredients with circles to tick by pen, steps, cook notes, the Umai logo (`public/brand/umai-horizontal-on-light.svg`, the wordmark recoloured for white paper) and a QR code of the source made on the server by `sourceQrSvg` (`lib/print/source-qr.ts`, `qrcode`). It calls `window.print()` once fonts and images are loaded. The root layout's status bar strip is `print:hidden`.
-- iOS home screen apps ignore `window.print()`, so there (`isHomeScreenApp`, `lib/print/share-pdf.ts`) the page skips the auto print and its "Vytisknout" button shares a PDF through `navigator.share({ files })`; the share sheet has Print and Save to Files. The PDF comes from `/recipes/[id]/print/pdf?portions=N&photo=0` (`renderRecipePdf` in `lib/print/recipe-pdf.tsx`, `@react-pdf/renderer`), a second copy of the sheet's layout: change both together. Over 10 ingredients (`usesWideIngredientList`, `lib/print/print-layout.ts`) both put the ingredients above the steps in two columns, so the list stays on the first page. In react-pdf a `lineHeight` needs a `fontSize` in the same style, otherwise it is resolved against 18 pt. The page fetches it ahead because iOS refuses `navigator.share()` a few seconds after the tap. react-pdf reads only JPEG and PNG, so the WebP upload goes through sharp; a photo from another host is left out. Its fonts are the TTFs in `assets/fonts` (OFL), which the Dockerfile copies into the image because the standalone build does not trace them.
+- `/recipes/[id]/print?portions=N` lives in the route group `(print)`, outside the app layout, and renders `RecipePrintSheet` on A4 (`@page` in the component): photo with a "Bez fotky" toggle, ingredients, steps, cook notes, the Umai logo (`public/brand/umai-horizontal-on-light.svg`, the wordmark recoloured for white paper) and a QR code of the source made on the server by `sourceQrSvg` (`lib/print/source-qr.ts`, `qrcode`). The print dialog opens only from its "Vytisknout" button. The root layout's status bar strip is `print:hidden`.
+- iOS home screen apps ignore `window.print()`, so there (`isHomeScreenApp`, `lib/print/share-pdf.ts`) the button shares a PDF through `navigator.share({ files })`; the share sheet has Print and Save to Files. The PDF comes from `/recipes/[id]/print/pdf?portions=N&photo=0` (`renderRecipePdf` in `lib/print/recipe-pdf.tsx`, `@react-pdf/renderer`), a second copy of the sheet's layout: change both together. Over 10 ingredients (`usesWideIngredientList`, `lib/print/print-layout.ts`) both put the ingredients above the steps in two columns, so the list stays on the first page. In react-pdf a `lineHeight` needs a `fontSize` in the same style, otherwise it is resolved against 18 pt. The page fetches it ahead because iOS refuses `navigator.share()` a few seconds after the tap. react-pdf reads only JPEG and PNG, so the WebP upload goes through sharp; a photo from another host is left out. Its fonts are the TTFs in `assets/fonts` (OFL), which the Dockerfile copies into the image because the standalone build does not trace them.
 
 ## Backup
 

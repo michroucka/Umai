@@ -1,32 +1,16 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
 import { CountdownChip } from "@/components/recipes/countdown-chip";
-import { FORM_VIEW_PARAM } from "@/lib/recipes/form-view-param";
+import { usePageHasActionBar } from "@/hooks/use-page-has-action-bar";
 import { EnablePushButton } from "@/components/timers/enable-push-button";
 import { timerLabel, useTimers } from "@/components/timers/timers-provider";
 import { cn } from "@/lib/utils";
 
-const RECIPE_DETAIL_PATH = /^\/recipes\/\d+$/;
-const RECIPE_EDIT_PATH = /^\/recipes\/\d+\/edit$/;
-const NEW_RECIPE_PATH = "/recipes/new";
-
-function usePageHasStickyActionBar() {
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-    return (
-        RECIPE_DETAIL_PATH.test(pathname) ||
-        RECIPE_EDIT_PATH.test(pathname) ||
-        (pathname === NEW_RECIPE_PATH && searchParams.has(FORM_VIEW_PARAM))
-    );
-}
-
-// Running timers outside cook mode: above the floating tab bar on phones, bottom right from md. Above the sticky
-// "Vařit" bar on the recipe detail and the "Uložit" bar of the recipe form (their buttons are 4rem tall above
-// 1.125rem of padding on phones).
+// Running timers outside cook mode: above the tab bar on phones, bottom right from md. On pages with a bar for
+// their main button ("Vařit", "Uložit") above that bar.
 export function TimerDock() {
     const { timers, removeTimer, saveSnapshot, cookModeOpen } = useTimers();
-    const aboveActionBar = usePageHasStickyActionBar();
+    const aboveActionBar = usePageHasActionBar();
 
     if (cookModeOpen || timers.length === 0) return null;
 
@@ -37,10 +21,10 @@ export function TimerDock() {
                 "pointer-events-none fixed inset-x-0 z-40 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] *:pointer-events-auto",
                 "transition-[bottom] duration-350 ease-smooth",
                 aboveActionBar
-                    ? "bottom-[calc(var(--tab-bar-clearance)+5.75rem)]"
+                    ? "bottom-[calc(var(--action-bar-clearance)+0.875rem)]"
                     : "bottom-[calc(var(--tab-bar-clearance)+0.875rem)]",
                 "md:left-auto md:right-5 md:flex-col md:items-end md:overflow-visible",
-                aboveActionBar ? "md:bottom-26" : "md:bottom-5",
+                aboveActionBar ? "md:bottom-28" : "md:bottom-5",
             )}
             style={{ viewTransitionName: "timer-dock" }}
         >

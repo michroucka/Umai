@@ -5,13 +5,14 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { IconDeviceFloppy, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm, Controller } from "react-hook-form";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { createRecipe } from "@/lib/actions/create-recipe";
+import { actionBarClass } from "@/components/recipes/recipe-cook-bar";
 import { RecipeImageField } from "@/components/recipes/recipe-image-field";
 import { RecipeIngredientsField } from "@/components/recipes/recipe-ingredients-field";
 import { RecipeStepsField } from "@/components/recipes/recipe-steps-field";
@@ -149,12 +150,9 @@ const emptyFormValues: RecipeFormValues = {
     sourceUrl: "",
 };
 
-const fieldLabelClass = "text-[.85rem] font-normal text-rice-dim mb-2";
-const textInputClass =
-    "h-auto rounded-[14px] border-transparent bg-slate px-3.5 py-3 md:text-base focus-visible:border-nori-light focus-visible:ring-0 dark:bg-slate";
-const numberInputClass = "w-full min-w-0 bg-transparent py-3 pl-3.5 tabular-nums outline-none";
-
-const actionButtonClass = "h-16 gap-2 px-6 text-lg";
+const fieldLabelClass = "mb-2";
+const numberInputClass =
+    "h-full w-full min-w-0 bg-transparent pl-4 font-display text-[1.2rem] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none";
 
 // A link cannot be disabled, so while saving the edit page's link becomes a disabled button.
 function CancelButton({
@@ -168,23 +166,27 @@ function CancelButton({
 }) {
     if (onCancel || disabled) {
         return (
-            <Button variant="slate" type="button" className={actionButtonClass} onClick={onCancel} disabled={disabled}>
-                <IconX /> Zrušit
+            <Button
+                variant="secondary"
+                size="icon-main"
+                type="button"
+                aria-label="Zrušit"
+                onClick={onCancel}
+                disabled={disabled}
+            >
+                <IconX />
             </Button>
         );
     }
     return (
-        <Button variant="slate" type="button" className={actionButtonClass} asChild>
-            <Link href={`/recipes/${recipeId}`}>
-                <IconX /> Zrušit
+        <Button variant="secondary" size="icon-main" asChild>
+            <Link href={`/recipes/${recipeId}`} aria-label="Zrušit">
+                <IconX />
             </Link>
         </Button>
     );
 }
 
-// Like the detail's "Vařit" bar: on phones it sticks to the screen edge and pads itself above the floating tab
-// bar, so its background covers the form scrolling underneath. The negative bottom margin cancels the page's
-// bottom padding, which keeps the bar in the same spot when the form is scrolled to the end.
 function SaveBar({
     isSaving,
     saveError,
@@ -197,35 +199,20 @@ function SaveBar({
     recipeId?: number;
 }) {
     return (
-        <div
-            className={cn(
-                "sticky bottom-0 z-10 flex flex-wrap gap-2.5 -mx-5 px-5 pt-3.5 pb-[calc(var(--tab-bar-clearance)+1.125rem)] mt-7",
-                "-mb-[calc(var(--tab-bar-clearance)+2.375rem)]",
-                "bg-[linear-gradient(to_top,var(--color-ink)_calc(100%-2.1rem),transparent)]",
-                "md:mx-0 md:px-0 md:pb-4.5 md:-mb-14",
-                // Starts the message below the gradient's fade, where the form underneath would show through it.
-                saveError && "pt-9",
-            )}
-        >
+        <div className={cn(actionBarClass, "flex-wrap")}>
             {saveError && (
-                <p role="alert" className="basis-full text-[.85rem] text-danger">
+                <p role="alert" className="basis-full font-semibold text-destructive">
                     {saveError}
                 </p>
             )}
             <CancelButton onCancel={onCancel} recipeId={recipeId} disabled={isSaving} />
-            <Button
-                type="submit"
-                disabled={isSaving}
-                className={cn(actionButtonClass, "flex-1 text-xl lg:flex-[0_1_360px]")}
-            >
+            <Button type="submit" size="main" disabled={isSaving} className="flex-1">
                 {isSaving ? (
                     <>
-                        <Spinner aria-hidden className="size-5.5" /> Ukládám…
+                        <Spinner aria-hidden className="size-6" /> Ukládám…
                     </>
                 ) : (
-                    <>
-                        <IconDeviceFloppy className="size-5.5" /> Uložit
-                    </>
+                    "Uložit"
                 )}
             </Button>
         </div>
@@ -291,8 +278,8 @@ export function RecipeForm({
 
     return (
         // handleSubmit runs inside the handler, so the React Compiler lint sees that onSubmit reads tagInputRef only on submit.
-        <form onSubmit={(event) => form.handleSubmit(onSubmit)(event)}>
-            <FormSection title="Základ">
+        <form onSubmit={(event) => form.handleSubmit(onSubmit)(event)} className="flex flex-1 flex-col">
+            <section aria-label="Základ">
                 <div className="flex flex-col gap-5">
                     <RecipeImageField control={form.control} setValue={form.setValue} getValues={form.getValues} />
                     <Controller
@@ -303,12 +290,7 @@ export function RecipeForm({
                                 <FieldLabel htmlFor="name" className={fieldLabelClass}>
                                     Název receptu
                                 </FieldLabel>
-                                <Input
-                                    {...field}
-                                    id="name"
-                                    aria-invalid={fieldState.invalid}
-                                    className={textInputClass}
-                                />
+                                <Input {...field} id="name" aria-invalid={fieldState.invalid} />
                                 {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
                             </Field>
                         )}
@@ -381,8 +363,8 @@ export function RecipeForm({
                         control={form.control}
                         render={({ field, fieldState }) => (
                             <Field data-invalid={fieldState.invalid} aria-labelledby="portions-label" className="gap-2">
-                                <div className="bg-slate rounded-card p-4 flex items-center justify-between">
-                                    <span id="portions-label" className="font-bold tracking-tight text-lg">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span id="portions-label" className="text-[1.1rem] font-bold">
                                         Počet porcí
                                     </span>
                                     <PortionStepper
@@ -401,7 +383,7 @@ export function RecipeForm({
                         control={form.control}
                         render={({ field }) => (
                             <Field aria-labelledby={tagsLabelId} className="gap-0">
-                                <span id={tagsLabelId} className={cn(fieldLabelClass, "block")}>
+                                <span id={tagsLabelId} className={cn(fieldLabelClass, "block font-bold")}>
                                     Štítky
                                 </span>
                                 <RecipeTagsField
@@ -430,7 +412,6 @@ export function RecipeForm({
                                         autoComplete="off"
                                         placeholder="https://…"
                                         aria-invalid={fieldState.invalid}
-                                        className={textInputClass}
                                     />
                                     {fieldState.invalid && <FieldError className="mt-2" errors={[fieldState.error]} />}
                                 </Field>
@@ -438,9 +419,9 @@ export function RecipeForm({
                         />
                     )}
                 </div>
-            </FormSection>
+            </section>
 
-            <FormSection title="Ingredience">
+            <FormSection title="Suroviny">
                 <RecipeIngredientsField
                     control={form.control}
                     getValues={form.getValues}
@@ -467,7 +448,7 @@ export function RecipeForm({
 function FormSection({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>
-            <h2 className="font-bold tracking-tight text-[1.35rem] mt-7 mb-3">{title}</h2>
+            <h2 className="mt-9 mb-4 text-[1.55rem] leading-tight font-extrabold">{title}</h2>
             {children}
         </section>
     );
@@ -475,9 +456,9 @@ function FormSection({ title, children }: { title: string; children: ReactNode }
 
 function NumberWithUnit({ unit, children }: { unit: string; children: ReactNode }) {
     return (
-        <span className="flex w-28 items-center gap-2 rounded-[14px] border border-transparent bg-slate pr-3.5 transition-colors focus-within:border-nori-light has-aria-invalid:border-destructive">
+        <span className="flex h-13.5 flex-1 items-center gap-2 rounded-2xl border-2 border-transparent bg-field pr-4 transition-colors md:max-w-40 focus-within:border-leaf has-aria-invalid:border-destructive">
             {children}
-            <span aria-hidden className="text-rice-dim">
+            <span aria-hidden className="font-semibold">
                 {unit}
             </span>
         </span>

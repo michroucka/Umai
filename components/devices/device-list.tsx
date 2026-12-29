@@ -5,7 +5,8 @@ import { IconDevices } from "@tabler/icons-react";
 import { revokePairedDevice } from "@/lib/actions/revoke-paired-device";
 import { useState, useTransition } from "react";
 import { RevokeDeviceButton } from "@/components/devices/revoke-device-button";
-import { settingsRowClass } from "@/components/layout/settings-group";
+import { SettingsIcon, SettingsRowText, settingsRowClass } from "@/components/layout/settings-group";
+import { cn } from "@/lib/utils";
 
 export type DeviceListItem = Device & { lastSeenLabel: string };
 
@@ -14,7 +15,7 @@ type DeviceListProps = {
     currentDeviceId: number;
 };
 
-const tagClass = "rounded-full px-2 py-0.5 text-[0.72rem] font-bold";
+const badgeClass = "rounded-full px-2.5 py-0.5 text-[.875rem] leading-snug whitespace-nowrap";
 
 function DeviceRow({ device, isCurrent }: { device: DeviceListItem; isCurrent: boolean }) {
     const [isPending, startTransition] = useTransition();
@@ -29,16 +30,20 @@ function DeviceRow({ device, isCurrent }: { device: DeviceListItem; isCurrent: b
 
     return (
         <li className={settingsRowClass}>
-            <IconDevices size={22} />
+            <SettingsIcon Icon={IconDevices} />
             <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-medium wrap-break-word">{device.name}</span>
-                    {device.isAdmin && <span className={`${tagClass} bg-yuzu-soft text-yuzu`}>Správce</span>}
-                    {isCurrent && <span className={`${tagClass} bg-nori text-rice`}>Toto zařízení</span>}
-                </p>
-                <p className="mt-0.5 text-[0.8rem] leading-[1.4] text-rice-dim">Naposledy: {device.lastSeenLabel}</p>
+                <SettingsRowText
+                    title={
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="wrap-break-word">{device.name}</span>
+                            {device.isAdmin && <span className={cn(badgeClass, "bg-yuzu text-ink")}>Správce</span>}
+                            {isCurrent && <span className={cn(badgeClass, "bg-nori text-rice")}>Toto zařízení</span>}
+                        </span>
+                    }
+                    description={`Naposledy: ${device.lastSeenLabel}`}
+                />
                 {error && (
-                    <p role="alert" className="mt-1 text-[0.8rem] text-danger">
+                    <p role="alert" className="mt-1 font-semibold text-destructive">
                         {error}
                     </p>
                 )}

@@ -1,19 +1,17 @@
-import { IconCheck } from "@tabler/icons-react";
+import { DoneStrike } from "@/components/brand/chopsticks";
 import { Ingredient } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { scaledAmountMax } from "@/lib/recipes/ingredient-quantity";
+import { cn } from "@/lib/utils";
 import { ScalableText } from "@/components/recipes/scalable-text";
 import { ConvertibleAmount } from "@/components/recipes/convertible-amount";
 
 export function IngredientAmount({
     ingredient,
     portionsFactor,
-    shouldIgnoreTap,
     className,
 }: {
     ingredient: Ingredient;
     portionsFactor: number;
-    shouldIgnoreTap?: () => boolean;
     className?: string;
 }) {
     if (!ingredient.amount) return <span className={className}>{ingredient.unit}</span>;
@@ -24,8 +22,18 @@ export function IngredientAmount({
             amountMax={scaledAmountMax(ingredient, portionsFactor)}
             unit={ingredient.unit}
             ingredientText={ingredient.name}
-            shouldIgnoreTap={shouldIgnoreTap}
         />
+    );
+}
+
+const LONG_UNIT_LENGTH = 5;
+
+/** The amount column of an ingredient row. "kuliček" at full size would break inside it, so long units are smaller. */
+export function amountColumnClass(unit: string) {
+    return cn(
+        "w-23 shrink-0 font-display wrap-break-word",
+        unit.length > LONG_UNIT_LENGTH ? "text-[.95rem]" : "text-[1.15rem]",
+        "leading-tight",
     );
 }
 
@@ -47,29 +55,39 @@ export function RecipeIngredientList({
     const hasCheckedIngredient = ingredients.some((ingredient) => prepChecks?.checkedIds.has(ingredient.id));
 
     return (
-        <section>
-            <div className="mt-7 mb-3 flex items-baseline justify-between">
-                <h2 className="font-bold tracking-tight text-[1.35rem]">Suroviny</h2>
-                {prepChecks && hasCheckedIngredient && (
-                    <button
-                        type="button"
-                        onClick={prepChecks.onClear}
-                        className="-my-3 -mr-2 min-h-11 px-2 text-sm text-rice-dim"
-                    >
-                        Odškrtnout vše
-                    </button>
-                )}
-            </div>
+        <>
             <ul>
                 {ingredients.map((ingredient) => {
                     const isChecked = prepChecks?.checkedIds.has(ingredient.id) ?? false;
-                    const checkedDecorationClass = isChecked && "line-through decoration-rice-dim";
-                    const checkedTextClass = isChecked && "opacity-45";
                     return (
                         <li
                             key={ingredient.id}
-                            className="flex items-center gap-3.5 py-3.25 border-b border-line last:border-b-0"
+                            data-prepared={isChecked}
+                            className="relative isolate flex min-h-12 items-baseline gap-3 py-3 text-[1.2rem] leading-tight font-semibold"
                         >
+                            <span className={amountColumnClass(ingredient.unit)}>
+                                <IngredientAmount
+                                    ingredient={ingredient}
+                                    portionsFactor={portionsFactor}
+                                    className="leading-normal [&:is(button)]:relative [&:is(button)]:z-10"
+                                />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                <span className="relative inline-block max-w-full wrap-break-word">
+                                    {/* Starts at the edge of the sheet, across the amount column and its gap. */}
+                                    <DoneStrike
+                                        done={isChecked}
+                                        className="top-1/2 -left-[calc(6.5rem+var(--sheet-x))] w-[calc(100%+6.5rem+var(--sheet-x)+0.75rem)] -translate-y-1/2"
+                                    />
+                                    {ingredient.name}
+                                </span>
+                                {ingredient.note && (
+                                    <p className="mt-0.5 text-[.95rem] leading-snug font-normal text-muted-foreground *:[button]:relative *:[button]:z-10">
+                                        <ScalableText text={ingredient.note} factor={portionsFactor} />
+                                    </p>
+                                )}
+                            </div>
+                            {/* Covers the whole row; the amounts that open a conversion sit above it. */}
                             {prepChecks && (
                                 <button
                                     type="button"
@@ -77,56 +95,22 @@ export function RecipeIngredientList({
                                     aria-checked={isChecked}
                                     aria-label={`Nachystáno: ${ingredient.name}`}
                                     onClick={() => prepChecks.onToggle(ingredient.id)}
-                                    className="-mx-2.25 -my-2 grid size-11 shrink-0 place-items-center"
-                                >
-                                    <span
-                                        aria-hidden="true"
-                                        className={cn(
-                                            "grid size-6.5 place-items-center rounded-full border-2 border-line transition-[background-color,border-color] duration-250",
-                                            isChecked && "border-nori-light bg-nori-light",
-                                        )}
-                                    >
-                                        <IconCheck
-                                            className={cn(
-                                                "size-3.75 stroke-3 text-ink transition-transform duration-300 ease-spring",
-                                                isChecked ? "scale-100" : "scale-0",
-                                            )}
-                                        />
-                                    </span>
-                                </button>
-                            )}
-                            <span
-                                className={cn(
-                                    "w-23 shrink-0 font-bold tabular-nums wrap-break-word transition-opacity duration-300",
-                                    checkedTextClass,
-                                )}
-                            >
-                                <IngredientAmount
-                                    ingredient={ingredient}
-                                    portionsFactor={portionsFactor}
-                                    className={checkedDecorationClass || undefined}
+                                    className="absolute inset-0 rounded-xl focus-visible:outline-3 focus-visible:outline-ring"
                                 />
-                            </span>
-                            <div className="flex-1 min-w-0">
-                                <span
-                                    className={cn(
-                                        "transition-opacity duration-300",
-                                        checkedDecorationClass,
-                                        checkedTextClass,
-                                    )}
-                                >
-                                    {ingredient.name}
-                                </span>
-                                {ingredient.note && (
-                                    <p className="text-[.8rem] text-rice-dim">
-                                        <ScalableText text={ingredient.note} factor={portionsFactor} />
-                                    </p>
-                                )}
-                            </div>
+                            )}
                         </li>
                     );
                 })}
             </ul>
-        </section>
+            {prepChecks && hasCheckedIngredient && (
+                <button
+                    type="button"
+                    onClick={prepChecks.onClear}
+                    className="mt-1 min-h-11 font-bold text-leaf underline underline-offset-4"
+                >
+                    Odškrtnout vše
+                </button>
+            )}
+        </>
     );
 }

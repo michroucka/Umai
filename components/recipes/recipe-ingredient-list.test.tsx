@@ -40,13 +40,17 @@ describe("RecipeIngredientList prep checks", () => {
         expect(screen.getByRole("button", { name: "1 lžíce, převést" })).toBeTruthy();
     });
 
-    it("strikes through the spoon amount of a checked ingredient", () => {
-        const spoonOil = { ...oil, amount: 1, unit: "lžíce" };
+    it("lays the chopstick only over a checked ingredient", () => {
         render(
-            <RecipeIngredientList ingredients={[spoonOil]} portionsFactor={1} prepChecks={prepChecks(new Set([1]))} />,
+            <RecipeIngredientList
+                ingredients={[oil, sugar]}
+                portionsFactor={1}
+                prepChecks={prepChecks(new Set([1]))}
+            />,
         );
 
-        expect(screen.getByRole("button", { name: "1 lžíce, převést" }).className).toContain("line-through");
+        const strikes = screen.getAllByRole("listitem").map((row) => row.querySelector("[data-done]"));
+        expect(strikes.map((strike) => strike?.getAttribute("data-done"))).toEqual(["true", "false"]);
     });
 
     it("offers Odškrtnout vše only while something is checked", async () => {

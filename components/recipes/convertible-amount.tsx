@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { IconArrowsExchange } from "@tabler/icons-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatQuantityRange } from "@/lib/recipes/quantity";
 import { describeConversion } from "@/lib/recipes/spoon-conversion";
@@ -47,21 +46,15 @@ export function ConvertibleAmount({
                     // Radix skips its own toggle when the click is default-prevented.
                     if (shouldIgnoreTap?.()) event.preventDefault();
                 }}
+                // inline-flex keeps the baseline on the first line when a long range wraps.
                 className={cn(
-                    "cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-nori-light",
+                    "inline-flex cursor-pointer rounded-sm text-left underline decoration-yuzu decoration-3 underline-offset-4 focus-visible:outline-3 focus-visible:outline-ring",
                     className,
                 )}
             >
                 {shownAmount}
-                <IconArrowsExchange
-                    aria-hidden="true"
-                    className="ml-[.2em] inline size-[.9em] align-[-0.1em] text-rice-dim"
-                />
             </PopoverTrigger>
-            <PopoverContent
-                side="top"
-                className="w-auto rounded-card bg-slate px-3.5 py-2.5 text-[.9rem] text-rice shadow-photo ring-0"
-            >
+            <PopoverContent side="top" className="w-auto px-4 py-3 text-base font-semibold">
                 {conversion}
             </PopoverContent>
         </Popover>

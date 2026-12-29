@@ -13,17 +13,20 @@ export function EnablePushButton({ className, withLabel = false }: { className?:
     return (
         <>
             <Button
-                variant="slate"
+                variant="secondary"
                 size={withLabel ? "default" : "icon"}
                 aria-label="Upozornit i na pozadí"
                 onClick={enable}
-                className={cn(withLabel ? "h-11.5 gap-2 px-4 text-[.95rem]" : "size-11.5", className)}
+                className={cn(withLabel ? "h-16 px-5" : "size-16", className)}
             >
                 <IconBell />
                 {withLabel && "Upozornit i na pozadí"}
             </Button>
             {failed && (
-                <p role="alert" className="shrink-0 self-center text-sm whitespace-nowrap text-danger">
+                <p
+                    role="alert"
+                    className="shrink-0 self-center rounded-full bg-nori-deep px-4 py-2 font-semibold whitespace-nowrap text-rice"
+                >
                     Upozornění se nepovedlo zapnout.
                 </p>
             )}

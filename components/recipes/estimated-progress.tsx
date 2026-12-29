@@ -24,18 +24,18 @@ export function EstimatedProgress({ label }: { label: string }) {
     const percent = Math.round(estimatedProgress(elapsedMs) * 100);
 
     return (
-        <div className="mt-10 flex flex-col gap-3">
-            <p className="text-center text-rice-dim">{label}</p>
+        <div className="mt-6 flex flex-col gap-3">
+            <p className="text-[1.15rem] font-bold">{label}</p>
             <div
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={percent}
-                className="h-1.5 overflow-hidden rounded-full bg-slate"
+                className="h-3 overflow-hidden rounded-full bg-field"
             >
                 <div
-                    className="h-full rounded-full bg-nori-light transition-[width] duration-300 ease-linear motion-reduce:transition-none"
+                    className="h-full rounded-full bg-yuzu transition-[width] duration-300 ease-linear motion-reduce:transition-none"
                     style={{ width: `${percent}%` }}
                 />
             </div>

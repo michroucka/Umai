@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CookTimers } from "@/components/recipes/cook-timers";
+import { CookTimerButton, CookTimerList } from "@/components/recipes/cook-timers";
 import { FIRST_REPEAT_DELAY_MS, REPEAT_INTERVAL_MS } from "@/hooks/use-hold-repeat";
 import { TimersProvider } from "@/components/timers/timers-provider";
 import { useCountdown, type Countdown, type CountdownSnapshot } from "@/hooks/use-countdown";
@@ -39,7 +39,8 @@ const recipe = { id: 1, name: "Palačinky" };
 function renderCookTimers() {
     render(
         <TimersProvider>
-            <CookTimers recipe={recipe} />
+            <CookTimerList recipeId={recipe.id} />
+            <CookTimerButton recipe={recipe} />
         </TimersProvider>,
     );
 }
@@ -72,7 +73,7 @@ async function startTimer(name: string) {
     return user;
 }
 
-describe("CookTimers", () => {
+describe("Cook mode timers", () => {
     it("starts a countdown for the picked preset and shows the time left", async () => {
         mockCountdown({ remainingMs: 299_100, status: "running" });
         const pickedAt = Date.now();

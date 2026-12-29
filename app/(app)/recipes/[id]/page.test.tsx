@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
     }),
     useRouter: vi.fn(() => ({ push: vi.fn(), back: vi.fn(), refresh: vi.fn() })),
     usePathname: vi.fn(() => "/"),
+    useParams: vi.fn(() => ({ id: "1" })),
 }));
 vi.mock("@/lib/actions/get-recipe-details", () => ({
     getRecipeDetails: vi.fn(async () => ({ ingredients: [], steps: [], tags: [], cookNotes: [] })),
@@ -69,12 +70,12 @@ describe.each(pages)("%s", (_, Page) => {
 });
 
 describe("EditRecipePage", () => {
-    it("names the recipe being edited in the page heading", async () => {
+    it("shows the recipe being edited in the form", async () => {
         const [recipe] = await db.insert(recipes).values({ name: "Guláš", portions: 4 }).returning();
 
         render(await EditRecipePage(paramsFor(String(recipe.id))));
 
-        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Guláš");
-        expect(screen.getByText("Upravit recept")).toBeTruthy();
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Upravit recept");
+        expect(screen.getByLabelText<HTMLInputElement>("Název receptu").value).toBe("Guláš");
     });
 });

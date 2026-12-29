@@ -5,29 +5,26 @@ import { pluralize } from "@/lib/utils";
 
 export function PortionStepper({ value, onChange }: { value: number; onChange: (value: number) => void }) {
     return (
-        <div className="bg-ink rounded-full p-1 flex items-center gap-1">
+        <div className="flex items-center gap-1.5 min-[360px]:gap-3">
             <Button
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 size="icon"
-                className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"
+                className="active:not-aria-[haspopup]:scale-88 [&_svg]:stroke-3"
                 onClick={() => onChange(value - 1)}
                 disabled={value <= MIN_PORTIONS}
                 aria-label="Ubrat porci"
             >
                 <IconMinus className="size-5.5" />
             </Button>
-            <output className="text-center">
-                <span className="block min-w-16 font-bold text-xl tabular-nums">{value}</span>
-                <span className="block text-[.7rem] font-medium text-rice-dim -mt-0.5">
-                    {pluralize(value, PORTIONS_PLURAL_FORMS)}
-                </span>
+            <output className="min-w-16 text-center text-[1.15rem] font-extrabold whitespace-nowrap tabular-nums">
+                {value} {pluralize(value, PORTIONS_PLURAL_FORMS)}
             </output>
             <Button
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 size="icon"
-                className="active:bg-slate-hi active:not-aria-[haspopup]:scale-88"
+                className="active:not-aria-[haspopup]:scale-88 [&_svg]:stroke-3"
                 onClick={() => onChange(value + 1)}
                 disabled={value >= MAX_PORTIONS}
                 aria-label="Přidat porci"

@@ -1,9 +1,9 @@
 import { IconHeart, IconHeartFilled } from "@tabler/icons-react";
 
 const chipClass =
-    "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-[.9rem] transition-colors duration-200";
-const selectedChipClass = `${chipClass} bg-nori text-rice`;
-const unselectedChipClass = `${chipClass} bg-slate text-rice-dim active:bg-slate-hi`;
+    "inline-flex h-11 shrink-0 items-center rounded-full px-4.5 text-base font-bold transition-colors duration-200";
+const selectedChipClass = `${chipClass} bg-rice text-ink`;
+const unselectedChipClass = `${chipClass} bg-field text-foreground active:bg-field-hover`;
 
 export function TagFilter({
     tags,
@@ -29,7 +29,7 @@ export function TagFilter({
         <div
             role="group"
             aria-label="Filtr štítků"
-            className="-mx-5 mt-3.5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
+            className="-mx-(--page-x) flex gap-2 overflow-x-auto px-(--page-x) [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
         >
             <button
                 type="button"
@@ -48,7 +48,7 @@ export function TagFilter({
                 onClick={() => onFavoritesChange(!favoritesOnly)}
                 className={`${favoritesOnly ? selectedChipClass : unselectedChipClass} gap-1.5`}
             >
-                <FavoriteIcon size={16} aria-hidden />
+                <FavoriteIcon size={18} aria-hidden />
                 Oblíbené
             </button>
             {tags.map((name) => {

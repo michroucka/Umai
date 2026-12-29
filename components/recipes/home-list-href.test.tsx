@@ -2,7 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { RecipeHero } from "@/components/recipes/recipe-hero";
+import type { RecipeWithDetails } from "@/lib/types";
 import { rememberHomeListSearch } from "@/components/recipes/home-list-href";
+
+const recipe = {
+    id: 1,
+    name: "Guláš",
+    image: null,
+    favorite: false,
+    prepTime: null,
+    lastCookedAt: null,
+} as unknown as RecipeWithDetails;
 
 beforeEach(() => sessionStorage.clear());
 afterEach(cleanup);
@@ -10,9 +20,8 @@ afterEach(cleanup);
 function backLinkHref() {
     render(
         <RecipeHero
-            image={null}
-            favorite={false}
-            id={1}
+            recipe={recipe}
+            sheetTopRef={{ current: null }}
             printHref="/recipes/1/print"
             onShare={() => {}}
             onDelete={() => {}}

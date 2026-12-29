@@ -5,27 +5,15 @@ import {
     IconBrandInstagram,
     IconBrandTiktok,
     IconBrandYoutube,
-    IconClock,
     IconExternalLink,
-    IconList,
     IconWorld,
 } from "@tabler/icons-react";
+import { longestWordWidth } from "@/lib/recipes/longest-word-width";
 import { formatLastCooked } from "@/lib/recipes/last-cooked";
-import { cn, formatPrepTime, pluralize } from "@/lib/utils";
+import { cn, formatPrepTime } from "@/lib/utils";
 import Link from "next/link";
-import { CookNotes } from "@/components/recipes/cook-notes";
+import type { CSSProperties } from "react";
 import { describeSourceLink, type SourceLink } from "@/lib/recipes/source-link";
-
-const ingredientPluralForms = { one: "surovina", few: "suroviny", other: "surovin" };
-
-function MetaItem({ Icon, label }: { Icon: Icon; label: string }) {
-    return (
-        <div className="inline-flex items-center gap-1.5">
-            <Icon className="size-4.5 text-nori-light" />
-            <span>{label}</span>
-        </div>
-    );
-}
 
 const sourceIcons: Record<SourceLink["kind"], Icon> = {
     instagram: IconBrandInstagram,
@@ -42,53 +30,67 @@ function SourceChip({ source }: { source: SourceLink }) {
             href={source.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate px-2.75 py-1 text-rice"
+            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full bg-field px-4 font-bold"
         >
-            <SourceIcon aria-hidden className="size-4 shrink-0 text-nori-light" />
+            <SourceIcon aria-hidden className="size-5 shrink-0" />
             <span className="truncate">{source.label}</span>
-            <IconExternalLink aria-hidden className="size-3.5 shrink-0 text-rice-dim" />
+            <IconExternalLink aria-hidden className="size-4 shrink-0" />
         </a>
     );
 }
 
-// A longer name at full size fills most of a phone screen and breaks inside words on narrow ones.
+// Longer names get a calmer size even when their words are short.
 const LONG_NAME_LENGTH = 36;
 
+/**
+ * The name shares its row with the photo, so its size follows the longest word: "Kari" can be huge, "Bramboračka"
+ * has to shrink to stay unbroken beside the circle.
+ */
 export function RecipeHeading({ recipe }: { recipe: RecipeWithDetails }) {
-    const source = describeSourceLink(recipe.sourceUrl);
-    const ingredientLabel = `${recipe.ingredients.length} ${pluralize(recipe.ingredients.length, ingredientPluralForms)}`;
-
     return (
-        <div>
+        <div className="lg:pt-1">
             <h1
+                style={{ "--longest-word": longestWordWidth(recipe.name) } as CSSProperties}
                 className={cn(
-                    "font-display leading-[1.15] mt-5.5 mb-3 text-balance lg:mt-1",
+                    "font-display wrap-break-word",
+                    "text-[clamp(1.15rem,calc(48vw/var(--longest-word)),var(--name-size))] lg:text-[clamp(2rem,calc(38vw/var(--longest-word)),var(--name-size))]",
                     recipe.name.length > LONG_NAME_LENGTH
-                        ? "text-[1.7rem] xl:text-[2.2rem]"
-                        : "text-[2.15rem] xl:text-[2.75rem]",
+                        ? "[--name-size:1.75rem] lg:[--name-size:2.75rem]"
+                        : "[--name-size:2.9rem] lg:[--name-size:4.25rem]",
+                    // After the font sizes: tailwind-merge drops a line height that a font size follows.
+                    "leading-[1.18]",
                 )}
             >
                 {recipe.name}
             </h1>
-            <div className="flex flex-wrap items-center gap-4 text-rice-dim text-[.92rem]">
-                {!!recipe.prepTime && <MetaItem Icon={IconClock} label={formatPrepTime(recipe.prepTime)} />}
-                <MetaItem Icon={IconList} label={ingredientLabel} />
-                {source && <SourceChip source={source} />}
-            </div>
-            {recipe.lastCookedAt && (
-                <p className="mt-1.5 text-rice-dim text-[.92rem]">
-                    {formatLastCooked(recipe.lastCookedAt, new Date())}
-                </p>
-            )}
-            <CookNotes notes={recipe.cookNotes} />
+            <p className="mt-2.5 text-[1.1rem] lg:mt-4 leading-[1.35] font-semibold">
+                {!!recipe.prepTime && (
+                    <span className="block font-extrabold text-yuzu">{formatPrepTime(recipe.prepTime)}</span>
+                )}
+                {recipe.lastCookedAt && (
+                    <span className="block">{formatLastCooked(recipe.lastCookedAt, new Date())}</span>
+                )}
+            </p>
+        </div>
+    );
+}
+
+/** Where the recipe came from and its tags, at the end of the sheet. */
+export function RecipeLinks({ recipe }: { recipe: RecipeWithDetails }) {
+    const source = describeSourceLink(recipe.sourceUrl);
+    if (!source && recipe.tags.length === 0) return null;
+
+    return (
+        <div className="mt-8 flex flex-wrap items-center gap-2">
+            {source && <SourceChip source={source} />}
             {recipe.tags.length > 0 && (
-                <ul aria-label="Štítky" className="flex flex-wrap gap-1.5 mt-3">
+                <ul aria-label="Štítky" className="flex flex-wrap gap-2">
                     {recipe.tags.map((name) => (
                         <li key={name}>
                             <Link
                                 href={"/?tag=" + encodeURIComponent(name)}
                                 transitionTypes={["nav-back"]}
-                                className="inline-block bg-nori text-rice text-[.8rem] px-2.75 py-1.25 rounded-full"
+                                className="inline-flex h-11 items-center rounded-full bg-secondary px-4.5 font-bold text-secondary-foreground"
                             >
                                 {name}
                             </Link>
