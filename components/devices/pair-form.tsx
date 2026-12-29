@@ -6,14 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { pairDevice, type PairDeviceState } from "@/lib/actions/pair-device";
 import { MAX_DEVICE_NAME_LENGTH } from "@/lib/auth/device-name";
 
 const CODE_LENGTH = 8;
-
-const codeSlotClass =
-    "size-10 border-line bg-slate font-mono text-lg font-semibold first:rounded-l-xl last:rounded-r-xl data-[active=true]:border-nori-light data-[active=true]:ring-nori-light/30 sm:size-11 dark:bg-slate";
 
 type PairFormProps = {
     next: string;
@@ -90,23 +87,12 @@ export function PairForm({ next, suggestedName }: PairFormProps) {
                     >
                         <InputOTPGroup>
                             {[0, 1, 2, 3].map((index) => (
-                                <InputOTPSlot
-                                    key={index}
-                                    index={index}
-                                    aria-invalid={isCodeInvalid}
-                                    className={codeSlotClass}
-                                />
+                                <InputOTPSlot key={index} index={index} />
                             ))}
                         </InputOTPGroup>
-                        <InputOTPSeparator />
                         <InputOTPGroup>
                             {[4, 5, 6, 7].map((index) => (
-                                <InputOTPSlot
-                                    key={index}
-                                    index={index}
-                                    aria-invalid={isCodeInvalid}
-                                    className={codeSlotClass}
-                                />
+                                <InputOTPSlot key={index} index={index} />
                             ))}
                         </InputOTPGroup>
                     </InputOTP>
